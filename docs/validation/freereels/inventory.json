@@ -17,10 +17,18 @@
     "client_registration": 217
   },
   "reviewed_positive_hosts": [
+    "com.applovin.adview.AppLovinFullscreenActivity",
+    "com.applovin.adview.AppLovinFullscreenImmersiveActivity",
     "com.applovin.sdk.AppLovinWebViewActivity",
     "com.bytedance.sdk.openadsdk.activity.TTCeilingLandingPageActivity",
+    "com.bytedance.sdk.openadsdk.activity.TTFullScreenExpressVideoActivity",
+    "com.bytedance.sdk.openadsdk.activity.TTFullScreenVideoActivity",
+    "com.bytedance.sdk.openadsdk.activity.TTInterstitialActivity",
+    "com.bytedance.sdk.openadsdk.activity.TTInterstitialExpressActivity",
     "com.bytedance.sdk.openadsdk.activity.TTLandingPageActivity",
     "com.bytedance.sdk.openadsdk.activity.TTPlayableLandingPageActivity",
+    "com.bytedance.sdk.openadsdk.activity.TTRewardExpressVideoActivity",
+    "com.bytedance.sdk.openadsdk.activity.TTRewardVideoActivity",
     "com.bytedance.sdk.openadsdk.activity.TTVideoLandingPageLink2Activity",
     "com.bytedance.sdk.openadsdk.activity.TTWebsiteActivity",
     "com.dramawave.feature.web.WebPageActivity",
@@ -31,14 +39,16 @@
     "com.tapjoy.TJAdUnitActivity",
     "com.tapjoy.TJWebViewActivity",
     "com.taurusx.tax.mraid.MraidBrowser",
+    "com.taurusx.tax.ui.TaurusxH5Activity",
     "com.taurusx.tax.ui.TaxWebViewActivity",
     "com.taurusx.tax.utils.webview.TaxBrowserActivity",
     "com.unity3d.services.ads.adunit.AdUnitActivity",
     "com.unity3d.services.ads.adunit.AdUnitSoftwareActivity",
     "com.unity3d.services.ads.adunit.AdUnitTransparentActivity",
-    "com.unity3d.services.ads.adunit.AdUnitTransparentSoftwareActivity"
+    "com.unity3d.services.ads.adunit.AdUnitTransparentSoftwareActivity",
+    "com.vungle.ads.internal.ui.VungleActivity"
   ],
-  "canonical_fact_count": 752,
+  "canonical_fact_count": 1164,
   "acceptance": "unproven",
   "scope_note": "Whole Manifest and lexical entry inventory is not whole-source validation; host chains pending",
   "holdout_status": "pending independent source selection",
@@ -74,6 +84,51 @@
     ],
     "sdk_retained_controller_recreated_webview": [
       "com.bytedance.sdk.openadsdk.activity.TTPlayableLandingPageActivity"
+    ],
+    "sdk_cached_native_factory": [
+      "com.vungle.ads.internal.ui.VungleActivity"
+    ],
+    "sdk_deferred_native_root_module": [
+      "com.bytedance.sdk.openadsdk.activity.TTRewardVideoActivity",
+      "com.bytedance.sdk.openadsdk.activity.TTRewardExpressVideoActivity",
+      "com.bytedance.sdk.openadsdk.activity.TTFullScreenVideoActivity",
+      "com.bytedance.sdk.openadsdk.activity.TTFullScreenExpressVideoActivity",
+      "com.bytedance.sdk.openadsdk.activity.TTInterstitialActivity",
+      "com.bytedance.sdk.openadsdk.activity.TTInterstitialExpressActivity"
+    ],
+    "sdk_retained_presenter_native_adview": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "sdk_native_webview_subclass": [
+      "com.taurusx.tax.ui.TaurusxH5Activity"
+    ],
+    "applovin_installed_web_controller_delegate": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "applovin_global_webview_configuration": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "applovin_retained_native_widget_lifecycle_delegates": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "applovin_finite_presenter_native_webdelegate": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "applovin_retained_secondary_video_button_native": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "applovin_retained_ga_javascript_result_callback": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "taurus_h5_primary_sdk_listener_and_clients": [
+      "com.taurusx.tax.ui.TaurusxH5Activity"
     ]
   },
   "source_audit_scope": "source-first deep subset; whole Manifest and lexical entries inventoried, not fully verified",

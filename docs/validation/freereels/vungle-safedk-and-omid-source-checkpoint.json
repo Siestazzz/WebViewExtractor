@@ -1,0 +1,53 @@
+{
+  "reviewer": "GPT-6.1 Sol",
+  "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080",
+  "source_first": true,
+  "based_on_report": false,
+  "facts_added": 8,
+  "source_evidence": [
+    {
+      "file": "sources/com/vungle/ads/internal/ui/view/MRAIDAdWidget.java",
+      "line": 465,
+      "text": "LiftoffMonetizeNetworkBridge.webviewLoadUrl(webView, url);",
+      "sha256": "d75c9d3e2805e8f5b4d49665d32de5989133739cd04f1cff7b92fff1a6f76323"
+    },
+    {
+      "file": "sources/com/safedk/android/internal/partials/LiftoffMonetizeNetworkBridge.java",
+      "line": 37,
+      "text": "SafeDKWebAppInterface.a(g.f104629d, targetInstance, url);",
+      "sha256": "553239ccc57608b64626babcae1daad7477bc09472e46490015d1cfd6601d6c0"
+    },
+    {
+      "file": "sources/com/safedk/android/utils/g.java",
+      "line": 31,
+      "text": "public static final String f104629d = \"com.vungle\";",
+      "sha256": "b350daab4d5af833dfac4449eb1359c4fe42412bb28aa128bb6359060c3f9f0a"
+    },
+    {
+      "file": "sources/com/safedk/android/internal/SafeDKWebAppInterface.java",
+      "line": 269,
+      "text": "public static void a(String str, final WebView webView, final String str2) {",
+      "sha256": "f4bf9e20d0768b83189919b178b078747acc4c3b600d45a5367d5b413c45dadf"
+    },
+    {
+      "file": "sources/com/safedk/android/internal/SafeDKWebAppInterface.java",
+      "line": 294,
+      "text": "SafeDKWebAppInterface.b(mainSdkPackage, webView, str2, a10);",
+      "sha256": "f4bf9e20d0768b83189919b178b078747acc4c3b600d45a5367d5b413c45dadf"
+    },
+    {
+      "file": "sources/com/safedk/android/internal/SafeDKWebAppInterface.java",
+      "line": 308,
+      "text": "webView.addJavascriptInterface(new SafeDKWebAppInterface(webView.getContext()), f104388a);",
+      "sha256": "f4bf9e20d0768b83189919b178b078747acc4c3b600d45a5367d5b413c45dadf"
+    }
+  ],
+  "bridge_route": "Actual showWebsite\u2192LiftoffMonetize wrapper\u2192SafeDK helper supported com.vungle provider\u2192captured Runnable\u2192native registration SafeDKWebAppInterface with7 actual annotated methods. Fixed provider evidence reused independent SDK mapping proof.",
+  "omid_surface": "HTML session in actual OMTracker selects publisher.a, retains currentWebView. publisher.b creates separate nativeWebView only for NATIVE context and is excluded from this HTML route. HTML publisher can set JStrue only if getterfalse: feasibility not yet confirmed under alreadyJStrue actual link; no positive fact added for this conditional candidate. All OM script evaluation observed helper uses null result callback; no invented ValueCallback.",
+  "unresolved": [
+    "Complete SDK/provider resource metadata callback and late-mutation reachability",
+    "Cached native preload historical installs and properties",
+    "Cleanup replacement nativeClient default member scope"
+  ],
+  "deep_audit_complete": false
+}

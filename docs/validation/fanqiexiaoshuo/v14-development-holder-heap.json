@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "scope": "actual APK development overlay phased heap diagnostic",
+  "reviewer_model": "GPT-6 Codex; exact runtime identifier unavailable",
+  "acceptance_claim": false,
+  "configuration": {
+    "schema_version": 1,
+    "diagnostic_only": true,
+    "baseline": "frozen generic-v13.jar",
+    "override": "development generic-v14-writer-prefilter-classes before frozen jar",
+    "artifacts": [
+      {
+        "path": "test/runs/generic-v13.jar",
+        "sha256": "893801996f1b4822fdeb79c006544527e071a2b381d743c913025cb03ec2f22a"
+      },
+      {
+        "path": "test/diagnostics/FanqieHolderPhasedTrace.java",
+        "sha256": "644165773a5056532659abb459b54ec411c4c7f8c649922c5edf031f795eb46e"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/BootstrapTimingProbe.class",
+        "sha256": "b77aed9a9ab81bbf8ffd2c107a9eb3e783001487c51015ae2fa8fff7eb0d0184"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/CapabilityEngine$ActivityState.class",
+        "sha256": "a011fa6663e51220c0a8e953bf9cfc1b95c1909f58a7f030e97ce2d290078510"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/CapabilityEngine$DeferredField.class",
+        "sha256": "07865fa961ddaee71ebe66c24dde59bd17669c7932b2145cdcc67ef2e64438c9"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/CapabilityEngine$HandlerSurface.class",
+        "sha256": "415d5a86a41d1f96f786475b49d90251114fd03bffb371d813eb58784b2b3ce6"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/CapabilityEngine$Host.class",
+        "sha256": "9161f9fd3fe1f2ea3d32489e14256d1b8637f33e1283e6fb07e8e5ca2daee05f"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/CapabilityEngine$Job.class",
+        "sha256": "850fad33e87bb21aa74e0ab082552a57b9b22d57c3923ce1d97a6c2eb39176e3"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/CapabilityEngine$RefreshDependency.class",
+        "sha256": "21a7af1fccf8b3622eadf71db23cf23270e04edfda4399c96922708785f77672"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/CapabilityEngine$RefreshExpired.class",
+        "sha256": "7c6c3b415de62630ae4dcae8fa3e4865c3cd2137dd6fa4422dac1eb76d762fb7"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/CapabilityEngine$RefreshKey.class",
+        "sha256": "aad0154fef95fcc30d4ae6cb611a838f93f264e524835f1719fe5e64788a0b57"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/CapabilityEngine$RefreshOutcome.class",
+        "sha256": "221b858b6d636b9dac05b1719b5c4265646c940ba3d76eb87e9f25e0156bf02c"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/CapabilityEngine$RefreshTraversal.class",
+        "sha256": "d7d05dade2687ae9baa4b9d3126ccf0e715dfd4a04aa23e1e0bc99bc0bb4e08d"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/CapabilityEngine$XmlConsumer.class",
+        "sha256": "069f89fb6c89e574c3d91560caa57f469bafdc86cafdfb295e33197a0d90492b"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/CapabilityEngine.class",
+        "sha256": "3e8663350b5109e00e8541a5d228bedc7e45f6ab1a3475e81ff734e7db389ac0"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/ConstructorCaptures.class",
+        "sha256": "bcea96cdef3a2bfa86c4182b67eaf41b688244f335c87b5afdee8b5005d3b0a6"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/ReflectionProtocols$Expired.class",
+        "sha256": "c28b9170b684d26d51451a932cdde67e65dbc63cd8d045a8bdc55590d92a5804"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/ReflectionProtocols$Graph.class",
+        "sha256": "723bf3c7994de43b76dea253bea1726b60f56981c36feda78f432bd8af08f771"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/ReflectionProtocols$Plan.class",
+        "sha256": "86804a028cb484d4d8e99b195e23466c7cf10e1658deb39a66c10a69e78da323"
+      },
+      {
+        "path": "test/runs/generic-v14-writer-prefilter-classes/org/example/ReflectionProtocols.class",
+        "sha256": "dc789810fc62e75c7125d8adef110f8e2aedf729df8f55861457e5f5d7a3802b"
+      }
+    ],
+    "budgets_seconds": {
+      "index_global": 300,
+      "bootstrap_global": 60,
+      "bootstrap_local": 1,
+      "host_global": 60,
+      "host_scheduling_wall": 15,
+      "host_slice": 0.05
+    },
+    "apk_sha256": "0273a075d7835d7d0d3367f06b717266aefbb7a428975b1cf7e6874c6b557b9f",
+    "limitations": [
+      "Explicit development overlay, not frozen v13 report or performance acceptance.",
+      "Scheduling wall deadline cooperative between atomic jobs; phase elapsed recorded separately.",
+      "Previous zero-job diagnostics preserved and excluded from actual heap conclusions."
+    ]
+  },
+  "artifact_stability_changed_paths": [],
+  "results_path": "test/runs/fanqie-holder-trace-v14-development/results.txt",
+  "results_sha256": "9b38275fd36572c967fd209c8ed67a9e5a90ac65c22f1066cc2e4c57cdb0936b",
+  "timing_seconds": {
+    "index": 127.026123191,
+    "bootstrap": 1.010689228,
+    "host": 59.977527703
+  },
+  "bootstrap_contexts": 19,
+  "bootstrap_static_heap": 0,
+  "host_contexts": 66,
+  "host_pending": 116,
+  "host_finished": false,
+  "actual_heap_observations": [
+    "HEAP Lcom/dragon/read/hybrid/webview/SwipeRefreshWebViewLazyLayout;->c(Ljava/lang/String;ILjava/lang/String;Z)Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;@14|activity:com.dragon.read.hybrid.webview.WebViewActivity/view:2131832912::Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;->M:Landroid/webkit/WebView;=V[kind=field_object, type=android.webkit.WebView, id=Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;Ljava/lang/String;ILjava/lang/String;Z)V@19|Lcom/dragon/read/hybrid/webview/SwipeRefreshWebViewLazyLayout;->c(Ljava/lang/String;ILjava/lang/String;Z)Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;@14|activity:com.dragon.read.hybrid.webview.WebViewActivity/view:2131832912::Lcom/dragon/read/hybrid/webview/base/a;->a:Landroid/webkit/WebView;, literal=null, args=[]]"
+  ],
+  "q_registration_facts": [],
+  "confirmed": [
+    "Actual Swipe allocation M contains Placeholder inherited base field_object of generic platform WebView.",
+    "No actual Placeholder inherited WebView cell write was observed in this local run.",
+    "Q registration was not emitted; this local run does not test callback member recognition at Q.",
+    "Host scheduling15s cooperates between jobs; an atomic operation runs through fresh60s global deadline."
+  ],
+  "not_confirmed": [
+    "Whether missing field writer is already visited but loses binding or is only queued/unexecuted.",
+    "Whether Class-key factory precision is the unique real causal loss.",
+    "Full v13 host recall or capability precision."
+  ],
+  "diagnostic_gaps_raw": "DIAG [xml_lookup_unresolved_candidate, resolve_depth, unresolved_map_lookup_key:resolve_depth, constructor_capture_budget, constructor_capture_argument_order_unresolved:Lcom/dragon/read/hybrid/webview/r$b;-><init>(Ljava/lang/String;I)V, constructor_capture_argument_unresolved, constructor_capture_body_order_unresolved:Lcom/dragon/read/hybrid/webview/r$b;-><init>(Ljava/lang/String;I)V, constructor_capture_body_order_unresolved:Landroidx/constraintlayout/solver/widgets/ConstraintWidget;-><init>()V, constructor_capture_body_order_unresolved:Landroidx/constraintlayout/solver/widgets/j;-><init>()V, constructor_capture_body_order_unresolved:Landroidx/constraintlayout/solver/widgets/d;-><init>()V, constructor_capture_argument_order_unresolved:Lcom/dragon/read/widget/refresh/SuperSwipeRefreshLayout$a;-><init>(Lcom/dragon/read/widget/refresh/SuperSwipeRefreshLayout;Landroid/os/Looper;)V, receiver_relevance_budget:Lcom/airbnb/lottie/LottieAnimationView;->enableOrDisableHardwareLayer()V, receiver_relevance_budget:Lcom/airbnb/lottie/LottieAnimationView;->onVisibilityChanged(Landroid/view/View;I)V, receiver_relevance_budget:Lcom/airbnb/lottie/LottieAnimationView;->setImageDrawable(Landroid/graphics/drawable/Drawable;Z)V, receiver_relevance_budget:Lcom/airbnb/lottie/LottieAnimationView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V, constructor_capture_body_order_unresolved:Landroidx/constraintlayout/widget/ConstraintLayout$LayoutParams;-><init>(II)V, constructor_capture_body_order_unresolved:Lcom/dragon/read/base/ssconfig/model/WebViewPreloadConfig;-><init>()V, constructor_capture_body_order_unresolved:Lcom/dragon/read/hybrid/webview/t;-><init>()V, constructor_capture_argument_order_unresolved:Lcom/ss/android/ugc/bytex/taskmonitor/proxy/HandlerDelegate;-><init>(Landroid/os/Looper;)V, constructor_capture_body_order_unresolved:Lcom/google/gson/JsonObject;-><init>()V, reflective_class_name_unresolved:Lrj2/d;->a(Ljava/lang/String;Ljava/lang/ClassLoader;)Ljava/lang/Class;, unresolved_map_lookup_key:resolve_depth::Lko0/c;->d:Lko0/d;::Lko0/d;->o:Ljava/util/Map;, reflective_factory_receiver_unresolved:Ljava/lang/Class;->newInstance()Ljava/lang/Object;, unresolved_receiver_dispatch:Lcom/dragon/read/hybrid/webview/depend/NsWebViewDepend;->getWebViewBusiness(Landroid/app/Activity;Landroid/webkit/WebView;)Lcom/dragon/read/hybrid/webview/depend/NsWebViewDepend$b;, unresolved_receiver_dispatch:Lcom/dragon/read/hybrid/webview/depend/NsWebViewDepend$b;->onStop()V, unresolved_receiver_dispatch:Lcom/dragon/read/hybrid/webview/depend/NsWebViewDepend$b;->dispatchTouchEvent(Landroid/view/MotionEvent;)V, unresolved_receiver_dispatch:Lcom/dragon/read/hybrid/webview/depend/NsWebViewDepend;->onActivityResult(Landroidx/appcompat/app/AppCompatActivity;IILandroid/content/Intent;)V, unresolved_receiver_dispatch:Lcom/dragon/read/hybrid/webview/depend/NsWebViewDepend$b;->a()Z, constructor_capture_argument_order_unresolved:Lcom/dragon/read/hybrid/webview/r;-><init>(Landroid/content/Intent;)V, constructor_capture_body_order_unresolved:Lcom/dragon/read/hybrid/webview/r;-><init>(Landroid/content/Intent;)V, constructor_capture_body_order_unresolved:Lah2/a;-><init>()V, constructor_capture_body_order_unresolved:Lah2/a$a;-><init>()V, constructor_capture_body_order_unresolved:Lah2/a$b;-><init>(Lah2/a;Ljava/lang/String;)V, unresolved_receiver_dispatch:Lah2/a$c;->f(Ljava/lang/String;)V, unresolved_receiver_dispatch:Lcom/dragon/read/biz/common/NsPrefetchService;->preRequest(Ljava/lang/String;)V, unresolved_receiver_dispatch:Lcom/dragon/read/hybrid/webview/depend/NsWebViewDepend$b;->c(Ljava/lang/String;)V, unresolved_receiver_dispatch:Lcom/dragon/read/hybrid/webview/depend/NsWebViewDepend$b;->onDestroy()V, unresolved_receiver_dispatch:Lcom/dragon/read/hybrid/webview/depend/NsWebViewDepend$b;->b(Z)V, unresolved_receiver_dispatch:Lcom/dragon/read/hybrid/webview/depend/NsWebViewDepend$b;->e(Z)V, constructor_capture_body_order_unresolved:Lcom/dragon/read/widget/swipeback/a;-><init>()V, constructor_capture_argument_order_unresolved:Landroidx/customview/widget/ViewDragHelper;-><init>(Landroid/content/Context;Landroid/view/ViewGroup;Landroidx/customview/widget/ViewDragHelper$Callback;)V, constructor_capture_body_order_unresolved:Landroidx/customview/widget/ViewDragHelper;-><init>(Landroid/content/Context;Landroid/view/ViewGroup;Landroidx/customview/widget/ViewDragHelper$Callback;)V, dynamic_layout_resource, xml_allocation_site_abstraction, unresolved_receiver_dispatch:Landroidx/appcompat/app/AppCompatDelegate;->findViewById(I)Landroid/view/View;, dynamic_array_index:Landroidx/appcompat/app/AppCompatDelegateImpl;-><clinit>()V@6|static::Landroidx/collection/SimpleArrayMap;->array:[Ljava/lang/Object;, unresolved_receiver_dispatch:Landroidx/appcompat/app/ActionBar;->d()I, constructor_capture_body_order_unresolved:Ls14/c;-><init>()V, unresolved_map_lookup_key:resolve_depth::Lko0/c;->l:Lko0/c;::Lko0/c;->d:Lko0/d;::Lko0/d;->o:Ljava/util/Map;, deferred_field_order_unproven, constructor_capture_body_order_unresolved:Lcom/airbnb/lottie/LottieDrawable;-><init>()V, static_reflection_reachability_budget:Landroidx/appcompat/widget/AppCompatImageView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;)V, static_reflection_reachability_budget:Lcom/dragon/read/widget/refresh/b;->h()V, static_reflection_reachability_budget:Lcom/dragon/read/widget/refresh/b;-><init>(Landroid/content/Context;)V, static_reflection_reachability_budget:Lcom/dragon/read/widget/refresh/SuperSwipeRefreshLayout;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;)V, receiver_relevance_budget:Lcom/dragon/read/widget/refresh/SuperSwipeRefreshLayout;->l(Ljava/lang/String;)V, receiver_relevance_budget:Lcom/dragon/read/widget/refresh/SuperSwipeRefreshLayout;->C(ZLjava/lang/String;ILcom/dragon/read/base/Args;)V, receiver_relevance_budget:Lcom/dragon/read/widget/refresh/SuperSwipeRefreshLayout;->E(Ljava/lang/String;)V, receiver_relevance_budget:Lcom/dragon/read/widget/refresh/SuperSwipeRefreshLayout;->z(ILandroid/animation/ValueAnimator;)V, receiver_relevance_budget:Lcom/dragon/read/widget/refresh/SuperSwipeRefreshLayout;->setRefreshing(Z)V, receiver_relevance_budget:Lcom/dragon/read/widget/refresh/SuperSwipeRefreshLayout;->t()V, receiver_relevance_budget:Lcom/dragon/read/widget/refresh/SuperSwipeRefreshLayout;->x()V, constructor_capture_argument_order_unresolved:Lcom/dragon/read/base/util/LogHelper;-><init>(Ljava/lang/String;)V, constructor_capture_body_order_unresolved:Lcom/dragon/read/pages/bullet/n0;-><init>(Landroid/view/View;Lcom/bytedance/article/common/impression/h;Landroid/view/ViewTreeObserver$OnScrollChangedListener;)V, receiver_relevance_budget:Landroidx/constraintlayout/widget/ConstraintLayout;->onViewAdded(Landroid/view/View;)V, global_deadline, unresolved_map_lookup_key:Lcom/bytedance/news/common/service/manager/ServiceManager;-><clinit>()V@6|static, deferred_binding_deadline, unresolved_receiver_dispatch:Lcom/dragon/read/component/interfaces/NsPermissionManager;->requestPermissionsIfNecessaryForResult(Landroid/app/Activity;[Ljava/lang/String;Lcom/dragon/read/base/permissions/PermissionsResultAction;)V]"
+}

@@ -1,0 +1,79 @@
+{
+  "reviewer": "GPT-6.1 Sol",
+  "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080",
+  "provenance": "source-first",
+  "based_on_report": false,
+  "parse_method": "DEX class_defs/class_data encoded method declarations, method_ids/proto_ids/type_ids/string_ids; all interface declarations, no name-based callback inference.",
+  "classes": [
+    {
+      "class_descriptor": "Lcom/vungle/ads/internal/load/BaseAdLoader$onAdReady$1$1;",
+      "superclass_descriptor": "Ljava/lang/Object;",
+      "interface_descriptors": [
+        "Lcom/vungle/ads/internal/presenter/PreloadDelegate;"
+      ],
+      "class_def_offset": 1487812,
+      "class_access_flags": 17,
+      "dex": "classes7.dex",
+      "dex_sha256": "2a4369912d475a7aa42e696047f9d18e1116b9624da1344bca0652069cbcae59",
+      "source_file": "sources/com/vungle/ads/internal/load/BaseAdLoader.java",
+      "source_sha256": "d8aeda97a85e87e04074bd602e77db7adb953f8e77fafbd57b36221b5308045f",
+      "methods": [
+        {
+          "method_id": 50451,
+          "method_id_offset": 1179820,
+          "access_flags": 65537,
+          "code_offset": 8117824,
+          "name": "<init>",
+          "descriptor": "(Lcom/vungle/ads/internal/load/BaseAdLoader;Lcom/vungle/ads/internal/model/AdPayload;)V"
+        },
+        {
+          "method_id": 50452,
+          "method_id_offset": 1179828,
+          "access_flags": 1,
+          "code_offset": 8117856,
+          "name": "onAdFailedToPlay",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 50453,
+          "method_id_offset": 1179836,
+          "access_flags": 1,
+          "code_offset": 8117988,
+          "name": "onAdReadyToPlay",
+          "descriptor": "()V"
+        }
+      ],
+      "member_scope": "all encoded declared methods including constructors/helpers; source explicitly separates installed compatible members"
+    },
+    {
+      "class_descriptor": "Lcom/vungle/ads/internal/presenter/PreloadDelegate;",
+      "superclass_descriptor": "Ljava/lang/Object;",
+      "interface_descriptors": [],
+      "class_def_offset": 1574316,
+      "class_access_flags": 1537,
+      "dex": "classes9.dex",
+      "dex_sha256": "ce2c8462a58280bdd3c226dcbe0b2115be0f0e07c1dcaacee79cff4f5934bc03",
+      "source_file": "sources/com/vungle/ads/internal/presenter/PreloadDelegate.java",
+      "source_sha256": "2b41a135ef25cb9919b66fd9664e64ee89782bf16991daef59adabea9a34936c",
+      "methods": [
+        {
+          "method_id": 51946,
+          "method_id_offset": 1236036,
+          "access_flags": 1025,
+          "code_offset": 0,
+          "name": "onAdFailedToPlay",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 51947,
+          "method_id_offset": 1236044,
+          "access_flags": 1025,
+          "code_offset": 0,
+          "name": "onAdReadyToPlay",
+          "descriptor": "()V"
+        }
+      ],
+      "member_scope": "all encoded declared methods including constructors/helpers; source explicitly separates installed compatible members"
+    }
+  ]
+}

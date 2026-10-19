@@ -1,0 +1,354 @@
+{
+  "input_sha256": "5e0c780e0cc4b2be451cd7f402b4d06f1cc8af9660f3cb6c9f9c235fd3485bc7",
+  "apk_sha256": "65533b5fb593db4179791fd028865e53342c729b7228f73d820b0b65afe397f5",
+  "sample_identity": "CNVD-2026-23052 MangoTV 9.3.0 original vuln APK; samples.json and build.json agree",
+  "input_rows": 2601,
+  "callback_rows": 645,
+  "receiver_reviewed_rows": 645,
+  "receiver_unknown_rows": 0,
+  "corrected_rows": 284,
+  "delta_rows": 163,
+  "dispatch_counts": {
+    "virtual_entry": 607,
+    "delegated": 6,
+    "explicit_super": 15,
+    "delegated_lifecycle": 17
+  },
+  "scope_complete": false,
+  "host_lifecycle_audit_complete": false,
+  "based_on_report": false,
+  "sources": [
+    {
+      "file": "sources/com/hunantv/imgo/h5/ImgoWebView.java",
+      "sha256": "5c4f3432c4919f0732c0b193ee3cca327b424ef37acdd1743a5fcad9e92c19aa"
+    },
+    {
+      "file": "sources/com/mgtv/ui/browser/HalfWebActivity.java",
+      "sha256": "8a4b53fd8007e6c00429a88269f672816bd5d22eea049796d7b7d0b23960f738"
+    },
+    {
+      "file": "sources/com/hunantv/imgo/h5/browser/RootWebView.java",
+      "sha256": "e4ef112bb846e9a372555246c99add876afdbccf27106dd7c405e946f0925e68"
+    },
+    {
+      "file": "sources/com/mgtv/ui/browser/BaseWebActivity.java",
+      "sha256": "cd3bdd681a89e0566c772b48ba9ae1233d412934d66a8ffe4c927f7790f8316d"
+    },
+    {
+      "file": "sources/com/hunantv/imgo/h5/browser/RootWebViewClient.java",
+      "sha256": "bd7c88d0ad818c5f94dbf87dcccd7db8a177da34e30e004ad567f8673f3966f9"
+    },
+    {
+      "file": "sources/com/hunantv/imgo/h5/browser/RootWebChromeClient.java",
+      "sha256": "99337019b49459acbbf3053b446f96f6b6a7293b2f9da481f01d6644c3a91626"
+    },
+    {
+      "file": "sources/com/mgtv/ui/login/MeCaptureWebActivity.java",
+      "sha256": "635649fcd0736dd48847272931d3639fd5055dcaf724c67716ca70aa4271acb8"
+    },
+    {
+      "file": "sources/com/mgtv/ui/guide/PureWebActivity.java",
+      "sha256": "e92038dc065211f0e49c0b2f0950ee85ff683637b8fc563ac1317ce014aa578f"
+    },
+    {
+      "file": "sources/com/mgtv/ui/browser/WebActivity.java",
+      "sha256": "047429e8b8ba9265f7adc24600d75dbca604fb4488134d94d250d1457ccf959e"
+    },
+    {
+      "file": "sources/com/mgtv/ui/browser/WebActivityTransparent.java",
+      "sha256": "1a7d44c8372652d3660f900ac908af6fa8372cb08c8d8c0dc6c391a2639576c4"
+    },
+    {
+      "file": "sources/com/mgtv/ui/login/CaptureWebActivity.java",
+      "sha256": "cedfe780164286121cf67f1d383743d1a4d271f9fdfde2e144491a28330359bb"
+    },
+    {
+      "file": "sources/com/hunantv/webui/WebUIActivity.java",
+      "sha256": "b75f81f28c5f6119c7f5f0f52c0ade208c9a1e6647a4e352664a0c7c412d5869"
+    },
+    {
+      "file": "sources/com/mgtv/ui/other/BackDoorWebActivity.java",
+      "sha256": "350d2d82841777c74195a026089044bbbd4ae4cc03b3da567618415e2a468a56"
+    },
+    {
+      "file": "sources/com/mgtv/diana/sdk/api/pay/WechatWapPayRouterActivity.java",
+      "sha256": "0122d33de258acececd55f67eb9585aebc3d0ba1a1613e69ac5953e997362135"
+    },
+    {
+      "file": "sources/com/ccb/ccbnetpay/H5PayActivity.java",
+      "sha256": "8ff089125081af47bb9ef23a07d814bbe17dbbbaa6b5393ab2258dae0060c285"
+    },
+    {
+      "file": "sources/com/sina/weibo/sdk/web/WebActivity.java",
+      "sha256": "19c8b4c5c0346fbdf02f8e7cbe0348ef7b0b2c0a8dfa582c8e318e36558bed27"
+    },
+    {
+      "file": "sources/com/mgtb/money/web/webview/WebClientImpl.java",
+      "sha256": "d5580f58ceae24fc12ab3a7fbcf5a52cfc6e39185092f8a8ac6ac1697ae5c5bb"
+    },
+    {
+      "file": "sources/com/mgtb/money/web/ThirdWebActivity.java",
+      "sha256": "6b3015726868fff151884a23d1cf7a410e05e32ee89a353aa58647ad54ce8bb4"
+    },
+    {
+      "file": "sources/com/mgtb/money/web/webview/ProgressWebView.java",
+      "sha256": "4f9a3b806a326a6ab5495d46326739a389e1ac6170c28d4ffbeca9cf4a9c31b1"
+    },
+    {
+      "file": "sources/com/mgtb/money/web/WebFragment.java",
+      "sha256": "4b52ed807117e62bf0d814b2d125b4b24d7e736f627e880b10e71f2f695bc653"
+    },
+    {
+      "file": "sources/com/mgtb/money/web/ThirdFullWebActivity.java",
+      "sha256": "e34ed54a91b584e66c93d79d2dd48295f295bb2a407c2cf1527ba242a469bc02"
+    },
+    {
+      "file": "sources/com/alipay/sdk/app/b.java",
+      "sha256": "aa5e0273746fe41174f11f9607700d4734cd3616fb5c6e5f91f6a1e71b188804"
+    },
+    {
+      "file": "sources/com/alipay/sdk/app/H5AuthActivity.java",
+      "sha256": "2b2c5a27fcea5d828bcbab82302981cfcee48b2e93126bb1b6f7dd28aa39736a"
+    },
+    {
+      "file": "sources/com/alipay/sdk/widget/h.java",
+      "sha256": "a27195db66f92579abc9c58b70f69ebe2bbdcb6347fd7d450f04c7f0a9b2eecd"
+    },
+    {
+      "file": "sources/com/alipay/sdk/widget/s.java",
+      "sha256": "0205ea02f3d8f81837a4c2133f484370cae9d3447a39d0298813773b1ea2bdee"
+    },
+    {
+      "file": "sources/com/alipay/sdk/widget/p.java",
+      "sha256": "47a61526e0014c5dcb409bf46c3139cb758880b3a585b36361af99a6c43f90dc"
+    },
+    {
+      "file": "sources/com/alipay/sdk/widget/t.java",
+      "sha256": "ad107fb191aff937bec5f8c8faeec1e9f8879fed3d752208cadbf8781a5fd24a"
+    },
+    {
+      "file": "sources/com/alipay/sdk/app/H5OpenAuthActivity.java",
+      "sha256": "dd3ee13282cfe2353f6604025040eca9de323dd79506b6b6856233b905b1cb59"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/core/widget/c/z.java",
+      "sha256": "13d23c89f6f79b1f398e06756e8c32506e4316e8fd46a75e1b3365d8bf4bf500"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/core/activity/base/TTWebPageActivity.java",
+      "sha256": "e253cd0e3f582c34379ec60ab02f44f49786eea5cb6f9dfe5625fa71986cfe02"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/core/widget/c/zx.java",
+      "sha256": "1cc0f3e0b6dfcc373091213674e67069a52a20478f6fe56d9da83ee6fdabcada"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/core/activity/base/TTPlayableWebPageActivity.java",
+      "sha256": "1b68995f8a00076dace6cc3b5c7a8628603b659db438fb1b4ae0788bb33613e3"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/core/playable/bp.java",
+      "sha256": "19ab9906e16b6bc9716082492c8132600457c2731c3de56d924bc12709338186"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/core/activity/base/TTVideoWebPageActivity.java",
+      "sha256": "b04bda1935c76397f26c13adc04399a2643f8039299ff08c1678dba8454b7952"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/core/activity/base/TTVideoScrollWebPageActivity.java",
+      "sha256": "2afed807587066ab907e162b66bac3c6c41a6c7898500f534ef922fc134ea57e"
+    },
+    {
+      "file": "sources/com/opos/cmn/biz/web/b/b/b/b.java",
+      "sha256": "f66ed58e32c7724cbc15187b81a425f03748d4c8463a2062cf1a5c7cdb1b2420"
+    },
+    {
+      "file": "sources/com/opos/cmn/biz/web/activity/apiimpl/AdWebActivity.java",
+      "sha256": "dbadbe86e982363eb75c44ee9e71533776b00de1ea9fa6d853690ebfdc258092"
+    },
+    {
+      "file": "sources/com/opos/mobad/ui/feedback/FeedBackWebViewActivity.java",
+      "sha256": "657ab21bea8347cb97e89bca460fe285d7e8483dc1ae4d57472f807e9d4d0cea"
+    },
+    {
+      "file": "sources/com/opos/cmn/module/ui/WebViewActivity.java",
+      "sha256": "7003e4ab1342223503210b3720cb749d1bcf3f751deaff2d74bddd58f1b4c30e"
+    },
+    {
+      "file": "sources/com/platform/oms/ui/FragmentWebLoadingBase.java",
+      "sha256": "31dc2ea22d3bb32bfe85472d72d1b72484827103f4b2661a93a4990593d732d2"
+    },
+    {
+      "file": "sources/com/platform/oms/ui/LoadingWebActivity.java",
+      "sha256": "036c54e587b3e4e19913097fcfb1fdc76489b5ba04f5732d07ad020bf55217bc"
+    },
+    {
+      "file": "sources/com/platform/usercenter/jsbridge/JsBridgeWebChromeClient.java",
+      "sha256": "3f34faa433b18d85e8f6135ba7ad1f2c5a24c19da69fa0393710778ad35bf99f"
+    },
+    {
+      "file": "sources/com/hunantv/imgo/xweb/web/XWebView.java",
+      "sha256": "aa0e9ab0b1bc237c25c4982f9dfb0760ab8ea133ecbb26036581cf85dfa552a7"
+    },
+    {
+      "file": "sources/com/hunantv/imgo/xweb/XWebActivity.java",
+      "sha256": "f7d12c3c31cd8907e0a156022a16be1dd58391ce8c273215320efde8cc325dae"
+    },
+    {
+      "file": "sources/com/hunantv/imgo/xweb/browser/RootWebView.java",
+      "sha256": "cc64d8afb2628c3787ac983bcc72a232995863d8d9a806ab7fa4c224912e9184"
+    },
+    {
+      "file": "sources/com/hunantv/imgo/xweb/browser/RootWebChromeClient.java",
+      "sha256": "fa6cf6b6efabd334dd51026183e54440c1018911596d013b6e61b8928247ff90"
+    },
+    {
+      "file": "sources/com/mgsz/h5/ImgoWebView.java",
+      "sha256": "9c4b9d8a37f9ed4592592f9f348d44568d256e75cbb99076afdabd189e8f5955"
+    },
+    {
+      "file": "sources/com/mgsz/h5/WebContainerActivity.java",
+      "sha256": "5944aa9d084eb1fba7a27752fb3d299d8e10d2df4835195560dd4683feb22606"
+    },
+    {
+      "file": "sources/com/mgsz/h5/browser/RootWebView.java",
+      "sha256": "c0cfe74acee778b3c9acf859bc0d6b23672396049bca08b8f591fc499eb08af6"
+    },
+    {
+      "file": "sources/com/mgsz/h5/browser/RootWebChromeClient.java",
+      "sha256": "c35689c4703989cd58b9984bad5101c18866acf794ea2db5a4dc85163e969a62"
+    },
+    {
+      "file": "sources/com/huawei/petalpaysdk/webpay/BaseWebViewActivity.java",
+      "sha256": "2afe9c966cedf3baf5cd72f0a49fd409e901f277970b13a29c95becf227141bb"
+    },
+    {
+      "file": "sources/com/huawei/petalpaysdk/webpay/PayWebviewActivity.java",
+      "sha256": "f7d943878698662935111d543b49fc7b87c9c0ce91a30dc312e0a11c3bd5e3f4"
+    },
+    {
+      "file": "sources/com/ubix/ssp/ad/e/c0/b.java",
+      "sha256": "3176bdf08f0e96ce5a3aa9a48d7d618319507c409de791ae991c44f5f68d0509"
+    },
+    {
+      "file": "sources/com/ubix/ssp/open/comm/UBiXWebViewActivity.java",
+      "sha256": "09a257bb5981e76ae895ba4b5d86e4040095f8d17202888eacff8aa415cefeb2"
+    },
+    {
+      "file": "sources/com/ubix/ssp/ad/e/c0/d.java",
+      "sha256": "e4c81fd189b09692ed3ea851dc6361b0e83e21d66eaf45b2248d7fe1eda88a4a"
+    },
+    {
+      "file": "sources/com/mgadplus/brower/CustomWebActivity.java",
+      "sha256": "010878a2a69b549dc30fda7203a9dda1d838be819fe8e42e8e6b0d9af635e237"
+    },
+    {
+      "file": "sources/com/mgadplus/brower/ImgoAdWebView.java",
+      "sha256": "efb1a68ac8c94f8b42b06d341566403687d49db28ed6f3f14b8c6ecd14b61ae0"
+    },
+    {
+      "file": "sources/com/mgadplus/brower/b.java",
+      "sha256": "bde1d663ff646aa746ff947e5e3aeec4381c5dc72f18cfe972d2850508564280"
+    },
+    {
+      "file": "sources/com/mgadplus/brower/jsbridge/BridgeWebView.java",
+      "sha256": "484df3d5b4770c0fd5bbeb1486f66fdc936b1264624e36cda7f8bd34f270cf53"
+    },
+    {
+      "file": "sources/com/mgadplus/brower/c.java",
+      "sha256": "5974b022cea285c51d8cc95bd05e5c469f79975627e2da419143b4c19d69ebb3"
+    },
+    {
+      "file": "sources/com/mgtv/ui/live/mglive/webview/a.java",
+      "sha256": "e4fc1f4b74c4b74c2e129d0c980b22a6514cde93e2bf04c9b7f69e38f59ade1f"
+    },
+    {
+      "file": "sources/com/mgtv/ui/live/mglive/webview/WebViewActivity.java",
+      "sha256": "3dffcc95b2d38f97135d5c2a4a28ea51e6e05be220a4a2cf794f7a327a011e99"
+    },
+    {
+      "file": "sources/tb/b.java",
+      "sha256": "cacef0dfca847ce7c57b5a87c4b662776819256a78272afedd195c0a36542de3"
+    },
+    {
+      "file": "sources/com/imgo/vipcardiac/activity/LandWebActivity.java",
+      "sha256": "8b5f11ba567e8e336548e2ef0c656ce8a3ed56c1737ba88a6fcda593ba229f87"
+    },
+    {
+      "file": "sources/com/mgsz/hunantv/nft/threed/NftWebviewLayout.java",
+      "sha256": "7940ea26452abc4a0c2f8934a5c11b05f20cf5d12bb822856626a9854132d335"
+    },
+    {
+      "file": "sources/com/mgsz/detail/ui/AntiqueDetailActivity.java",
+      "sha256": "5a9ff857023073624ac0fb8ee554d4d07c95a66e8898a958a12e2e2225b4b717"
+    },
+    {
+      "file": "sources/com/hunantv/nft/threed/NftWebviewLayout.java",
+      "sha256": "9879f10658c23cd2eb7dbc6b05b47270c1b516d1d0366063c3e2e608472ec638"
+    },
+    {
+      "file": "sources/com/mgtv/digital/ui/DigitalDetailActivity.java",
+      "sha256": "07d32a613c1bad670f8e5788f7af5164f5fe9a76ef4a418fa0086e08890b9f2d"
+    },
+    {
+      "file": "sources/com/mgtv/digital/ui/DigitalModelViewActivity.java",
+      "sha256": "4a6b50787892c6509350253beeb4ed1a4c3a08a2ebc07fd0ded6d7ff940c6e44"
+    },
+    {
+      "file": "sources/com/mgtv/diana/sdk/api/core/BaseWebView.java",
+      "sha256": "aa8f0c962503a1fdcedaac470bf601f8a503c895997aa9675151f44fb7488b71"
+    },
+    {
+      "file": "sources/com/mgtv/ui/videoplay/MGVideoPlayActivity.java",
+      "sha256": "09c6150bf3893acd0e5e20729d7455757cd48693cff0e0fac7cbeb48956a11d5"
+    },
+    {
+      "file": "sources/com/mgtv/diana/sdk/api/webview/WebViewContainer.java",
+      "sha256": "b29bd4c57055019c1960528e29d26f58743bfbaf660c574eba8b30401109afc4"
+    },
+    {
+      "file": "sources/com/mgtv/diana/sdk/page/view/PageWebView.java",
+      "sha256": "6415b4f50664d4f64aa6da372a8a61950178bc58e739f89dff5f0027ad9bd9b1"
+    },
+    {
+      "file": "sources/com/mgtv/diana/sdk/service/AppService.java",
+      "sha256": "02c47f13433eba26b00e42964684d36e3e24a46b0c7e8e8db2dd1becfbfdcd7c"
+    },
+    {
+      "file": "sources/com/hunantv/imgo/h5/browser/MoWebViewClient.java",
+      "sha256": "17f8971a663bed65820260f52658c1d8602bcd0450048066323fff09f0f460af"
+    },
+    {
+      "file": "sources/com/mgtv/diana/sdk/service/view/ServiceWebView.java",
+      "sha256": "d44f1af0ee658af614cf629ff7f37aa5b738138843e97f8eee4f819581cb728a"
+    },
+    {
+      "file": "sources/am/a.java",
+      "sha256": "0b54a2d00429003f6c6be5c07c70292106ec7e106fcc42bd4b9e5beaa281e0ea"
+    },
+    {
+      "file": "sources/com/mgmi/ads/api/render/RewardAdFreeActivity.java",
+      "sha256": "7f5e36306b8f16a912d90e2bf5879fe1f94e2f9b7b6f41ae84193b742ceed3a7"
+    },
+    {
+      "file": "sources/com/dtf/face/ui/widget/ToygerWebView.java",
+      "sha256": "153e69b8f0c4025a6ea914c7bc50c7c59ac716df018801a2d3c1e2fdeeb112c4"
+    },
+    {
+      "file": "sources/com/dtf/face/ui/LandFaceLoadingActivity.java",
+      "sha256": "93b80412fc57e4d28bf5d8bfc52ba746afbc4d565c500bac15dac659d354c85f"
+    },
+    {
+      "file": "sources/com/dtf/face/ui/FaceLoadingActivity.java",
+      "sha256": "26c80ec8d378ee255f5ceb1898038afb7f48ddbf2a28b3d8b7a1abe1988af5a1"
+    },
+    {
+      "file": "sources/com/dtf/face/ui/PortFaceLoadingActivity.java",
+      "sha256": "dc2fa2fba3c7aa8f352d056b325ba0848812568f33f945c5939019b69b8a0950"
+    }
+  ],
+  "corrections_sha256": "74e77e123fa31d0a3e4ebb94bd14fb71bf194d1eb5888c2c9f5f447ea196d508",
+  "audit_sha256": "8bfea14669c5261ba51aba5e6c9de86835d67a5cb575ba0d3b68e21d27b02bec",
+  "delta_sha256": "b6dd4fa44f96f1bc1fead4d6c09f486ea307c5be51cb57eabdf622cb44e371e7",
+  "unknown_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

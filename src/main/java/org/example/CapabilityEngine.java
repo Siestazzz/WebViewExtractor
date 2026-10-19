@@ -1288,6 +1288,7 @@ final class CapabilityEngine {
                 if(idx.collection(CapabilityIndex.cls(actual.getReturnType()))||idx.map(CapabilityIndex.cls(actual.getReturnType())))for(Write w:summary.writes()){
                     V receiver=eval(w.receiver(),nested,h,depth+1,new HashSet<>(visiting));V value=eval(w.value(),nested,h,depth+1,new HashSet<>(visiting));applyWrite(h,w.field(),receiver,value);
                 }
+                ReturnedFieldWrites.capture(summary,nested,this,h,depth,visiting);
                 for(V ret:summary.returns())result=union(result,eval(ret,nested,h,depth+1,new HashSet<>(visiting)));
             }
             return result==null?new V("unknown",v.type(),v.id(),null,List.of()):result;

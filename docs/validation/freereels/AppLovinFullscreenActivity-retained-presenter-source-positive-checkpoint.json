@@ -1,0 +1,157 @@
+{
+  "activity": "com.applovin.adview.AppLovinFullscreenActivity",
+  "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080",
+  "reviewer": "GPT-6.1 Sol",
+  "source_first": true,
+  "report_read": false,
+  "deep_audit_complete": false,
+  "host_evidence": [
+    {
+      "file": "resources/AndroidManifest.xml",
+      "line": 917,
+      "text": "android:name=\"com.applovin.adview.AppLovinFullscreenActivity\"",
+      "sha256": "aff4017c4e875e338104f304098c3990607946d6e709f730665ee91fe20d1fb3"
+    },
+    {
+      "file": "sources/com/applovin/adview/AppLovinFullscreenActivity.java",
+      "line": 250,
+      "text": "AbstractC2117w1.a(c2049n23.f(), parentInterstitialWrapper.b(), parentInterstitialWrapper.c(), parentInterstitialWrapper.d(), parentInterstitialWrapper.h(), this.f34350a, this, new b());",
+      "sha256": "2424461a019dd6b3216fb72757257e9871f18608670c35614f9e68d5226f4180"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC2117w1.java",
+      "line": 772,
+      "text": "c2132z1 = new C2122x1(bVar, activity, map, c2085k, appLovinAdClickListener, appLovinAdDisplayListener, appLovinAdVideoPlaybackListener);",
+      "sha256": "6c54a2d3d54f9f7c1a51f071d9cbf8ae7dda6ff222cdcdf54b4f8f4b24ec363e"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC2117w1.java",
+      "line": 779,
+      "text": "gVar.a(c2132z1);",
+      "sha256": "6c54a2d3d54f9f7c1a51f071d9cbf8ae7dda6ff222cdcdf54b4f8f4b24ec363e"
+    },
+    {
+      "file": "sources/com/applovin/adview/AppLovinFullscreenActivity.java",
+      "line": 150,
+      "text": "AppLovinFullscreenActivity.this.f34351b = abstractC2117w1;",
+      "sha256": "2424461a019dd6b3216fb72757257e9871f18608670c35614f9e68d5226f4180"
+    },
+    {
+      "file": "sources/com/applovin/adview/AppLovinFullscreenActivity.java",
+      "line": 151,
+      "text": "abstractC2117w1.w();",
+      "sha256": "2424461a019dd6b3216fb72757257e9871f18608670c35614f9e68d5226f4180"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC2117w1.java",
+      "line": 573,
+      "text": "C2107u1 c2107u1 = new C2107u1(c2085k.y0(), AppLovinAdSize.INTERSTITIAL, activity);",
+      "sha256": "6c54a2d3d54f9f7c1a51f071d9cbf8ae7dda6ff222cdcdf54b4f8f4b24ec363e"
+    },
+    {
+      "file": "sources/com/applovin/impl/C2107u1.java",
+      "line": 29,
+      "text": "super(appLovinSdk, appLovinAdSize, context);",
+      "sha256": "99e2f3d711b8055e660d680bdc3abb96ca007c9d60cea52567127745705a791c"
+    },
+    {
+      "file": "sources/com/applovin/adview/AppLovinAdView.java",
+      "line": 242,
+      "text": "a(appLovinAdSize, str, appLovinSdk, context, null);",
+      "sha256": "1481672222b40c41b74ec56996ee8b2868976e816be44a8fb05c42d8d48d44f3"
+    },
+    {
+      "file": "sources/com/applovin/adview/AppLovinAdView.java",
+      "line": 43,
+      "text": "c1947a.a(this, context, appLovinAdSize, str, appLovinSdk, attributeSet);",
+      "sha256": "1481672222b40c41b74ec56996ee8b2868976e816be44a8fb05c42d8d48d44f3"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1947a.java",
+      "line": 832,
+      "text": "a(appLovinAdView, appLovinSdk.a(), appLovinAdSize2, str, context);",
+      "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1947a.java",
+      "line": 715,
+      "text": "this.f34822a = context;",
+      "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1947a.java",
+      "line": 722,
+      "text": "a(appLovinAdSize);",
+      "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1947a.java",
+      "line": 761,
+      "text": "C1948b c1948b = new C1948b(this.f34831l, this.f34824c, this.f34822a);",
+      "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1947a.java",
+      "line": 762,
+      "text": "this.f34832n = c1948b;",
+      "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1947a.java",
+      "line": 407,
+      "text": "this.f34823b.addView(this.f34832n);",
+      "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+    },
+    {
+      "file": "sources/com/applovin/impl/C2122x1.java",
+      "line": 79,
+      "text": "a((ViewGroup) null);",
+      "sha256": "e0350c34d1aa1e2ff86bbddf28dce985af8b3a361c751a5b0ba72bd4334ae108"
+    },
+    {
+      "file": "sources/com/applovin/impl/C2122x1.java",
+      "line": 37,
+      "text": "this.f37374M.a(this.f37303k, this.j, b(), viewGroup);",
+      "sha256": "e0350c34d1aa1e2ff86bbddf28dce985af8b3a361c751a5b0ba72bd4334ae108"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC2117w1.java",
+      "line": 625,
+      "text": "return this.i;",
+      "sha256": "6c54a2d3d54f9f7c1a51f071d9cbf8ae7dda6ff222cdcdf54b4f8f4b24ec363e"
+    },
+    {
+      "file": "sources/com/applovin/impl/C2127y1.java",
+      "line": 17,
+      "text": "this.f37270d.addView(appLovinAdView);",
+      "sha256": "60fd0aa50b9a3e7ac9a804a40be5fc453fc429d7c644fee3edfe71d64d576fff"
+    },
+    {
+      "file": "sources/com/applovin/impl/C2127y1.java",
+      "line": 27,
+      "text": "this.f37268b.setContentView(this.f37270d);",
+      "sha256": "60fd0aa50b9a3e7ac9a804a40be5fc453fc429d7c644fee3edfe71d64d576fff"
+    }
+  ],
+  "creation": "Two concreteManifesthosts share actualActivityparentonCreate; successparentInterstitialWrapper calls finiteSDKPresenterfactory withsameActivity. GraphicfallbackPresenter inheritsbase ctor whichcreates retainedcustomAppLovinAdView/controller/nativeC1948b; callback storespresenter andcallsw; graphicw\u2192a(null)\u2192retainedroothelper adds sameAdView andsetContentView sameActivity. ContextretainedbecauseinstanceofAppLovinFullscreenActivity (Immersiveextendsit); widget superappcontext doesnotbreak actualnativechild Activitycontextbinding.",
+  "categories": {
+    "bridge": {
+      "status": "partial",
+      "reason": "AdHTML/SafeDK/SpecialsBridge andnativeInterface surface requires fullparent/subclass closure"
+    },
+    "setting": {
+      "status": "partial",
+      "reason": "Two actual ctor observations bound; later adHTML/WebSettings/cache/UA/provider config pending"
+    },
+    "callback": {
+      "status": "partial",
+      "reason": "CtoractualClientC1949c/ChromeC2100t/touch/longclick/conditionalRendererClient known but allmembers/lifecycle notclosed"
+    }
+  },
+  "unresolved_source_surface": [
+    "NativeadHTML/JSBridge surface andrendererror recovery factories",
+    "Actualinstalledstandard/nativeRenderer/SDK typedClientdelegate signatures",
+    "AlternativevideoPresenter andservicebinding branch surfaces"
+  ],
+  "positive_fact_count": 2
+}

@@ -5,12 +5,12 @@ import static org.example.DexFlow.*;
 
 /** Manifest Application entry and a read-only reachable static-object snapshot. */
 final class ApplicationBootstrap {
- record State(Map<String,V> heap,Map<String,Map<String,V>> maps,Map<String,Map<String,V>> arrays,Map<String,Set<V>> contents,Map<String,Long> lengths,Set<String> constructed,List<Map<String,Object>> facts,List<String> diagnostics) {
-  static State empty(){return new State(Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Set.of(),List.of(),List.of());}
+ record State(Map<String,V> heap,Map<String,Map<String,V>> maps,Map<String,Map<String,V>> arrays,Map<String,Set<V>> contents,Map<String,Long> lengths,Set<String> constructed,List<Map<String,Object>> facts,List<String> diagnostics,Set<String> constantMaps) {
+  static State empty(){return new State(Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Set.of(),List.of(),List.of(),Set.of());}
   int entryCount(){return heap.size()+maps.values().stream().mapToInt(Map::size).sum()+arrays.values().stream().mapToInt(Map::size).sum()+contents.values().stream().mapToInt(Set::size).sum();}
   void install(CapabilityEngine.Host host){
    if(heap.isEmpty()&&maps.isEmpty()&&arrays.isEmpty()&&contents.isEmpty())return;
-   host.heap.putAll(heap);maps.forEach((key,value)->host.maps.put(key,new HashMap<>(value)));arrays.forEach((key,value)->host.arrays.put(key,new HashMap<>(value)));contents.forEach((key,value)->host.contents.put(key,new LinkedHashSet<>(value)));host.arrayLengths.putAll(lengths);host.constructed.addAll(constructed);
+   host.heap.putAll(heap);maps.forEach((key,value)->host.maps.put(key,new HashMap<>(value)));arrays.forEach((key,value)->host.arrays.put(key,new HashMap<>(value)));contents.forEach((key,value)->host.contents.put(key,new LinkedHashSet<>(value)));host.arrayLengths.putAll(lengths);host.constructed.addAll(constructed);host.constantMapSnapshots.addAll(constantMaps);
 
   }
  }
@@ -64,8 +64,11 @@ final class ApplicationBootstrap {
    if(fact.get("webview") instanceof Map<?,?> webview&&reachable.contains(String.valueOf(webview.get("id"))))host.gaps.add("application_bootstrap_shared_webview_surface_unmodeled");}
   List<String> diagnostics=new ArrayList<>();diagnostics.add("application_bootstrap:"+type+":analysis_seconds="+(System.nanoTime()-bootstrapStart)/1e9);diagnostics.add("application_bootstrap:"+type+":contexts="+host.visited.size()+":static_heap="+heap.size());host.gaps.stream().sorted().map(gap->"application_bootstrap:"+type+":"+gap).forEach(diagnostics::add);
   Set<String> constructed=new HashSet<>(host.constructed);constructed.retainAll(reachable);
-  return new State(Map.copyOf(heap),Map.copyOf(maps),Map.copyOf(arrays),Map.copyOf(contents),Map.copyOf(lengths),Set.copyOf(constructed),List.copyOf(facts),List.copyOf(diagnostics));
+  // Certificates are provenance, not a property inferred from the copied entries.
+  // Only fully copied reachable maps whose local certificate is still valid qualify.
+  Set<String> certificates=new HashSet<>(host.constantMapSnapshots);certificates.retainAll(maps.keySet());
+  return new State(Map.copyOf(heap),Map.copyOf(maps),Map.copyOf(arrays),Map.copyOf(contents),Map.copyOf(lengths),Set.copyOf(constructed),List.copyOf(facts),List.copyOf(diagnostics),Set.copyOf(certificates));
  }
  static void collect(V value,Set<String> objects,Set<V> seen,CapabilityEngine.Host host){var queue=new ArrayDeque<V>();queue.add(value);while(!queue.isEmpty()){if(System.nanoTime()>=host.localDeadline||seen.size()>=12000){host.gaps.add("application_bootstrap_static_closure_budget");return;}V item=queue.remove();if(!seen.add(item))continue;if(Set.of("object","view","host","field_object").contains(item.kind()))objects.add(item.id());queue.addAll(item.args());}}
- static State diagnosed(String diagnostic){return new State(Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Set.of(),List.of(),List.of(diagnostic));}
+ static State diagnosed(String diagnostic){return new State(Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Set.of(),List.of(),List.of(diagnostic),Set.of());}
 }

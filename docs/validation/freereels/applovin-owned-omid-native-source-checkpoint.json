@@ -1,0 +1,120 @@
+{
+  "reviewer": "GPT-6.1 Sol",
+  "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080",
+  "source_first": true,
+  "based_on_report": false,
+  "facts_added": 22,
+  "source_evidence": [
+    {
+      "file": "sources/com/applovin/impl/adview/C1949c.java",
+      "line": 168,
+      "text": "this.f34877c.a(webView, str);",
+      "sha256": "f9cf9691c34c5cf2db563396011068178a464b60cc607fee7f23f3eb49932f9b"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1947a.java",
+      "line": 1007,
+      "text": "this.f34824c.q0().a(new r6(this.f34824c, \"StartOMSDK\", new s(0, this, webView)), d6.b.OTHER, 500L);",
+      "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/s.java",
+      "line": 14,
+      "text": "public final /* synthetic */ int f34920X;",
+      "sha256": "c31d0689f5aee0873fde5101a0b71844f87497d555841ef89cc6e5d475cb204d"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/s.java",
+      "line": 32,
+      "text": "((C1947a) this.f34921Y).b((WebView) this.f34922Z);",
+      "sha256": "c31d0689f5aee0873fde5101a0b71844f87497d555841ef89cc6e5d475cb204d"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1947a.java",
+      "line": 746,
+      "text": "this.f34835s.getAdEventTracker().c(webView);",
+      "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+    },
+    {
+      "file": "sources/com/applovin/impl/sdk/ad/a.java",
+      "line": 207,
+      "text": "this.f36749q = new C1988g4(this);",
+      "sha256": "ca059c67708511f4ef854f7b99ebe9abe220cb23605fe78979bdc3a4088e67b5"
+    },
+    {
+      "file": "sources/com/applovin/impl/sdk/ad/a.java",
+      "line": 133,
+      "text": "return this.f36749q;",
+      "sha256": "ca059c67708511f4ef854f7b99ebe9abe220cb23605fe78979bdc3a4088e67b5"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC1982f4.java",
+      "line": 104,
+      "text": "AppLovinSdkUtils.runOnUiThread(new S9.m(1, this, webView));",
+      "sha256": "b1cb3826e47af56cde6a436a41e54a3ec24c4fc8002bd610b18a52879d97f853"
+    },
+    {
+      "file": "sources/S9/m.java",
+      "line": 41,
+      "text": "((AbstractC1982f4) obj2).b((WebView) obj);",
+      "sha256": "b49d8435cf554ad0b93c069134287b4bacb23e5f2f8b77f05de6ce606b3671d4"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC1982f4.java",
+      "line": 73,
+      "text": "AdSession createAdSession = AdSession.createAdSession(a11, a10);",
+      "sha256": "b1cb3826e47af56cde6a436a41e54a3ec24c4fc8002bd610b18a52879d97f853"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC1982f4.java",
+      "line": 74,
+      "text": "this.f35362f = createAdSession;",
+      "sha256": "b1cb3826e47af56cde6a436a41e54a3ec24c4fc8002bd610b18a52879d97f853"
+    },
+    {
+      "file": "sources/com/applovin/impl/C1988g4.java",
+      "line": 17,
+      "text": "return this.f35357a.getOpenMeasurementVerificationScriptResources().size() > 0 ? AdSessionContext.createNativeAdSessionContext(this.f35358b.e0().b(), this.f35358b.e0().a(), this.f35357a.getOpenMeasurementVerificationScriptResources(), this.f35357a.getOpenMeasurementContentUrl(), this.f35357a.getOpenMeasurementCustomReferenceData()) : AdSessionContext.createHtmlAdSessionContext(this.f35358b.e0().b(), webView, this.f35357a.getOpenMeasurementContentUrl(), this.f35357a.getOpenMeasurementCustomReferenceData());",
+      "sha256": "04a7d421803364661450a1a91958e71051c60c4e0fa06e94e150621a9cabca71"
+    },
+    {
+      "file": "sources/com/iab/omid/library/applovin/adsession/a.java",
+      "line": 76,
+      "text": "this.f98846e = (adSessionContext.getAdSessionContextType() == AdSessionContextType.HTML || adSessionContext.getAdSessionContextType() == AdSessionContextType.JAVASCRIPT) ? new com.iab.omid.library.applovin.publisher.a(str, adSessionContext.getWebView()) : new b(str, adSessionContext.getInjectedResourcesMap(), adSessionContext.getOmidJsScriptContent());",
+      "sha256": "4c5e292282edcf3f6f6c214dbf70c3596b0dbc4ecac0da41537c9a3feab27b3b"
+    },
+    {
+      "file": "sources/com/iab/omid/library/applovin/adsession/a.java",
+      "line": 77,
+      "text": "this.f98846e.i();",
+      "sha256": "4c5e292282edcf3f6f6c214dbf70c3596b0dbc4ecac0da41537c9a3feab27b3b"
+    },
+    {
+      "file": "sources/com/iab/omid/library/applovin/publisher/b.java",
+      "line": 153,
+      "text": "j();",
+      "sha256": "69a870dd6a7aa1bb0ab7b2ff3efa81d0acfdbfe476c7916507ab180f9fddafbc"
+    },
+    {
+      "file": "sources/com/iab/omid/library/applovin/publisher/b.java",
+      "line": 116,
+      "text": "WebView webView = new WebView(g.b().a());",
+      "sha256": "69a870dd6a7aa1bb0ab7b2ff3efa81d0acfdbfe476c7916507ab180f9fddafbc"
+    },
+    {
+      "file": "sources/com/iab/omid/library/applovin/publisher/b.java",
+      "line": 117,
+      "text": "this.f98918g = webView;",
+      "sha256": "69a870dd6a7aa1bb0ab7b2ff3efa81d0acfdbfe476c7916507ab180f9fddafbc"
+    }
+  ],
+  "source_owner_chain": "Actual standardClient callback initializesOMSDK withconcrete HTMLadtracker held byActivitycurrentad. Tracker resources-size selector can chooseNATIVE even withnonnull primaryWebView. Session storesPublisher, whichcreates app-context NEWWebView, storesprivatefield andconfigures3 flags+installsownb$a7members. Exactfield chain plusactualcall/eventroute, neverappContext heuristic.",
+  "sdk_selector": "R8 tagfields final; actualconstructorliteral adview.s0 and S9.m1; onlyselectedcases carrycurrentView/Tracker. OthermergedRunnable arms excluded.",
+  "native_helper_surface": "Nativepublisher7owncallbacks (including actual own onRenderProcessGone); noChrome/JavaInterface. Eval scripts use null ValueCallback. SDKhookkeycom.iab.omid.library absent fromfixedSafeDKprovider map; no fabricatedSafeDKbridge onthisOMnativeView. HTML session alternative retainsprimaryview, noextraView; guardedJStrue getterfalse notpositive becauseactualconfiguredtrue.",
+  "remaining": [
+    "Vast/video and serviceboundPresenter factory maycreateotherOMsessions; inventorymustapplysameactualowned-object reasoning",
+    "ActualOMviewdestroy followsPublisher retainedfield; noextraClient/Settings install inpublishercleanup",
+    "RemainingSDKwatermark/companion/customdialog retainedviews andcontrollerrecovery"
+  ],
+  "deep_audit_complete": false
+}

@@ -1,0 +1,105 @@
+{
+  "reviewer": "GPT-6.1 Sol",
+  "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080",
+  "based_on_report": false,
+  "host": "com.taurusx.tax.ui.TaurusxH5Activity",
+  "status": "partial",
+  "observations": [
+    "Secondary field f121197w has two real allocations: t.w normal and o.g0 MRAID; common y installs H5$z SDK listener and attaches same field to Activity root.",
+    "MRAID g0 constructor retains m0(this) then m0.z(this), explicit SDK gesture-contract receiver is native g0 implementing m0$z. Four interface slots require DEX identity check before canonical append.",
+    "g0.s is only a nullable listener holder with no constructor initialization. Declared g0.y default implementation alone does not prove installed MRAID listener; H5 contains no calls to the three MRAID-specific setter names. This remains bounded local exclusion pending controller checks.",
+    "H5 onDestroy invokes n(), whose displayed complete body stops/nulls OM session only. Do not infer primary/secondary WebView.destroy or listener-reset from n(). g0.destroy exists but existence does not prove Activity invokes it."
+  ],
+  "remaining": [
+    "DEX-check g0 native/client/gesture contracts and actual overrides",
+    "Trace q/t provider registrations and OM HTML session lifecycle",
+    "Exhaust secondary setting observations and inherited t.z implementation",
+    "Enumerate other H5 lifecycle and helper entries without inferring destroy from OM cleanup"
+  ],
+  "evidence": [
+    {
+      "path": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/FreeReels_2.3.11/sources/com/taurusx/tax/ui/TaurusxH5Activity.java",
+      "sha256": "7da5094a268db193fc02414b6ae470bc89f73a9ff7a68be1af5fd49873e2465d",
+      "line_start": 1306,
+      "line_end": 1314,
+      "text": "        this.f121197w = new com.taurusx.tax.t.w(this, zVar != null && zVar.y() == 7);\n        y(zVar);\n    }\n\n    @SuppressLint({\"ClickableViewAccessibility\"})\n    private void y(y.z zVar) {\n        w();\n        this.f121197w.setWebViewListener(new z(zVar));\n    }"
+    },
+    {
+      "path": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/FreeReels_2.3.11/sources/com/taurusx/tax/ui/TaurusxH5Activity.java",
+      "sha256": "7da5094a268db193fc02414b6ae470bc89f73a9ff7a68be1af5fd49873e2465d",
+      "line_start": 1320,
+      "line_end": 1331,
+      "text": "        }\n        this.f121170f.z(zVar, aVar, str, true);\n    }\n\n    private void w() {\n        FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(-1, -1);\n        layoutParams.gravity = 17;\n        if (this.f121183n == 1) {\n            this.f121197w.setVisibility(8);\n        }\n        this.f121164c.addView(this.f121197w, layoutParams);\n    }"
+    },
+    {
+      "path": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/FreeReels_2.3.11/sources/com/taurusx/tax/ui/TaurusxH5Activity.java",
+      "sha256": "7da5094a268db193fc02414b6ae470bc89f73a9ff7a68be1af5fd49873e2465d",
+      "line_start": 1423,
+      "line_end": 1426,
+      "text": "    private void z(y.z zVar) {\n        this.f121197w = new g0(this, zVar != null && zVar.y() == 7);\n        y(zVar);\n    }"
+    },
+    {
+      "path": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/FreeReels_2.3.11/sources/com/taurusx/tax/ui/TaurusxH5Activity.java",
+      "sha256": "7da5094a268db193fc02414b6ae470bc89f73a9ff7a68be1af5fd49873e2465d",
+      "line_start": 1113,
+      "line_end": 1117,
+      "text": "    private void n() {\n        com.taurusx.tax.s.z.c(this.f121198w0, this.f121170f);\n        com.taurusx.tax.s.z.y(this.f121198w0, this.f121170f);\n        this.f121198w0 = null;\n    }"
+    },
+    {
+      "path": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/FreeReels_2.3.11/sources/com/taurusx/tax/ui/TaurusxH5Activity.java",
+      "sha256": "7da5094a268db193fc02414b6ae470bc89f73a9ff7a68be1af5fd49873e2465d",
+      "line_start": 1230,
+      "line_end": 1255,
+      "text": "    public void onDestroy() {\n        LogUtil.i(\"taurusx\", \"onDestroy hasCallClose: \" + this.f121176i0);\n        if (this.f121170f != null) {\n            VastConfig vastConfig = this.f121191t;\n            String diskMediaFileUrl = vastConfig != null ? vastConfig.getDiskMediaFileUrl() : null;\n            if (!TextUtils.isEmpty(diskMediaFileUrl)) {\n                this.f121170f.z(diskMediaFileUrl, this.f121196v0, true);\n            }\n        }\n        if (!this.f121176i0 && this.p != null) {\n            com.taurusx.tax.w.s.s sVar = this.f121170f;\n            if (sVar != null) {\n                sVar.z(this.f121133B0, true);\n            }\n            this.p.onAdClosed();\n            this.f121176i0 = true;\n        }\n        this.f121157X = false;\n        if (this.f121190s) {\n            n.y.z().w(this.o);\n        } else {\n            s.w.z().w(this.o);\n        }\n        n();\n        super.onDestroy();\n    }"
+    },
+    {
+      "path": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/FreeReels_2.3.11/sources/com/taurusx/tax/o/g0.java",
+      "sha256": "8c0bdfada4153f4e1df635eef7d96c301a1d0906a5c9e048d7411d8e39729f49",
+      "line_start": 226,
+      "line_end": 239,
+      "text": "    public static class s {\n\n        /* renamed from: w, reason: collision with root package name */\n        public t f120896w;\n\n        /* renamed from: y, reason: collision with root package name */\n        public g f120897y;\n        public o z;\n    }\n\n    public interface t {\n        void z(g0 g0Var, boolean z);\n    }\n"
+    },
+    {
+      "path": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/FreeReels_2.3.11/sources/com/taurusx/tax/o/g0.java",
+      "sha256": "8c0bdfada4153f4e1df635eef7d96c301a1d0906a5c9e048d7411d8e39729f49",
+      "line_start": 440,
+      "line_end": 449,
+      "text": "    public void setMraidListener(o oVar) {\n        this.f120884e.z = oVar;\n    }\n\n    public void setOnCloseButtonStateChange(t tVar) {\n        this.f120884e.f120896w = tVar;\n    }\n\n    public void setOnOpenListener(g gVar) {\n        this.f120884e.f120897y = gVar;"
+    },
+    {
+      "path": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/FreeReels_2.3.11/sources/com/taurusx/tax/o/g0.java",
+      "sha256": "8c0bdfada4153f4e1df635eef7d96c301a1d0906a5c9e048d7411d8e39729f49",
+      "line_start": 452,
+      "line_end": 469,
+      "text": "    public g0(Context context, c cVar, n nVar, f fVar) {\n        super(context);\n        this.f120885f = new Rect();\n        this.m = new Rect();\n        z zVar = null;\n        this.p = new m(this, zVar);\n        this.i = new m(this, zVar);\n        this.f120886g = context;\n        this.f120882a = fVar;\n        m0 m0Var = new m0(context, this);\n        this.f120888n = m0Var;\n        m0Var.z(this);\n        this.f120890t = getVisibility() == 0;\n        this.f120891v = new DisplayMetrics();\n        ((WindowManager) context.getSystemService(\"window\")).getDefaultDisplay().getMetrics(this.f120891v);\n        z(cVar, nVar);\n    }\n"
+    },
+    {
+      "path": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/FreeReels_2.3.11/sources/com/taurusx/tax/o/g0.java",
+      "sha256": "8c0bdfada4153f4e1df635eef7d96c301a1d0906a5c9e048d7411d8e39729f49",
+      "line_start": 536,
+      "line_end": 551,
+      "text": "\n    private void z(c cVar, n nVar) {\n        setScrollContainer(false);\n        setBackgroundColor(0);\n        setVerticalScrollBarEnabled(false);\n        setHorizontalScrollBarEnabled(false);\n        setOnTouchListener(new z());\n        getSettings().setJavaScriptEnabled(true);\n        getSettings().setAllowFileAccess(true);\n        this.f120892w = new com.taurusx.tax.o.t(this);\n        this.f120893y = new q(this, cVar, nVar);\n        a aVar = new a(this, null);\n        this.f120883c = aVar;\n        setWebViewClient(aVar);\n        this.f120884e = new s();\n    }"
+    },
+    {
+      "path": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/FreeReels_2.3.11/sources/com/taurusx/tax/o/g0.java",
+      "sha256": "8c0bdfada4153f4e1df635eef7d96c301a1d0906a5c9e048d7411d8e39729f49",
+      "line_start": 361,
+      "line_end": 368,
+      "text": "    public void destroy() {\n        q qVar = this.f120893y;\n        if (qVar != null) {\n            qVar.s();\n        }\n        super.destroy();\n    }\n"
+    },
+    {
+      "path": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/FreeReels_2.3.11/sources/com/taurusx/tax/o/m0.java",
+      "sha256": "c80ce768f5479644c47fb068df7ebf51eabf5fe75395f93c064ff67691084caf",
+      "line_start": 23,
+      "line_end": 31,
+      "text": "    public interface z {\n        void w(com.taurusx.tax.w.s.z zVar, com.taurusx.tax.w.s.a aVar);\n\n        boolean w();\n\n        void z();\n\n        void z(com.taurusx.tax.w.s.z zVar, com.taurusx.tax.w.s.a aVar);\n    }"
+    },
+    {
+      "path": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/FreeReels_2.3.11/sources/com/taurusx/tax/o/m0.java",
+      "sha256": "c80ce768f5479644c47fb068df7ebf51eabf5fe75395f93c064ff67691084caf",
+      "line_start": 87,
+      "line_end": 89,
+      "text": "        setIsLongpressEnabled(false);\n    }\n"
+    }
+  ]
+}

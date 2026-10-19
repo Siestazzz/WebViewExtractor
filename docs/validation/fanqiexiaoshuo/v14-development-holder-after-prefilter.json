@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "reviewer_model": "GPT-6 Codex; exact runtime identifier unavailable",
+  "scope": "read-only review of parent-provided actual APK development diagnostic; no new run",
+  "development_override": "frozenv13 + old3-root-class overlay + separate ReflectionProtocols disjoint-field prefilter; supplied by parent, not v13baseline",
+  "artifacts": [
+    {
+      "path": "test/runs/reflection-field-prefilter/fanqie-after.txt",
+      "sha256": "344ef6993015992e6d8a1b880bcc4b6e673b0d063991d666caf17f151c8ce8a6"
+    },
+    {
+      "path": "test/runs/reflection-field-prefilter/ReflectionProtocols.java",
+      "sha256": "c85350fd56c9c601fcd5b41cf18b819109d9ef345fa4b45606694fb69beb47be"
+    },
+    {
+      "path": "test/runs/generic-v13.jar",
+      "sha256": "893801996f1b4822fdeb79c006544527e071a2b381d743c913025cb03ec2f22a"
+    },
+    {
+      "path": "test/runs/reflection-field-prefilter/classes/org/example/ReflectionProtocols$Expired.class",
+      "sha256": "c28b9170b684d26d51451a932cdde67e65dbc63cd8d045a8bdc55590d92a5804"
+    },
+    {
+      "path": "test/runs/reflection-field-prefilter/classes/org/example/ReflectionProtocols$Graph.class",
+      "sha256": "a8870d60114435628518073fd9d765de222b74c7bf1d72d560fc968133263b07"
+    },
+    {
+      "path": "test/runs/reflection-field-prefilter/classes/org/example/ReflectionProtocols$Plan.class",
+      "sha256": "86804a028cb484d4d8e99b195e23466c7cf10e1658deb39a66c10a69e78da323"
+    },
+    {
+      "path": "test/runs/reflection-field-prefilter/classes/org/example/ReflectionProtocols.class",
+      "sha256": "f8b65343b62701f6b7b23200f86d4be235a82d1762d43c6de56476b6615aec66"
+    }
+  ],
+  "apk_sha256": "0273a075d7835d7d0d3367f06b717266aefbb7a428975b1cf7e6874c6b557b9f",
+  "source_proof": "v13-six-callback-object-chain.json; oracle unchanged",
+  "timing_seconds": {
+    "index": 119.352970094,
+    "bootstrap": 1.010007092,
+    "host": 15.170146825
+  },
+  "host_contexts": 2368,
+  "host_pending": 5524,
+  "finished": false,
+  "actual_inherited_field_writes": [
+    "HEAP Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;Ljava/lang/String;ILjava/lang/String;Z)V@19|Lcom/dragon/read/hybrid/webview/SwipeRefreshWebViewLazyLayout;->c(Ljava/lang/String;ILjava/lang/String;Z)Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;@14|activity:com.dragon.read.hybrid.webview.WebViewActivity/view:2131832912::Lcom/dragon/read/hybrid/webview/base/a;->a:Landroid/webkit/WebView;=V[kind=union, type=null, id=union:e79ae605-77d7-3cc4-926c-9fb5e1be897d, literal=null, args=[V[kind=literal, type=number, id=0, literal=0, args=[]], V[kind=object, type=com.dragon.read.hybrid.webview.d, id=Lcom/dragon/read/hybrid/webview/k;->g(Landroid/content/Context;)Landroid/webkit/WebView;@6|Lcom/dragon/read/hybrid/webview/k;-><clinit>()V@6|static, literal=null, args=[]], V[kind=unknown, type=android.webkit.WebView, id=Ljava/lang/ref/SoftReference;->get()Ljava/lang/Object;, literal=null, args=[]], V[kind=object, type=com.dragon.read.hybrid.webview.ReadingWebView, id=Lcom/dragon/read/component/NsCommonDependImpl;->createReadingWebView(Landroid/content/Context;)Landroid/webkit/WebView;@0|unknown, literal=null, args=[]]]]",
+    "HEAP Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;Ljava/lang/String;ILjava/lang/String;Z)V@19|Lcom/dragon/read/hybrid/webview/SwipeRefreshWebViewLazyLayout;->c(Ljava/lang/String;ILjava/lang/String;Z)Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;@14|activity:com.dragon.read.hybrid.webview.WebViewActivity/view:2131832912::Lcom/dragon/read/hybrid/webview/base/a;->a:Landroid/webkit/WebView;=V[kind=union, type=null, id=union:91135a15-f42c-3117-9acd-6ce96aa4d116, literal=null, args=[V[kind=literal, type=number, id=0, literal=0, args=[]], V[kind=object, type=com.dragon.read.hybrid.webview.d, id=Lcom/dragon/read/hybrid/webview/k;->g(Landroid/content/Context;)Landroid/webkit/WebView;@6|Lcom/dragon/read/hybrid/webview/k;-><clinit>()V@6|static, literal=null, args=[]], V[kind=unknown, type=android.webkit.WebView, id=Ljava/lang/ref/SoftReference;->get()Ljava/lang/Object;, literal=null, args=[]], V[kind=object, type=com.dragon.read.hybrid.webview.ReadingWebView, id=Lcom/dragon/read/component/NsCommonDependImpl;->createReadingWebView(Landroid/content/Context;)Landroid/webkit/WebView;@0|unknown, literal=null, args=[]], V[kind=unknown, type=android.webkit.WebView, id=Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;, literal=null, args=[]]]]"
+  ],
+  "swipe_m_writes": [
+    "HEAP Lcom/dragon/read/hybrid/webview/SwipeRefreshWebViewLazyLayout;->c(Ljava/lang/String;ILjava/lang/String;Z)Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;@14|activity:com.dragon.read.hybrid.webview.WebViewActivity/view:2131832912::Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;->M:Landroid/webkit/WebView;=V[kind=field_object, type=android.webkit.WebView, id=Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;Ljava/lang/String;ILjava/lang/String;Z)V@19|Lcom/dragon/read/hybrid/webview/SwipeRefreshWebViewLazyLayout;->c(Ljava/lang/String;ILjava/lang/String;Z)Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;@14|activity:com.dragon.read.hybrid.webview.WebViewActivity/view:2131832912::Lcom/dragon/read/hybrid/webview/base/a;->a:Landroid/webkit/WebView;, literal=null, args=[]]"
+  ],
+  "q_facts": [
+    "QFACT {activity=com.dragon.read.hybrid.webview.WebViewActivity, kind=callback, name=setWebViewClient, site=Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;->Q()V@7, api=Landroid/webkit/WebView;->setWebViewClient(Landroid/webkit/WebViewClient;)V, webview={type=android.webkit.WebView, id=Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;Ljava/lang/String;ILjava/lang/String;Z)V@19|Lcom/dragon/read/hybrid/webview/SwipeRefreshWebViewLazyLayout;->c(Ljava/lang/String;ILjava/lang/String;Z)Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;@14|activity:com.dragon.read.hybrid.webview.WebViewActivity/view:2131832912::Lcom/dragon/read/hybrid/webview/base/a;->a:Landroid/webkit/WebView;}, binding_status=candidate, conditional=true, evidence=[com.dragon.read.hybrid.webview.WebViewActivity, Lcom/dragon/read/hybrid/webview/WebViewActivity;->D2()V, Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;Ljava/lang/String;ILjava/lang/String;Z)V, Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;->Q()V], arguments=[V[kind=field_object, type=android.webkit.WebView, id=Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;Ljava/lang/String;ILjava/lang/String;Z)V@19|Lcom/dragon/read/hybrid/webview/SwipeRefreshWebViewLazyLayout;->c(Ljava/lang/String;ILjava/lang/String;Z)Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;@14|activity:com.dragon.read.hybrid.webview.WebViewActivity/view:2131832912::Lcom/dragon/read/hybrid/webview/base/a;->a:Landroid/webkit/WebView;, literal=null, args=[]], V[kind=object, type=com.dragon.read.hybrid.webview.SwipeRefreshWebView$c, id=Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;->Q()V@0|Lcom/dragon/read/hybrid/webview/SwipeRefreshWebViewLazyLayout;->c(Ljava/lang/String;ILjava/lang/String;Z)Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;@14|activity:com.dragon.read.hybrid.webview.WebViewActivity/view:2131832912, literal=null, args=[]]], implementation=com.dragon.read.hybrid.webview.SwipeRefreshWebView$c, members=[{signature=Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView$c;->onPageFinished(Landroid/webkit/WebView;Ljava/lang/String;)V, name=onPageFinished, display=com.dragon.read.hybrid.webview.SwipeRefreshWebView$c.onPageFinished(Landroid/webkit/WebView;,Ljava/lang/String;):V}, {signature=Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView$c;->onPageStarted(Landroid/webkit/WebView;Ljava/lang/String;Landroid/graphics/Bitmap;)V, name=onPageStarted, display=com.dragon.read.hybrid.webview.SwipeRefreshWebView$c.onPageStarted(Landroid/webkit/WebView;,Ljava/lang/String;,Landroid/graphics/Bitmap;):V}, {signature=Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView$c;->onReceivedError(Landroid/webkit/WebView;ILjava/lang/String;Ljava/lang/String;)V, name=onReceivedError, display=com.dragon.read.hybrid.webview.SwipeRefreshWebView$c.onReceivedError(Landroid/webkit/WebView;,I,Ljava/lang/String;,Ljava/lang/String;):V}, {signature=Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView$c;->onReceivedError(Landroid/webkit/WebView;Landroid/webkit/WebResourceRequest;Landroid/webkit/WebResourceError;)V, name=onReceivedError, display=com.dragon.read.hybrid.webview.SwipeRefreshWebView$c.onReceivedError(Landroid/webkit/WebView;,Landroid/webkit/WebResourceRequest;,Landroid/webkit/WebResourceError;):V}, {signature=Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView$c;->onReceivedSslError(Landroid/webkit/WebView;Landroid/webkit/SslErrorHandler;Landroid/net/http/SslError;)V, name=onReceivedSslError, display=com.dragon.read.hybrid.webview.SwipeRefreshWebView$c.onReceivedSslError(Landroid/webkit/WebView;,Landroid/webkit/SslErrorHandler;,Landroid/net/http/SslError;):V}, {signature=Lr64/g;->onReceivedHttpError(Landroid/webkit/WebView;Landroid/webkit/WebResourceRequest;Landroid/webkit/WebResourceResponse;)V, name=onReceivedHttpError, display=r64.g.onReceivedHttpError(Landroid/webkit/WebView;,Landroid/webkit/WebResourceRequest;,Landroid/webkit/WebResourceResponse;):V}, {signature=Lr64/g;->shouldInterceptRequest(Landroid/webkit/WebView;Landroid/webkit/WebResourceRequest;)Landroid/webkit/WebResourceResponse;, name=shouldInterceptRequest, display=r64.g.shouldInterceptRequest(Landroid/webkit/WebView;,Landroid/webkit/WebResourceRequest;):Landroid/webkit/WebResourceResponse;}, {signature=Lr64/g;->shouldInterceptRequest(Landroid/webkit/WebView;Ljava/lang/String;)Landroid/webkit/WebResourceResponse;, name=shouldInterceptRequest, display=r64.g.shouldInterceptRequest(Landroid/webkit/WebView;,Ljava/lang/String;):Landroid/webkit/WebResourceResponse;}, {signature=Lr64/g;->shouldOverrideUrlLoading(Landroid/webkit/WebView;Landroid/webkit/WebResourceRequest;)Z, name=shouldOverrideUrlLoading, display=r64.g.shouldOverrideUrlLoading(Landroid/webkit/WebView;,Landroid/webkit/WebResourceRequest;):Z}, {signature=Lr64/g;->shouldOverrideUrlLoading(Landroid/webkit/WebView;Ljava/lang/String;)Z, name=shouldOverrideUrlLoading, display=r64.g.shouldOverrideUrlLoading(Landroid/webkit/WebView;,Ljava/lang/String;):Z}, {signature=Lr64/g;->onPageStarted(Landroid/webkit/WebView;Ljava/lang/String;Landroid/graphics/Bitmap;)V, name=onPageStarted, display=r64.g.onPageStarted(Landroid/webkit/WebView;,Ljava/lang/String;,Landroid/graphics/Bitmap;):V}]}"
+  ],
+  "exact_identity_comparison": [
+    {
+      "base_heap_key": "Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;Ljava/lang/String;ILjava/lang/String;Z)V@19|Lcom/dragon/read/hybrid/webview/SwipeRefreshWebViewLazyLayout;->c(Ljava/lang/String;ILjava/lang/String;Z)Lcom/dragon/read/hybrid/webview/SwipeRefreshWebView;@14|activity:com.dragon.read.hybrid.webview.WebViewActivity/view:2131832912::Lcom/dragon/read/hybrid/webview/base/a;->a:Landroid/webkit/WebView;",
+      "present_in_m": true,
+      "present_in_q": true
+    }
+  ],
+  "confirmed": [
+    "Actual inherited holder field has concrete ReadingWebView factory alternative and preloaded d alternative.",
+    "Its exact actual heap key matches the field_object identity retained in M and used by Q.",
+    "At this checkpoint Q remains generic WebView candidate despite actual concrete heap alternatives.",
+    "Therefore old66-job writer-not-executed boundary is superseded only for this new development run; earlier raw diagnostics stay unchanged."
+  ],
+  "not_confirmed": [
+    "Whether pending traversal would eventually refresh/replay Q and recover exact concrete receiver.",
+    "Unique root cause of missing binding after heap changes.",
+    "ServiceManager/Class-key precision is not required to explain absence of all Reading creations here: actual Reading alternative already exists."
+  ],
+  "acceptance_claim": false
+}

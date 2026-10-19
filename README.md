@@ -26,11 +26,13 @@ java -Xmx16g -XX:ActiveProcessorCount=8 \
 
 ## 当前状态
 
-最近完成十 App 实测的版本为 generic v14；全部在约 55～593 秒内结束，但 Fragment 安装判定错误地拒绝 APK 内的 AndroidX 框架实现，导致多个 App 显著回退，严格验收仍为 0/10。v15 正在修复并将重新实测。详见 [v14 结果与回退原因](docs/validation/GENERIC_V14.md) 和 [严格验收口径](docs/validation/acceptance/README.md)。
+当前提交是 v20 基线上的 v21 开发快照，包含启动 Map 证明信息传递和实验性的返回字段写入传播；后者的前向分支合流正确性尚未验证完，尚无本快照的十 App 整轮实测。最新完成实测仍为 v20，严格验收 0/10。完整实现和风险见 [当前技术文档](docs/TECHNICAL_DESIGN_CURRENT.md)，重新构建记录见 [快照验证](docs/validation/CURRENT_SNAPSHOT_VALIDATION.md)。
 
 APK、完整反编译文件、构建 JAR 和完整运行报告不在 Git 中。文档里的 `test/runs/...` 是本地实验产物；克隆后需自行构建并提供 APK。
 
 ## 文档导航
+
+- [当前版本详细技术文档](docs/TECHNICAL_DESIGN_CURRENT.md)：本次快照的架构、传播、上下文、绑定、规则、调度、输出及验证边界。
 
 - [使用说明](USAGE.md)：单 APK、多个 APK、参数、输出和退出状态。
 - [核心设计](CORE_IDEA.md)：当前流程与初版区别。

@@ -703,9 +703,593 @@
       "line": 389,
       "text": "frameLayout.addView(this.uOO, new FrameLayout.LayoutParams(-1, -1));",
       "sha256": "5e4396964784a156c9cea96fdf4dbb4613d60be726891136d6b5736ab8ac902e"
+    },
+    {
+      "file": "resources/AndroidManifest.xml",
+      "line": 1373,
+      "text": "android:name=\"com.vungle.ads.internal.ui.VungleActivity\"",
+      "sha256": "aff4017c4e875e338104f304098c3990607946d6e709f730665ee91fe20d1fb3"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/ui/VungleActivity.java",
+      "line": 12,
+      "text": "public final class VungleActivity extends AdActivity {",
+      "sha256": "c1a1c2599c6c01e423c0d2ab90bcc3b408991d2d76e2ea7b089132633f325f6e"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/ui/AdActivity.java",
+      "line": 290,
+      "text": "MRAIDAdWidget mRAIDAdWidget = new MRAIDAdWidget(this, adPayload.eventId());",
+      "sha256": "1f137990465310791ba358a4f016cd3d7a33ac96422ece599acbebe09559640d"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/ui/view/MRAIDAdWidget.java",
+      "line": 476,
+      "text": "WebView webView = ViewUtility.INSTANCE.getWebView(context, str);",
+      "sha256": "d75c9d3e2805e8f5b4d49665d32de5989133739cd04f1cff7b92fff1a6f76323"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/ui/view/MRAIDAdWidget.java",
+      "line": 477,
+      "text": "this.webView = webView;",
+      "sha256": "d75c9d3e2805e8f5b4d49665d32de5989133739cd04f1cff7b92fff1a6f76323"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/ui/view/MRAIDAdWidget.java",
+      "line": 485,
+      "text": "addView(this.webView, layoutParams);",
+      "sha256": "d75c9d3e2805e8f5b4d49665d32de5989133739cd04f1cff7b92fff1a6f76323"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/util/ViewUtility.java",
+      "line": 43,
+      "text": "return WebViewManager.INSTANCE.getOrCreateWebView(context, eventId);",
+      "sha256": "14664f94ee144b006f1d68d04fe9e665d85ac46499f100f827ffd22f3f7b9137"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/presenter/WebViewManager.java",
+      "line": 156,
+      "text": "webView = webViewEntry.getWebView();",
+      "sha256": "5ecf310948073e9c707e56e3a9fb7c7f4f51fec81b930fe27090210dc9aaeeae"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/presenter/WebViewManager.java",
+      "line": 159,
+      "text": "webView = new WebView(context);",
+      "sha256": "5ecf310948073e9c707e56e3a9fb7c7f4f51fec81b930fe27090210dc9aaeeae"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/ui/AdActivity.java",
+      "line": 405,
+      "text": "mRAIDPresenter.prepare();",
+      "sha256": "1f137990465310791ba358a4f016cd3d7a33ac96422ece599acbebe09559640d"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/presenter/MRAIDPresenter.java",
+      "line": 592,
+      "text": "this.adWidget.linkWebView(this.vungleWebClient, this.advertisement.getWebViewSettings());",
+      "sha256": "77d404b5ff1639cc555e0bbafcf1dc8bad61f9b5836b5e96149988f29177a62d"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/ui/AdActivity.java",
+      "line": 406,
+      "text": "setContentView(mRAIDAdWidget, mRAIDAdWidget.getLayoutParams());",
+      "sha256": "1f137990465310791ba358a4f016cd3d7a33ac96422ece599acbebe09559640d"
+    },
+    {
+      "file": "resources/AndroidManifest.xml",
+      "line": 1222,
+      "text": "android:name=\"com.bytedance.sdk.openadsdk.activity.TTRewardVideoActivity\"",
+      "sha256": "aff4017c4e875e338104f304098c3990607946d6e709f730665ee91fe20d1fb3"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/activity/TTRewardVideoActivity.java",
+      "line": 38,
+      "text": "public class TTRewardVideoActivity extends TTBaseVideoActivity {",
+      "sha256": "988bc38b94c17140b2677d7ba6b02ff7b8219a059e6b1be292e734a7f48c7ba4"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/activity/TTRewardVideoActivity.java",
+      "line": 78,
+      "text": "super.onCreate(bundle);",
+      "sha256": "988bc38b94c17140b2677d7ba6b02ff7b8219a059e6b1be292e734a7f48c7ba4"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/activity/TTRewardVideoActivity.java",
+      "line": 308,
+      "text": "super.da();",
+      "sha256": "988bc38b94c17140b2677d7ba6b02ff7b8219a059e6b1be292e734a7f48c7ba4"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/activity/TTBaseVideoActivity.java",
+      "line": 138,
+      "text": "uOO(uOO2, bundle);",
+      "sha256": "ad32cec5bc0e5a417aa07b43f1de6f2c1dd2e35e1220c9f7a34ccb843d3ee894"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/activity/TTBaseVideoActivity.java",
+      "line": 143,
+      "text": "da();",
+      "sha256": "ad32cec5bc0e5a417aa07b43f1de6f2c1dd2e35e1220c9f7a34ccb843d3ee894"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/activity/TTBaseVideoActivity.java",
+      "line": 565,
+      "text": "com.bytedance.sdk.openadsdk.component.reward.uOO.uOO uoo = new com.bytedance.sdk.openadsdk.component.reward.uOO.uOO(this, this.krg, oRVar, this, 0, this.tu);",
+      "sha256": "ad32cec5bc0e5a417aa07b43f1de6f2c1dd2e35e1220c9f7a34ccb843d3ee894"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/activity/TTBaseVideoActivity.java",
+      "line": 268,
+      "text": "setContentView(this.JOE.nDY);",
+      "sha256": "ad32cec5bc0e5a417aa07b43f1de6f2c1dd2e35e1220c9f7a34ccb843d3ee894"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/activity/TTBaseVideoActivity.java",
+      "line": 269,
+      "text": "this.JOE.nDY.uOO(this.f39066da);",
+      "sha256": "ad32cec5bc0e5a417aa07b43f1de6f2c1dd2e35e1220c9f7a34ccb843d3ee894"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/activity/TTBaseVideoActivity.java",
+      "line": 271,
+      "text": "this.f39066da.dpw();",
+      "sha256": "ad32cec5bc0e5a417aa07b43f1de6f2c1dd2e35e1220c9f7a34ccb843d3ee894"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/component/reward/uOO/uOO.java",
+      "line": 140,
+      "text": "this.rnk = i == 0 || i == 2;",
+      "sha256": "2d952cbb17a76b5e67ba0aead1ff8246b8efa69324a950b4e8eef9b57264d61d"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/component/reward/uOO/uOO.java",
+      "line": 154,
+      "text": "this.nDY = new com.bytedance.sdk.openadsdk.component.reward.view.JP(this);",
+      "sha256": "2d952cbb17a76b5e67ba0aead1ff8246b8efa69324a950b4e8eef9b57264d61d"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/component/reward/uOO/uOO.java",
+      "line": 159,
+      "text": "this.RMy = new cm(this);",
+      "sha256": "2d952cbb17a76b5e67ba0aead1ff8246b8efa69324a950b4e8eef9b57264d61d"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/component/reward/JOE/jHN.java",
+      "line": 12,
+      "text": "return sY.cm(oRVar) ? new JP(uoo) : (!SWs.uOO(oRVar) || da.uOO(oRVar)) ? fTI.uOO(oRVar) ? new fTI(uoo) : JP.uOO(oRVar) ? new JP(uoo) : krg.uOO(oRVar) ? new krg(uoo) : da.uOO(oRVar) ? new da(uoo) : new UeU(uoo) : new SWs(uoo);",
+      "sha256": "874be9a8caa200a66dd379c66c36dbb209a7acee8265066accbbe23d019e8f18"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/component/reward/view/JP.java",
+      "line": 35,
+      "text": "joe.uOO(this);",
+      "sha256": "f00d6f179479e24c9ce5fdf7bbd60575d4814902b23a7c9921b882ff737d073f"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/component/reward/JOE/JOE.java",
+      "line": 474,
+      "text": "uOO(jp, this.uOO);",
+      "sha256": "e75d417b480fa60f87bb43ee0aee57e31e645fe20a65c0789054b166e976ede9"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/component/reward/JOE/JOE.java",
+      "line": 750,
+      "text": "View jhn = new com.bytedance.sdk.component.JP.jHN(context, true);",
+      "sha256": "e75d417b480fa60f87bb43ee0aee57e31e645fe20a65c0789054b166e976ede9"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/component/reward/JOE/JOE.java",
+      "line": 751,
+      "text": "jhn.setId(dcc.tu);",
+      "sha256": "e75d417b480fa60f87bb43ee0aee57e31e645fe20a65c0789054b166e976ede9"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/component/reward/JOE/JOE.java",
+      "line": 754,
+      "text": "frameLayout.addView(jhn, new FrameLayout.LayoutParams(-1, -1));",
+      "sha256": "e75d417b480fa60f87bb43ee0aee57e31e645fe20a65c0789054b166e976ede9"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/component/reward/JOE/JOE.java",
+      "line": 256,
+      "text": "this.uOO.RMy.uOO();",
+      "sha256": "e75d417b480fa60f87bb43ee0aee57e31e645fe20a65c0789054b166e976ede9"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/component/reward/uOO/cm.java",
+      "line": 799,
+      "text": "this.gH = com.bytedance.sdk.openadsdk.SWs.JOE.uOO().JOE();",
+      "sha256": "b14a29befc39d76091e18546e4af3b016af1b73c116f0c583bb4ceaef1e87bb4"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/component/reward/uOO/cm.java",
+      "line": 852,
+      "text": "com.bytedance.sdk.component.JP.jHN jhn = (com.bytedance.sdk.component.JP.jHN) uoo.nDY.findViewById(com.bytedance.sdk.openadsdk.utils.dcc.tu);",
+      "sha256": "b14a29befc39d76091e18546e4af3b016af1b73c116f0c583bb4ceaef1e87bb4"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/component/reward/uOO/cm.java",
+      "line": 855,
+      "text": "this.dcc.UeU();",
+      "sha256": "b14a29befc39d76091e18546e4af3b016af1b73c116f0c583bb4ceaef1e87bb4"
+    },
+    {
+      "file": "resources/AndroidManifest.xml",
+      "line": 1231,
+      "text": "android:name=\"com.bytedance.sdk.openadsdk.activity.TTRewardExpressVideoActivity\"",
+      "sha256": "aff4017c4e875e338104f304098c3990607946d6e709f730665ee91fe20d1fb3"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/activity/TTRewardExpressVideoActivity.java",
+      "line": 22,
+      "text": "public class TTRewardExpressVideoActivity extends TTRewardVideoActivity {",
+      "sha256": "de69a95569fb6bb55e1e9eda2e5e8ae8a26970fb60cb90c866d33f60022d88fa"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/activity/TTRewardExpressVideoActivity.java",
+      "line": 40,
+      "text": "super.onCreate(bundle);",
+      "sha256": "de69a95569fb6bb55e1e9eda2e5e8ae8a26970fb60cb90c866d33f60022d88fa"
+    },
+    {
+      "file": "resources/AndroidManifest.xml",
+      "line": 1240,
+      "text": "android:name=\"com.bytedance.sdk.openadsdk.activity.TTFullScreenVideoActivity\"",
+      "sha256": "aff4017c4e875e338104f304098c3990607946d6e709f730665ee91fe20d1fb3"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/activity/TTFullScreenVideoActivity.java",
+      "line": 29,
+      "text": "public class TTFullScreenVideoActivity extends TTBaseVideoActivity {",
+      "sha256": "8c9204a6ea4987adaf390f66119f3f410c6591fd63fbd4bf4ff0ff623b9877d9"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/activity/TTFullScreenVideoActivity.java",
+      "line": 72,
+      "text": "super.onCreate(bundle);",
+      "sha256": "8c9204a6ea4987adaf390f66119f3f410c6591fd63fbd4bf4ff0ff623b9877d9"
+    },
+    {
+      "file": "resources/AndroidManifest.xml",
+      "line": 1249,
+      "text": "android:name=\"com.bytedance.sdk.openadsdk.activity.TTFullScreenExpressVideoActivity\"",
+      "sha256": "aff4017c4e875e338104f304098c3990607946d6e709f730665ee91fe20d1fb3"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/activity/TTFullScreenExpressVideoActivity.java",
+      "line": 22,
+      "text": "public class TTFullScreenExpressVideoActivity extends TTFullScreenVideoActivity {",
+      "sha256": "dd91b841a55b3cc0dce5f43614e5a633557f03be175de85ee4b3bd5a6c5e0e07"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/activity/TTFullScreenExpressVideoActivity.java",
+      "line": 40,
+      "text": "super.onCreate(bundle);",
+      "sha256": "dd91b841a55b3cc0dce5f43614e5a633557f03be175de85ee4b3bd5a6c5e0e07"
+    },
+    {
+      "file": "resources/AndroidManifest.xml",
+      "line": 1258,
+      "text": "android:name=\"com.bytedance.sdk.openadsdk.activity.TTInterstitialActivity\"",
+      "sha256": "aff4017c4e875e338104f304098c3990607946d6e709f730665ee91fe20d1fb3"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/activity/TTInterstitialActivity.java",
+      "line": 8,
+      "text": "public class TTInterstitialActivity extends TTFullScreenVideoActivity {",
+      "sha256": "ab7dae2781e95d3959a440ac538cb3b49ef0bab49696f7b550ff0175145ad335"
+    },
+    {
+      "file": "resources/AndroidManifest.xml",
+      "line": 1267,
+      "text": "android:name=\"com.bytedance.sdk.openadsdk.activity.TTInterstitialExpressActivity\"",
+      "sha256": "aff4017c4e875e338104f304098c3990607946d6e709f730665ee91fe20d1fb3"
+    },
+    {
+      "file": "sources/com/bytedance/sdk/openadsdk/activity/TTInterstitialExpressActivity.java",
+      "line": 8,
+      "text": "public class TTInterstitialExpressActivity extends TTFullScreenExpressVideoActivity {",
+      "sha256": "5d6b92fe8cbbedf53d5a8efe161649fc19b194524d2fe662db8eb5b0a5205ed5"
+    },
+    {
+      "file": "resources/AndroidManifest.xml",
+      "line": 917,
+      "text": "android:name=\"com.applovin.adview.AppLovinFullscreenActivity\"",
+      "sha256": "aff4017c4e875e338104f304098c3990607946d6e709f730665ee91fe20d1fb3"
+    },
+    {
+      "file": "sources/com/applovin/adview/AppLovinFullscreenActivity.java",
+      "line": 250,
+      "text": "AbstractC2117w1.a(c2049n23.f(), parentInterstitialWrapper.b(), parentInterstitialWrapper.c(), parentInterstitialWrapper.d(), parentInterstitialWrapper.h(), this.f34350a, this, new b());",
+      "sha256": "2424461a019dd6b3216fb72757257e9871f18608670c35614f9e68d5226f4180"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC2117w1.java",
+      "line": 772,
+      "text": "c2132z1 = new C2122x1(bVar, activity, map, c2085k, appLovinAdClickListener, appLovinAdDisplayListener, appLovinAdVideoPlaybackListener);",
+      "sha256": "6c54a2d3d54f9f7c1a51f071d9cbf8ae7dda6ff222cdcdf54b4f8f4b24ec363e"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC2117w1.java",
+      "line": 779,
+      "text": "gVar.a(c2132z1);",
+      "sha256": "6c54a2d3d54f9f7c1a51f071d9cbf8ae7dda6ff222cdcdf54b4f8f4b24ec363e"
+    },
+    {
+      "file": "sources/com/applovin/adview/AppLovinFullscreenActivity.java",
+      "line": 150,
+      "text": "AppLovinFullscreenActivity.this.f34351b = abstractC2117w1;",
+      "sha256": "2424461a019dd6b3216fb72757257e9871f18608670c35614f9e68d5226f4180"
+    },
+    {
+      "file": "sources/com/applovin/adview/AppLovinFullscreenActivity.java",
+      "line": 151,
+      "text": "abstractC2117w1.w();",
+      "sha256": "2424461a019dd6b3216fb72757257e9871f18608670c35614f9e68d5226f4180"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC2117w1.java",
+      "line": 573,
+      "text": "C2107u1 c2107u1 = new C2107u1(c2085k.y0(), AppLovinAdSize.INTERSTITIAL, activity);",
+      "sha256": "6c54a2d3d54f9f7c1a51f071d9cbf8ae7dda6ff222cdcdf54b4f8f4b24ec363e"
+    },
+    {
+      "file": "sources/com/applovin/impl/C2107u1.java",
+      "line": 29,
+      "text": "super(appLovinSdk, appLovinAdSize, context);",
+      "sha256": "99e2f3d711b8055e660d680bdc3abb96ca007c9d60cea52567127745705a791c"
+    },
+    {
+      "file": "sources/com/applovin/adview/AppLovinAdView.java",
+      "line": 242,
+      "text": "a(appLovinAdSize, str, appLovinSdk, context, null);",
+      "sha256": "1481672222b40c41b74ec56996ee8b2868976e816be44a8fb05c42d8d48d44f3"
+    },
+    {
+      "file": "sources/com/applovin/adview/AppLovinAdView.java",
+      "line": 43,
+      "text": "c1947a.a(this, context, appLovinAdSize, str, appLovinSdk, attributeSet);",
+      "sha256": "1481672222b40c41b74ec56996ee8b2868976e816be44a8fb05c42d8d48d44f3"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1947a.java",
+      "line": 832,
+      "text": "a(appLovinAdView, appLovinSdk.a(), appLovinAdSize2, str, context);",
+      "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1947a.java",
+      "line": 715,
+      "text": "this.f34822a = context;",
+      "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1947a.java",
+      "line": 722,
+      "text": "a(appLovinAdSize);",
+      "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1947a.java",
+      "line": 761,
+      "text": "C1948b c1948b = new C1948b(this.f34831l, this.f34824c, this.f34822a);",
+      "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1947a.java",
+      "line": 762,
+      "text": "this.f34832n = c1948b;",
+      "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1947a.java",
+      "line": 407,
+      "text": "this.f34823b.addView(this.f34832n);",
+      "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+    },
+    {
+      "file": "sources/com/applovin/impl/C2122x1.java",
+      "line": 79,
+      "text": "a((ViewGroup) null);",
+      "sha256": "e0350c34d1aa1e2ff86bbddf28dce985af8b3a361c751a5b0ba72bd4334ae108"
+    },
+    {
+      "file": "sources/com/applovin/impl/C2122x1.java",
+      "line": 37,
+      "text": "this.f37374M.a(this.f37303k, this.j, b(), viewGroup);",
+      "sha256": "e0350c34d1aa1e2ff86bbddf28dce985af8b3a361c751a5b0ba72bd4334ae108"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC2117w1.java",
+      "line": 625,
+      "text": "return this.i;",
+      "sha256": "6c54a2d3d54f9f7c1a51f071d9cbf8ae7dda6ff222cdcdf54b4f8f4b24ec363e"
+    },
+    {
+      "file": "sources/com/applovin/impl/C2127y1.java",
+      "line": 17,
+      "text": "this.f37270d.addView(appLovinAdView);",
+      "sha256": "60fd0aa50b9a3e7ac9a804a40be5fc453fc429d7c644fee3edfe71d64d576fff"
+    },
+    {
+      "file": "sources/com/applovin/impl/C2127y1.java",
+      "line": 27,
+      "text": "this.f37268b.setContentView(this.f37270d);",
+      "sha256": "60fd0aa50b9a3e7ac9a804a40be5fc453fc429d7c644fee3edfe71d64d576fff"
+    },
+    {
+      "file": "resources/AndroidManifest.xml",
+      "line": 925,
+      "text": "android:name=\"com.applovin.adview.AppLovinFullscreenImmersiveActivity\"",
+      "sha256": "aff4017c4e875e338104f304098c3990607946d6e709f730665ee91fe20d1fb3"
+    },
+    {
+      "file": "sources/com/applovin/adview/AppLovinFullscreenImmersiveActivity.java",
+      "line": 7,
+      "text": "public class AppLovinFullscreenImmersiveActivity extends AppLovinFullscreenActivity {",
+      "sha256": "651a5cd9971817d648369b5a5ce4e9bf343829c655162cc2e836e9674adf5c2f"
+    },
+    {
+      "file": "resources/AndroidManifest.xml",
+      "line": 1360,
+      "text": "android:name=\"com.taurusx.tax.ui.TaurusxH5Activity\"",
+      "sha256": "aff4017c4e875e338104f304098c3990607946d6e709f730665ee91fe20d1fb3"
+    },
+    {
+      "file": "sources/com/taurusx/tax/ui/TaurusxH5Activity.java",
+      "line": 1282,
+      "text": "setContentView(R.layout.taurusx_activity_h5);",
+      "sha256": "7da5094a268db193fc02414b6ae470bc89f73a9ff7a68be1af5fd49873e2465d"
+    },
+    {
+      "file": "sources/com/taurusx/tax/ui/TaurusxH5Activity.java",
+      "line": 1284,
+      "text": "if (!TaurusXAds.isInitialized()) {",
+      "sha256": "7da5094a268db193fc02414b6ae470bc89f73a9ff7a68be1af5fd49873e2465d"
+    },
+    {
+      "file": "sources/com/taurusx/tax/ui/TaurusxH5Activity.java",
+      "line": 878,
+      "text": "private void f() {",
+      "sha256": "7da5094a268db193fc02414b6ae470bc89f73a9ff7a68be1af5fd49873e2465d"
+    },
+    {
+      "file": "sources/com/taurusx/tax/ui/TaurusxH5Activity.java",
+      "line": 956,
+      "text": "this.f121199x = this.f121195v.m();",
+      "sha256": "7da5094a268db193fc02414b6ae470bc89f73a9ff7a68be1af5fd49873e2465d"
+    },
+    {
+      "file": "sources/com/taurusx/tax/ui/TaurusxH5Activity.java",
+      "line": 1064,
+      "text": "private void m() {",
+      "sha256": "7da5094a268db193fc02414b6ae470bc89f73a9ff7a68be1af5fd49873e2465d"
+    },
+    {
+      "file": "sources/com/taurusx/tax/ui/TaurusxH5Activity.java",
+      "line": 1066,
+      "text": "this.f121164c = (FrameLayout) findViewById(R.id.framelayout);",
+      "sha256": "7da5094a268db193fc02414b6ae470bc89f73a9ff7a68be1af5fd49873e2465d"
+    },
+    {
+      "file": "sources/com/taurusx/tax/ui/TaurusxH5Activity.java",
+      "line": 1087,
+      "text": "c();",
+      "sha256": "7da5094a268db193fc02414b6ae470bc89f73a9ff7a68be1af5fd49873e2465d"
+    },
+    {
+      "file": "sources/com/taurusx/tax/ui/TaurusxH5Activity.java",
+      "line": 1257,
+      "text": "private void c() {",
+      "sha256": "7da5094a268db193fc02414b6ae470bc89f73a9ff7a68be1af5fd49873e2465d"
+    },
+    {
+      "file": "sources/com/taurusx/tax/ui/TaurusxH5Activity.java",
+      "line": 1260,
+      "text": "com.taurusx.tax.t.w wVar = new com.taurusx.tax.t.w(this);",
+      "sha256": "7da5094a268db193fc02414b6ae470bc89f73a9ff7a68be1af5fd49873e2465d"
+    },
+    {
+      "file": "sources/com/taurusx/tax/ui/TaurusxH5Activity.java",
+      "line": 1261,
+      "text": "this.z = wVar;",
+      "sha256": "7da5094a268db193fc02414b6ae470bc89f73a9ff7a68be1af5fd49873e2465d"
+    },
+    {
+      "file": "sources/com/taurusx/tax/ui/TaurusxH5Activity.java",
+      "line": 1263,
+      "text": "this.f121164c.addView(this.z, layoutParams);",
+      "sha256": "7da5094a268db193fc02414b6ae470bc89f73a9ff7a68be1af5fd49873e2465d"
+    },
+    {
+      "file": "sources/com/taurusx/tax/t/w.java",
+      "line": 267,
+      "text": "public w(Context context) {",
+      "sha256": "8e21913466773f6c07e71a21d138ed9ebb1373df2065694b9a9864650d62b383"
+    },
+    {
+      "file": "sources/com/taurusx/tax/t/z.java",
+      "line": 90,
+      "text": "public z(Context context) {",
+      "sha256": "599331ec5491fc91513eaf6bb62eb0c2b6cb92a8e7d6fe36f19703fb710ca011"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC2117w1.java",
+      "line": 765,
+      "text": "c2132z1 = new C1944a2(bVar, activity, map, c2085k, appLovinAdClickListener, appLovinAdDisplayListener, appLovinAdVideoPlaybackListener);",
+      "sha256": "6c54a2d3d54f9f7c1a51f071d9cbf8ae7dda6ff222cdcdf54b4f8f4b24ec363e"
+    },
+    {
+      "file": "sources/com/applovin/impl/C1944a2.java",
+      "line": 656,
+      "text": "super(bVar, activity, map, c2085k, appLovinAdClickListener, appLovinAdDisplayListener, appLovinAdVideoPlaybackListener);",
+      "sha256": "b5d626317a62e25bb5bd5becb124a0a1ae53d73c1d53e51480c56cc21f70c25d"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC2117w1.java",
+      "line": 578,
+      "text": "this.i.getController().a(this);",
+      "sha256": "6c54a2d3d54f9f7c1a51f071d9cbf8ae7dda6ff222cdcdf54b4f8f4b24ec363e"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC2117w1.java",
+      "line": 758,
+      "text": "c2132z1 = new C2132z1(bVar, activity, map, c2085k, appLovinAdClickListener, appLovinAdDisplayListener, appLovinAdVideoPlaybackListener);",
+      "sha256": "6c54a2d3d54f9f7c1a51f071d9cbf8ae7dda6ff222cdcdf54b4f8f4b24ec363e"
+    },
+    {
+      "file": "sources/com/applovin/impl/C2132z1.java",
+      "line": 127,
+      "text": "super(bVar, activity, map, c2085k, appLovinAdClickListener, appLovinAdDisplayListener, appLovinAdVideoPlaybackListener);",
+      "sha256": "32ac7d9252f4b20720a500a89327f4b3d7f36c233662179a0f4b688f5090aa9c"
+    },
+    {
+      "file": "sources/com/applovin/impl/C1944a2.java",
+      "line": 715,
+      "text": "String a02 = bVar.a0();",
+      "sha256": "b5d626317a62e25bb5bd5becb124a0a1ae53d73c1d53e51480c56cc21f70c25d"
+    },
+    {
+      "file": "sources/com/applovin/impl/C1944a2.java",
+      "line": 716,
+      "text": "if (StringUtils.isValidString(a02)) {",
+      "sha256": "b5d626317a62e25bb5bd5becb124a0a1ae53d73c1d53e51480c56cc21f70c25d"
+    },
+    {
+      "file": "sources/com/applovin/impl/C1944a2.java",
+      "line": 717,
+      "text": "m8 m8Var = new m8(c2085k);",
+      "sha256": "b5d626317a62e25bb5bd5becb124a0a1ae53d73c1d53e51480c56cc21f70c25d"
+    },
+    {
+      "file": "sources/com/applovin/impl/C1944a2.java",
+      "line": 718,
+      "text": "m8Var.a(new WeakReference(dVar));",
+      "sha256": "b5d626317a62e25bb5bd5becb124a0a1ae53d73c1d53e51480c56cc21f70c25d"
+    },
+    {
+      "file": "sources/com/applovin/impl/C1944a2.java",
+      "line": 719,
+      "text": "com.applovin.impl.adview.l lVar = new com.applovin.impl.adview.l(bVar.Z(), bVar, m8Var, activity);",
+      "sha256": "b5d626317a62e25bb5bd5becb124a0a1ae53d73c1d53e51480c56cc21f70c25d"
+    },
+    {
+      "file": "sources/com/applovin/impl/C1944a2.java",
+      "line": 720,
+      "text": "this.f34749U = lVar;",
+      "sha256": "b5d626317a62e25bb5bd5becb124a0a1ae53d73c1d53e51480c56cc21f70c25d"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/l.java",
+      "line": 15,
+      "text": "public class l extends AbstractC2002j0 {",
+      "sha256": "38d974a293537704766cb1149eb385246d63e933c5f93c6ed476248b828ff992"
     }
   ],
   "deep_positive_activities": [
+    "com.applovin.adview.AppLovinFullscreenActivity",
+    "com.applovin.adview.AppLovinFullscreenImmersiveActivity",
     "com.applovin.sdk.AppLovinWebViewActivity",
     "com.bytedance.sdk.openadsdk.activity.TTCeilingLandingPageActivity",
     "com.bytedance.sdk.openadsdk.activity.TTLandingPageActivity",
@@ -719,7 +1303,8 @@
     "com.tapjoy.TJWebViewActivity",
     "com.taurusx.tax.mraid.MraidBrowser",
     "com.taurusx.tax.ui.TaxWebViewActivity",
-    "com.taurusx.tax.utils.webview.TaxBrowserActivity"
+    "com.taurusx.tax.utils.webview.TaxBrowserActivity",
+    "com.vungle.ads.internal.ui.VungleActivity"
   ],
   "present_strata": {
     "fragment_resource": [
@@ -743,6 +1328,37 @@
       "com.smartdigimkt.sdk.basead.ui.web.WebLandPageActivity",
       "com.bytedance.sdk.openadsdk.activity.TTLandingPageActivity",
       "com.bytedance.sdk.openadsdk.activity.TTCeilingLandingPageActivity"
+    ],
+    "sdk_cached_native_factory": [
+      "com.vungle.ads.internal.ui.VungleActivity"
+    ],
+    "sdk_retained_presenter_native_adview": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "applovin_installed_web_controller_delegate": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "applovin_global_webview_configuration": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "applovin_retained_native_widget_lifecycle_delegates": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "applovin_finite_presenter_native_webdelegate": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "applovin_retained_secondary_video_button_native": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "applovin_retained_ga_javascript_result_callback": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
     ]
   },
   "exhaustive_positive_inventory": false,
@@ -750,10 +1366,18 @@
   "acceptance": "unproven; source-first work in progress",
   "holdout_disjoint": true,
   "source_positive_activities": [
+    "com.applovin.adview.AppLovinFullscreenActivity",
+    "com.applovin.adview.AppLovinFullscreenImmersiveActivity",
     "com.applovin.sdk.AppLovinWebViewActivity",
     "com.bytedance.sdk.openadsdk.activity.TTCeilingLandingPageActivity",
+    "com.bytedance.sdk.openadsdk.activity.TTFullScreenExpressVideoActivity",
+    "com.bytedance.sdk.openadsdk.activity.TTFullScreenVideoActivity",
+    "com.bytedance.sdk.openadsdk.activity.TTInterstitialActivity",
+    "com.bytedance.sdk.openadsdk.activity.TTInterstitialExpressActivity",
     "com.bytedance.sdk.openadsdk.activity.TTLandingPageActivity",
     "com.bytedance.sdk.openadsdk.activity.TTPlayableLandingPageActivity",
+    "com.bytedance.sdk.openadsdk.activity.TTRewardExpressVideoActivity",
+    "com.bytedance.sdk.openadsdk.activity.TTRewardVideoActivity",
     "com.bytedance.sdk.openadsdk.activity.TTVideoLandingPageLink2Activity",
     "com.bytedance.sdk.openadsdk.activity.TTWebsiteActivity",
     "com.dramawave.feature.web.WebPageActivity",
@@ -764,12 +1388,14 @@
     "com.tapjoy.TJAdUnitActivity",
     "com.tapjoy.TJWebViewActivity",
     "com.taurusx.tax.mraid.MraidBrowser",
+    "com.taurusx.tax.ui.TaurusxH5Activity",
     "com.taurusx.tax.ui.TaxWebViewActivity",
     "com.taurusx.tax.utils.webview.TaxBrowserActivity",
     "com.unity3d.services.ads.adunit.AdUnitActivity",
     "com.unity3d.services.ads.adunit.AdUnitSoftwareActivity",
     "com.unity3d.services.ads.adunit.AdUnitTransparentActivity",
-    "com.unity3d.services.ads.adunit.AdUnitTransparentSoftwareActivity"
+    "com.unity3d.services.ads.adunit.AdUnitTransparentSoftwareActivity",
+    "com.vungle.ads.internal.ui.VungleActivity"
   ],
   "source_positive_binding_strata": {
     "fragment_resource": [
@@ -803,6 +1429,51 @@
     ],
     "sdk_retained_controller_recreated_webview": [
       "com.bytedance.sdk.openadsdk.activity.TTPlayableLandingPageActivity"
+    ],
+    "sdk_cached_native_factory": [
+      "com.vungle.ads.internal.ui.VungleActivity"
+    ],
+    "sdk_deferred_native_root_module": [
+      "com.bytedance.sdk.openadsdk.activity.TTRewardVideoActivity",
+      "com.bytedance.sdk.openadsdk.activity.TTRewardExpressVideoActivity",
+      "com.bytedance.sdk.openadsdk.activity.TTFullScreenVideoActivity",
+      "com.bytedance.sdk.openadsdk.activity.TTFullScreenExpressVideoActivity",
+      "com.bytedance.sdk.openadsdk.activity.TTInterstitialActivity",
+      "com.bytedance.sdk.openadsdk.activity.TTInterstitialExpressActivity"
+    ],
+    "sdk_retained_presenter_native_adview": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "sdk_native_webview_subclass": [
+      "com.taurusx.tax.ui.TaurusxH5Activity"
+    ],
+    "applovin_installed_web_controller_delegate": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "applovin_global_webview_configuration": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "applovin_retained_native_widget_lifecycle_delegates": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "applovin_finite_presenter_native_webdelegate": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "applovin_retained_secondary_video_button_native": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "applovin_retained_ga_javascript_result_callback": [
+      "com.applovin.adview.AppLovinFullscreenActivity",
+      "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+    ],
+    "taurus_h5_primary_sdk_listener_and_clients": [
+      "com.taurusx.tax.ui.TaurusxH5Activity"
     ]
   },
   "deep_audit_status": "one shared native WebPage host full three-category surface complete; other positives partial",
@@ -3641,6 +4312,28 @@
       "proof": "TTCeilingLandingPageActivity-full-surface-source-proof.json",
       "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080",
       "reviewer": "GPT-6.1 Sol"
+    },
+    {
+      "activity": "com.vungle.ads.internal.ui.VungleActivity",
+      "file": "vungle-full-surface-source-proof.json",
+      "reviewer": "GPT-6.1 Sol",
+      "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080"
+    }
+  ],
+  "completion_evidence": [
+    {
+      "activity": "com.applovin.adview.AppLovinFullscreenActivity",
+      "file": "docs/validation/freereels/applovin-fullscreen-four-native-surfaces-source-proof.json",
+      "sha256": "ae3ff0a805661973cbfad5b8570648ca52da859848530baeaf162ad4bfcb9366",
+      "reviewer": "GPT-6.1 Sol",
+      "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080"
+    },
+    {
+      "activity": "com.applovin.adview.AppLovinFullscreenImmersiveActivity",
+      "file": "docs/validation/freereels/applovin-fullscreen-four-native-surfaces-source-proof.json",
+      "sha256": "ae3ff0a805661973cbfad5b8570648ca52da859848530baeaf162ad4bfcb9366",
+      "reviewer": "GPT-6.1 Sol",
+      "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080"
     }
   ]
 }

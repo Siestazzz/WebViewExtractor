@@ -1,0 +1,62 @@
+{
+  "reviewer": "GPT-6.1 Sol",
+  "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080",
+  "provenance": "source-first",
+  "based_on_report": false,
+  "scope": "process-global static configuration, separate from instance Settings and not duplicated per native object. Host reachability recorded as a set per source site.",
+  "unique_source_sites": 3,
+  "unique_api_configuration_pairs": 2,
+  "source_sites": [
+    {
+      "normalized_api": "Landroid/webkit/WebView;->setWebContentsDebuggingEnabled(Z)V",
+      "value": true,
+      "source_expression": "true",
+      "value_kind": "literal",
+      "guard": "actual primary/secondary applySettings call; currentad.D0() true",
+      "reachable_activity_hosts": [
+        "com.applovin.adview.AppLovinFullscreenActivity",
+        "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+      ],
+      "evidence": {
+        "file": "sources/com/applovin/impl/adview/AppLovinWebViewBase.java",
+        "line": 37,
+        "text": "WebView.setWebContentsDebuggingEnabled(true);",
+        "sha256": "ff5b33f425a1ed8c46980468fee0925d3591cb45e5cba60f898db3d3033469a5"
+      }
+    },
+    {
+      "normalized_api": "Landroid/webkit/WebView;->setWebContentsDebuggingEnabled(Z)V",
+      "value": true,
+      "source_expression": "true",
+      "value_kind": "literal",
+      "guard": "actual retained video_button l constructor; currentad.I0() false, D0() true",
+      "reachable_activity_hosts": [
+        "com.applovin.adview.AppLovinFullscreenActivity",
+        "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+      ],
+      "evidence": {
+        "file": "sources/com/applovin/impl/adview/l.java",
+        "line": 51,
+        "text": "WebView.setWebContentsDebuggingEnabled(true);",
+        "sha256": "38d974a293537704766cb1149eb385246d63e933c5f93c6ed476248b828ff992"
+      }
+    },
+    {
+      "normalized_api": "Landroid/webkit/WebView;->setDataDirectorySuffix(Ljava/lang/String;)V",
+      "value": null,
+      "source_expression": "String.valueOf(Process.myPid())",
+      "value_kind": "runtime_expression",
+      "guard": "actual service-binding onCreate alternate; SDK>=28; disable_set_data_dir_suffix nottrue; runtime PID expression; catch does not erase attempted call",
+      "reachable_activity_hosts": [
+        "com.applovin.adview.AppLovinFullscreenActivity",
+        "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+      ],
+      "evidence": {
+        "file": "sources/com/applovin/adview/AppLovinFullscreenActivity.java",
+        "line": 263,
+        "text": "WebView.setDataDirectorySuffix(String.valueOf(Process.myPid()));",
+        "sha256": "2424461a019dd6b3216fb72757257e9871f18608670c35614f9e68d5226f4180"
+      }
+    }
+  ]
+}

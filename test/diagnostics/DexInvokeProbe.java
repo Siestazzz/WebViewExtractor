@@ -1,0 +1,5 @@
+package org.example;
+import java.util.*;import java.util.zip.*;import java.security.*;import org.jf.dexlib2.*;import org.jf.dexlib2.dexbacked.*;import org.jf.dexlib2.iface.instruction.*;import org.jf.dexlib2.iface.reference.*;
+public final class DexInvokeProbe {
+ public static void main(String[]args)throws Exception{try(ZipFile z=new ZipFile(args[0])){byte[] b=z.getInputStream(z.getEntry(args[1])).readAllBytes();System.out.println("DEX_SHA256 "+HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(b)));var dex=new DexBackedDexFile(Opcodes.getDefault(),b);for(var c:dex.getClasses())if(c.getType().equals(args[2]))for(var m:c.getMethods())if(m.getName().equals(args[3])&&m.getImplementation()!=null){System.out.println("METHOD "+CapabilityIndex.key(m));int at=0;for(var ins:m.getImplementation().getInstructions()){if(ins instanceof ReferenceInstruction ri&&ri.getReference() instanceof MethodReference mr)System.out.println(at+" "+ins.getOpcode()+" "+mr);at+=ins.getCodeUnits();}}}}
+}

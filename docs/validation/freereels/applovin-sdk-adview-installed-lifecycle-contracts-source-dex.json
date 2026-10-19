@@ -1,0 +1,420 @@
+{
+  "reviewer": "GPT-6.1 Sol",
+  "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080",
+  "provenance": "source-first",
+  "based_on_report": false,
+  "parse_method": "DEX class_defs/class_data encoded method declarations, method_ids/proto_ids/type_ids/string_ids; all interface declarations, no name-based callback inference.",
+  "classes": [
+    {
+      "class_descriptor": "Lcom/applovin/adview/AppLovinAdView;",
+      "superclass_descriptor": "Landroid/widget/RelativeLayout;",
+      "interface_descriptors": [],
+      "class_def_offset": 1278160,
+      "class_access_flags": 1,
+      "dex": "classes.dex",
+      "dex_sha256": "2891f8d960faf37325b17213915dccec33a75baf3a182514118fb1d07c00b58f",
+      "source_file": "sources/com/applovin/adview/AppLovinAdView.java",
+      "source_sha256": "1481672222b40c41b74ec56996ee8b2868976e816be44a8fb05c42d8d48d44f3",
+      "methods": [
+        {
+          "method_id": 6727,
+          "method_id_offset": 768120,
+          "access_flags": 65537,
+          "code_offset": 4962732,
+          "name": "<init>",
+          "descriptor": "(Landroid/content/Context;Landroid/util/AttributeSet;)V"
+        },
+        {
+          "method_id": 6728,
+          "method_id_offset": 768128,
+          "access_flags": 65537,
+          "code_offset": 4962760,
+          "name": "<init>",
+          "descriptor": "(Landroid/content/Context;Landroid/util/AttributeSet;I)V"
+        },
+        {
+          "method_id": 6729,
+          "method_id_offset": 768136,
+          "access_flags": 65537,
+          "code_offset": 4962804,
+          "name": "<init>",
+          "descriptor": "(Lcom/applovin/sdk/AppLovinAdSize;)V"
+        },
+        {
+          "method_id": 6730,
+          "method_id_offset": 768144,
+          "access_flags": 65537,
+          "code_offset": 4962832,
+          "name": "<init>",
+          "descriptor": "(Lcom/applovin/sdk/AppLovinAdSize;Landroid/content/Context;)V"
+        },
+        {
+          "method_id": 6731,
+          "method_id_offset": 768152,
+          "access_flags": 65537,
+          "code_offset": 4962860,
+          "name": "<init>",
+          "descriptor": "(Lcom/applovin/sdk/AppLovinAdSize;Ljava/lang/String;)V"
+        },
+        {
+          "method_id": 6732,
+          "method_id_offset": 768160,
+          "access_flags": 65537,
+          "code_offset": 4962932,
+          "name": "<init>",
+          "descriptor": "(Lcom/applovin/sdk/AppLovinAdSize;Ljava/lang/String;Landroid/content/Context;)V"
+        },
+        {
+          "method_id": 6733,
+          "method_id_offset": 768168,
+          "access_flags": 65537,
+          "code_offset": 4962976,
+          "name": "<init>",
+          "descriptor": "(Lcom/applovin/sdk/AppLovinSdk;Lcom/applovin/sdk/AppLovinAdSize;Landroid/content/Context;)V"
+        },
+        {
+          "method_id": 6734,
+          "method_id_offset": 768176,
+          "access_flags": 65537,
+          "code_offset": 4963004,
+          "name": "<init>",
+          "descriptor": "(Lcom/applovin/sdk/AppLovinSdk;Lcom/applovin/sdk/AppLovinAdSize;Ljava/lang/String;Landroid/content/Context;)V"
+        },
+        {
+          "method_id": 6735,
+          "method_id_offset": 768184,
+          "access_flags": 2,
+          "code_offset": 4963056,
+          "name": "a",
+          "descriptor": "(Landroid/util/AttributeSet;Landroid/content/Context;)V"
+        },
+        {
+          "method_id": 6736,
+          "method_id_offset": 768192,
+          "access_flags": 2,
+          "code_offset": 4963176,
+          "name": "a",
+          "descriptor": "(Lcom/applovin/sdk/AppLovinAdSize;Ljava/lang/String;Lcom/applovin/sdk/AppLovinSdk;Landroid/content/Context;Landroid/util/AttributeSet;)V"
+        },
+        {
+          "method_id": 6737,
+          "method_id_offset": 768200,
+          "access_flags": 1,
+          "code_offset": 4963248,
+          "name": "destroy",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 6738,
+          "method_id_offset": 768208,
+          "access_flags": 1,
+          "code_offset": 4963280,
+          "name": "dispatchTouchEvent",
+          "descriptor": "(Landroid/view/MotionEvent;)Z"
+        },
+        {
+          "method_id": 6739,
+          "method_id_offset": 768216,
+          "access_flags": 1,
+          "code_offset": 4963316,
+          "name": "getController",
+          "descriptor": "()Lcom/applovin/impl/adview/a;"
+        },
+        {
+          "method_id": 6740,
+          "method_id_offset": 768224,
+          "access_flags": 1,
+          "code_offset": 4963340,
+          "name": "getSize",
+          "descriptor": "()Lcom/applovin/sdk/AppLovinAdSize;"
+        },
+        {
+          "method_id": 6741,
+          "method_id_offset": 768232,
+          "access_flags": 1,
+          "code_offset": 4963380,
+          "name": "getZoneId",
+          "descriptor": "()Ljava/lang/String;"
+        },
+        {
+          "method_id": 6742,
+          "method_id_offset": 768240,
+          "access_flags": 1,
+          "code_offset": 4963420,
+          "name": "loadNextAd",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 6743,
+          "method_id_offset": 768248,
+          "access_flags": 1,
+          "code_offset": 4963468,
+          "name": "onAttachedToWindow",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 6744,
+          "method_id_offset": 768256,
+          "access_flags": 1,
+          "code_offset": 4963508,
+          "name": "onDetachedFromWindow",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 6745,
+          "method_id_offset": 768264,
+          "access_flags": 4,
+          "code_offset": 4963548,
+          "name": "onMeasure",
+          "descriptor": "(II)V"
+        },
+        {
+          "method_id": 6746,
+          "method_id_offset": 768272,
+          "access_flags": 1,
+          "code_offset": 4963592,
+          "name": "onWindowFocusChanged",
+          "descriptor": "(Z)V"
+        },
+        {
+          "method_id": 6747,
+          "method_id_offset": 768280,
+          "access_flags": 1,
+          "code_offset": 4963632,
+          "name": "onWindowVisibilityChanged",
+          "descriptor": "(I)V"
+        },
+        {
+          "method_id": 6748,
+          "method_id_offset": 768288,
+          "access_flags": 1,
+          "code_offset": 4963672,
+          "name": "pause",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 6749,
+          "method_id_offset": 768296,
+          "access_flags": 1,
+          "code_offset": 4963704,
+          "name": "renderAd",
+          "descriptor": "(Lcom/applovin/sdk/AppLovinAd;)V"
+        },
+        {
+          "method_id": 6750,
+          "method_id_offset": 768304,
+          "access_flags": 1,
+          "code_offset": 4963736,
+          "name": "resume",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 6751,
+          "method_id_offset": 768312,
+          "access_flags": 1,
+          "code_offset": 4963768,
+          "name": "setAdClickListener",
+          "descriptor": "(Lcom/applovin/sdk/AppLovinAdClickListener;)V"
+        },
+        {
+          "method_id": 6752,
+          "method_id_offset": 768320,
+          "access_flags": 1,
+          "code_offset": 4963800,
+          "name": "setAdDisplayListener",
+          "descriptor": "(Lcom/applovin/sdk/AppLovinAdDisplayListener;)V"
+        },
+        {
+          "method_id": 6753,
+          "method_id_offset": 768328,
+          "access_flags": 1,
+          "code_offset": 4963832,
+          "name": "setAdLoadListener",
+          "descriptor": "(Lcom/applovin/sdk/AppLovinAdLoadListener;)V"
+        },
+        {
+          "method_id": 6754,
+          "method_id_offset": 768336,
+          "access_flags": 1,
+          "code_offset": 4963864,
+          "name": "setAdViewEventListener",
+          "descriptor": "(Lcom/applovin/adview/AppLovinAdViewEventListener;)V"
+        },
+        {
+          "method_id": 6755,
+          "method_id_offset": 768344,
+          "access_flags": 1,
+          "code_offset": 4963896,
+          "name": "setExtraInfo",
+          "descriptor": "(Ljava/lang/String;Ljava/lang/Object;)V"
+        },
+        {
+          "method_id": 6757,
+          "method_id_offset": 768360,
+          "access_flags": 1,
+          "code_offset": 4963948,
+          "name": "toString",
+          "descriptor": "()Ljava/lang/String;"
+        }
+      ],
+      "member_scope": "all encoded declared methods including constructors/helpers; source explicitly separates installed compatible members"
+    },
+    {
+      "class_descriptor": "Lcom/applovin/sdk/AppLovinAdDisplayListener;",
+      "superclass_descriptor": "Ljava/lang/Object;",
+      "interface_descriptors": [],
+      "class_def_offset": 1494828,
+      "class_access_flags": 1537,
+      "dex": "classes3.dex",
+      "dex_sha256": "bb3451fc855d981f66353b1607576a28a2815391fae48faf8690892581ccfbb3",
+      "source_file": "sources/com/applovin/sdk/AppLovinAdDisplayListener.java",
+      "source_sha256": "e741241988bb3d1835abeca29723ba958bea6c76bc89dc0239ffd1b2c840a6b9",
+      "methods": [
+        {
+          "method_id": 11825,
+          "method_id_offset": 942100,
+          "access_flags": 1025,
+          "code_offset": 0,
+          "name": "adDisplayed",
+          "descriptor": "(Lcom/applovin/sdk/AppLovinAd;)V"
+        },
+        {
+          "method_id": 11826,
+          "method_id_offset": 942108,
+          "access_flags": 1025,
+          "code_offset": 0,
+          "name": "adHidden",
+          "descriptor": "(Lcom/applovin/sdk/AppLovinAd;)V"
+        }
+      ],
+      "member_scope": "all encoded declared methods including constructors/helpers; source explicitly separates installed compatible members"
+    },
+    {
+      "class_descriptor": "Lcom/applovin/impl/w1$a;",
+      "superclass_descriptor": "Ljava/lang/Object;",
+      "interface_descriptors": [
+        "Lcom/applovin/sdk/AppLovinAdDisplayListener;"
+      ],
+      "class_def_offset": 1518944,
+      "class_access_flags": 0,
+      "dex": "classes5.dex",
+      "dex_sha256": "5a2b49f9461d36d4f7478cf392dfc5868b824054420ba92d539fab9919c26af3",
+      "source_file": "sources/com/applovin/impl/AbstractC2117w1.java",
+      "source_sha256": "6c54a2d3d54f9f7c1a51f071d9cbf8ae7dda6ff222cdcdf54b4f8f4b24ec363e",
+      "methods": [
+        {
+          "method_id": 14924,
+          "method_id_offset": 1041088,
+          "access_flags": 65537,
+          "code_offset": 6694416,
+          "name": "<init>",
+          "descriptor": "(Lcom/applovin/impl/w1;)V"
+        },
+        {
+          "method_id": 14925,
+          "method_id_offset": 1041096,
+          "access_flags": 1,
+          "code_offset": 6694444,
+          "name": "adDisplayed",
+          "descriptor": "(Lcom/applovin/sdk/AppLovinAd;)V"
+        },
+        {
+          "method_id": 14926,
+          "method_id_offset": 1041104,
+          "access_flags": 1,
+          "code_offset": 6694504,
+          "name": "adHidden",
+          "descriptor": "(Lcom/applovin/sdk/AppLovinAd;)V"
+        }
+      ],
+      "member_scope": "all encoded declared methods including constructors/helpers; source explicitly separates installed compatible members"
+    },
+    {
+      "class_descriptor": "Lcom/applovin/impl/w1$h;",
+      "superclass_descriptor": "Ljava/lang/Object;",
+      "interface_descriptors": [
+        "Lcom/applovin/sdk/AppLovinAdClickListener;",
+        "Landroid/view/View$OnClickListener;"
+      ],
+      "class_def_offset": 1519168,
+      "class_access_flags": 0,
+      "dex": "classes5.dex",
+      "dex_sha256": "5a2b49f9461d36d4f7478cf392dfc5868b824054420ba92d539fab9919c26af3",
+      "source_file": "sources/com/applovin/impl/AbstractC2117w1.java",
+      "source_sha256": "6c54a2d3d54f9f7c1a51f071d9cbf8ae7dda6ff222cdcdf54b4f8f4b24ec363e",
+      "methods": [
+        {
+          "method_id": 14942,
+          "method_id_offset": 1041232,
+          "access_flags": 65538,
+          "code_offset": 6695944,
+          "name": "<init>",
+          "descriptor": "(Lcom/applovin/impl/w1;)V"
+        },
+        {
+          "method_id": 14943,
+          "method_id_offset": 1041240,
+          "access_flags": 69633,
+          "code_offset": 6695972,
+          "name": "<init>",
+          "descriptor": "(Lcom/applovin/impl/w1;Lcom/applovin/impl/w1$a;)V"
+        },
+        {
+          "method_id": 14944,
+          "method_id_offset": 1041248,
+          "access_flags": 4098,
+          "code_offset": 6695996,
+          "name": "a",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 14945,
+          "method_id_offset": 1041256,
+          "access_flags": 4105,
+          "code_offset": 6696032,
+          "name": "a",
+          "descriptor": "(Lcom/applovin/impl/w1$h;)V"
+        },
+        {
+          "method_id": 14946,
+          "method_id_offset": 1041264,
+          "access_flags": 1,
+          "code_offset": 6696056,
+          "name": "adClicked",
+          "descriptor": "(Lcom/applovin/sdk/AppLovinAd;)V"
+        },
+        {
+          "method_id": 14947,
+          "method_id_offset": 1041272,
+          "access_flags": 1,
+          "code_offset": 6696148,
+          "name": "onClick",
+          "descriptor": "(Landroid/view/View;)V"
+        }
+      ],
+      "member_scope": "all encoded declared methods including constructors/helpers; source explicitly separates installed compatible members"
+    },
+    {
+      "class_descriptor": "Lcom/applovin/sdk/AppLovinAdClickListener;",
+      "superclass_descriptor": "Ljava/lang/Object;",
+      "interface_descriptors": [],
+      "class_def_offset": 1438132,
+      "class_access_flags": 1537,
+      "dex": "classes8.dex",
+      "dex_sha256": "4bf6ff4bb092fd47e4c5846b26a975b26834e162b84a00b8d74a4a94dc6b57f2",
+      "source_file": "sources/com/applovin/sdk/AppLovinAdClickListener.java",
+      "source_sha256": "ca45100328006d3f1f6875087a57c1437ce5e78385ba8e019334536b92392c5e",
+      "methods": [
+        {
+          "method_id": 12719,
+          "method_id_offset": 938460,
+          "access_flags": 1025,
+          "code_offset": 0,
+          "name": "adClicked",
+          "descriptor": "(Lcom/applovin/sdk/AppLovinAd;)V"
+        }
+      ],
+      "member_scope": "all encoded declared methods including constructors/helpers; source explicitly separates installed compatible members"
+    }
+  ]
+}

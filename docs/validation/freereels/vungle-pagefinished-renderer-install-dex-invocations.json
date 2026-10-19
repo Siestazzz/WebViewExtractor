@@ -1,0 +1,51 @@
+{
+  "reviewer": "GPT-6.1 Sol",
+  "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080",
+  "source_first": true,
+  "report_read": false,
+  "class_descriptor": "Lcom/vungle/ads/internal/ui/VungleWebClient;",
+  "method": "onPageFinished(Landroid/webkit/WebView;Ljava/lang/String;)V",
+  "dex": "classes8.dex",
+  "dex_sha256": "4bf6ff4bb092fd47e4c5846b26a975b26834e162b84a00b8d74a4a94dc6b57f2",
+  "code_offset": 8672284,
+  "instruction_code_units": 49,
+  "decoded_code_units": 49,
+  "invocations": [
+    {
+      "code_unit_offset": 0,
+      "opcode": "0x6f",
+      "target": "Landroid/webkit/WebViewClient;->onPageFinished(Landroid/webkit/WebView;Ljava/lang/String;)V"
+    },
+    {
+      "code_unit_offset": 9,
+      "opcode": "0x6e",
+      "target": "Lcom/vungle/ads/internal/util/Logger$Companion;->w(Ljava/lang/String;Ljava/lang/String;)I"
+    },
+    {
+      "code_unit_offset": 18,
+      "opcode": "0x6e",
+      "target": "Landroid/view/View;->setVisibility(I)V"
+    },
+    {
+      "code_unit_offset": 22,
+      "opcode": "0x6e",
+      "target": "Lcom/vungle/ads/internal/ui/VungleWebClient;->notifyPropertiesChange(Z)V"
+    },
+    {
+      "code_unit_offset": 35,
+      "opcode": "0x70",
+      "target": "Lcom/vungle/ads/internal/ui/VungleWebClient$VungleWebViewRenderProcessClient;-><init>(Lcom/vungle/ads/internal/ui/view/WebViewAPI$WebClientErrorHandler;)V"
+    },
+    {
+      "code_unit_offset": 38,
+      "opcode": "0x71",
+      "target": "Landroidx/appcompat/widget/c0;->e(Landroid/webkit/WebView;Landroid/webkit/WebViewRenderProcessClient;)V"
+    },
+    {
+      "code_unit_offset": 45,
+      "opcode": "0x72",
+      "target": "Lcom/vungle/ads/internal/omsdk/WebViewObserver;->onPageFinished(Landroid/webkit/WebView;)V"
+    }
+  ],
+  "scope": "Exact layout method with JADX warning only, complete instruction walk, not whole SDK bytecode audit."
+}

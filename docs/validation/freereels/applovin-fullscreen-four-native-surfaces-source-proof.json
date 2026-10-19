@@ -1,0 +1,488 @@
+{
+  "reviewer": "GPT-6.1 Sol",
+  "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080",
+  "provenance": "source-first",
+  "based_on_report": false,
+  "activities": [
+    "com.applovin.adview.AppLovinFullscreenActivity",
+    "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+  ],
+  "deep_audit_complete": true,
+  "scope": "Per-host source closure of observed instance Bridge, WebSettings, actually registered platform and SDK WebView/client/widget callback contracts. Process-global settings separate. Generic View drawing/Activity lifecycle/media callbacks are not Native Client contracts; arbitrary external runtime consumers are not invented. Not whole-App Manifest closure.",
+  "per_host": [
+    {
+      "activity": "com.applovin.adview.AppLovinFullscreenActivity",
+      "categories": {
+        "bridge": {
+          "status": "done",
+          "fact_count": 8,
+          "source_entry_inventory": [
+            "applovin-fullscreen-native-client-source-checkpoint.json",
+            "applovin-inherited-applysettings-source-checkpoint.json",
+            "applovin-fullscreen-retained-aux-source-checkpoint.json",
+            "applovin-owned-omid-native-source-checkpoint.json",
+            "applovin-cleanup-dialog-object-boundary-source-checkpoint.json",
+            "applovin-recovery-aux-installation-source-checkpoint-v2.json",
+            "applovin-fullscreen-finite-presenter-web-delegates-source-dex.json",
+            "applovin-sdk-adview-installed-lifecycle-contracts-source-dex.json",
+            "applovin-video-web-button-and-aux-valuecallback-source-dex.json",
+            "applovin-video-layout-parameter-dex-invocations.json",
+            "applovin-full-surface-source-proof.json"
+          ],
+          "unresolved": []
+        },
+        "setting": {
+          "status": "done",
+          "fact_count": 55,
+          "source_entry_inventory": [
+            "applovin-fullscreen-native-client-source-checkpoint.json",
+            "applovin-inherited-applysettings-source-checkpoint.json",
+            "applovin-fullscreen-retained-aux-source-checkpoint.json",
+            "applovin-owned-omid-native-source-checkpoint.json",
+            "applovin-cleanup-dialog-object-boundary-source-checkpoint.json",
+            "applovin-recovery-aux-installation-source-checkpoint-v2.json",
+            "applovin-fullscreen-finite-presenter-web-delegates-source-dex.json",
+            "applovin-sdk-adview-installed-lifecycle-contracts-source-dex.json",
+            "applovin-video-web-button-and-aux-valuecallback-source-dex.json",
+            "applovin-video-layout-parameter-dex-invocations.json",
+            "applovin-full-surface-source-proof.json"
+          ],
+          "unresolved": []
+        },
+        "callback": {
+          "status": "done",
+          "fact_count": 71,
+          "source_entry_inventory": [
+            "applovin-fullscreen-native-client-source-checkpoint.json",
+            "applovin-inherited-applysettings-source-checkpoint.json",
+            "applovin-fullscreen-retained-aux-source-checkpoint.json",
+            "applovin-owned-omid-native-source-checkpoint.json",
+            "applovin-cleanup-dialog-object-boundary-source-checkpoint.json",
+            "applovin-recovery-aux-installation-source-checkpoint-v2.json",
+            "applovin-fullscreen-finite-presenter-web-delegates-source-dex.json",
+            "applovin-sdk-adview-installed-lifecycle-contracts-source-dex.json",
+            "applovin-video-web-button-and-aux-valuecallback-source-dex.json",
+            "applovin-video-layout-parameter-dex-invocations.json",
+            "applovin-full-surface-source-proof.json"
+          ],
+          "unresolved": []
+        }
+      }
+    },
+    {
+      "activity": "com.applovin.adview.AppLovinFullscreenImmersiveActivity",
+      "categories": {
+        "bridge": {
+          "status": "done",
+          "fact_count": 8,
+          "source_entry_inventory": [
+            "applovin-fullscreen-native-client-source-checkpoint.json",
+            "applovin-inherited-applysettings-source-checkpoint.json",
+            "applovin-fullscreen-retained-aux-source-checkpoint.json",
+            "applovin-owned-omid-native-source-checkpoint.json",
+            "applovin-cleanup-dialog-object-boundary-source-checkpoint.json",
+            "applovin-recovery-aux-installation-source-checkpoint-v2.json",
+            "applovin-fullscreen-finite-presenter-web-delegates-source-dex.json",
+            "applovin-sdk-adview-installed-lifecycle-contracts-source-dex.json",
+            "applovin-video-web-button-and-aux-valuecallback-source-dex.json",
+            "applovin-video-layout-parameter-dex-invocations.json",
+            "applovin-full-surface-source-proof.json"
+          ],
+          "unresolved": []
+        },
+        "setting": {
+          "status": "done",
+          "fact_count": 55,
+          "source_entry_inventory": [
+            "applovin-fullscreen-native-client-source-checkpoint.json",
+            "applovin-inherited-applysettings-source-checkpoint.json",
+            "applovin-fullscreen-retained-aux-source-checkpoint.json",
+            "applovin-owned-omid-native-source-checkpoint.json",
+            "applovin-cleanup-dialog-object-boundary-source-checkpoint.json",
+            "applovin-recovery-aux-installation-source-checkpoint-v2.json",
+            "applovin-fullscreen-finite-presenter-web-delegates-source-dex.json",
+            "applovin-sdk-adview-installed-lifecycle-contracts-source-dex.json",
+            "applovin-video-web-button-and-aux-valuecallback-source-dex.json",
+            "applovin-video-layout-parameter-dex-invocations.json",
+            "applovin-full-surface-source-proof.json"
+          ],
+          "unresolved": []
+        },
+        "callback": {
+          "status": "done",
+          "fact_count": 71,
+          "source_entry_inventory": [
+            "applovin-fullscreen-native-client-source-checkpoint.json",
+            "applovin-inherited-applysettings-source-checkpoint.json",
+            "applovin-fullscreen-retained-aux-source-checkpoint.json",
+            "applovin-owned-omid-native-source-checkpoint.json",
+            "applovin-cleanup-dialog-object-boundary-source-checkpoint.json",
+            "applovin-recovery-aux-installation-source-checkpoint-v2.json",
+            "applovin-fullscreen-finite-presenter-web-delegates-source-dex.json",
+            "applovin-sdk-adview-installed-lifecycle-contracts-source-dex.json",
+            "applovin-video-web-button-and-aux-valuecallback-source-dex.json",
+            "applovin-video-layout-parameter-dex-invocations.json",
+            "applovin-full-surface-source-proof.json"
+          ],
+          "unresolved": []
+        }
+      }
+    }
+  ],
+  "native_object_inventory": [
+    {
+      "identity": "retainedPresenter.i.widget.controller.primary",
+      "constructors": "fixed supplied nonnull c(native Client), t(Chrome), conditional d$a(renderer), z(touch), native A self longclick; fallback A$a only nullClient guard and excluded; source exact finite graphic/video/VAST selectors separately verified",
+      "lifecycle": "Initial A ctor and optional expanded detach create new A with same captured concrete controller.c; earlier dialog retains old A. No suppressing subclass Client mutations found."
+    },
+    {
+      "identity": "controller.o GA raw native",
+      "configuration": "JStrue; actuala$a six own standard plus inheritedt4 renderer; /ga_event SDKflag true -> capturedD2 -> evaluateJavascript nonnullF2 one Object callback; false -> G2 finaltag0 NULL callback excluded",
+      "lifecycle": "Created only adw0+trackingid+auxnull, retainedfield, cleanup sameobject o8.b"
+    },
+    {
+      "identity": "Presenter.secondary f34749U native l",
+      "configuration": "Constructor3literal settings; I0true invokes same independently audited inherited applySettings23observations, I0false actualfiletrue; installedm8 sixown +inheritedt4 renderer; platformChrome registration has zero app/SDK overridden members. Actual m8$a captured weak d six exacttyped SDKmembers, nullableWeakRef runtimeguard preserved",
+      "ownership": "Explicit video/VAST baseConstructornewl->field; actual layout APK complete610codeunitwalk confirms rootadd widgetformalarg9 and childlformalarg3; sourcew(null)/parentrootfieldactivity supplies host path; UIgeometry details not inferred from linear bytecode."
+    },
+    {
+      "identity": "currentAd.Tracker.Session.NativePublisher.privatehelper",
+      "ownership": "Graphic currentad sdkad.a onPageFinished path exacttyped field chain reviewed; VAST o7 owns concrete l4 createdinctor, TaskRenderVast e() initializesretainedSession before SDKcallbackdelivery. CurrentPresenter retains same adobject or service response resolvesnewtaskad; sessionexists runtimeguard supplies exact ownedsession Publisher b helper. An earliercreatedhelper remains ad-owned, not globalowned solelybecause itscontext isappcontext. Null/stopped sessions do not imply installation in those runs.",
+      "configuration": "Existing concretepublisherb newrawWebView3fixedsettings+clientb$a7exactownstandard callbacks; no additional API family fromVASTl4 (Nativecontext always), HTMLpublisher currentalreadyJStrueguard excluded as impossiblewrite forinitialpath; cleanup capturedoldhelper delayed destroy"
+    }
+  ],
+  "sdk_wrapper_surfaces": "Same supportedfixedAppLovin key routes discoveries.c extendsd; sharedmetadata-only/provider capability scan proof reused onlyafter per-host actualcurrentnative SafeDK wrapper load/intercept calls. Detached globalURLresolvernewNative has no ownerfield link and is not attributed. External k7 launches another manifestAppLovinWebViewActivity, not a new currenthost native object.",
+  "remaining_runtime_values": [
+    "SDKremote JSON booleans/enums/rawad HTML/currentPID are runtime expressions with exact source keys/parsers; no wildcard anyargument",
+    "SDKflag/SDKlevel/missingresource/weakref/sessionexistence/remoteURLdata conditions retained per row; dynamic business contents are not extra unknown native API surfaces"
+  ],
+  "exclusions": [
+    "Fullscreen renderer recovery new A under n7.bannerSize(currentcontroller.INTERSTITIAL) is false; independent expanded-detach new A retained",
+    "Watermark k, close g, video/progress/ImageView controls notWebViews and have noNativeBridge/Settings/Client install. Theirgeneric UI/media callbacks are outside NativeClient surface",
+    "SDK globalconfiguration source observations separate, not per-instance settings denominator"
+  ],
+  "final_route_evidence": [
+    {
+      "file": "sources/com/applovin/impl/adview/activity/a.java",
+      "line": 232,
+      "text": "this.f34857c = new WeakReference(appLovinFullscreenActivity);",
+      "sha256": "28b2163e4263b9a06624555c9e2ac6b7450d04bacfeab39a343961a87a2b7896"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/activity/a.java",
+      "line": 104,
+      "text": "AbstractC2117w1.a((com.applovin.impl.sdk.ad.b) appLovinAd, bVar, bVar, bVar, null, a.this.f34855a, appLovinFullscreenActivity, new C0171a(appLovinFullscreenActivity, appLovinAd, bVar));",
+      "sha256": "28b2163e4263b9a06624555c9e2ac6b7450d04bacfeab39a343961a87a2b7896"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/activity/a.java",
+      "line": 71,
+      "text": "this.f34861a.setPresenter(abstractC2117w1);",
+      "sha256": "28b2163e4263b9a06624555c9e2ac6b7450d04bacfeab39a343961a87a2b7896"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/activity/a.java",
+      "line": 72,
+      "text": "abstractC2117w1.w();",
+      "sha256": "28b2163e4263b9a06624555c9e2ac6b7450d04bacfeab39a343961a87a2b7896"
+    },
+    {
+      "file": "sources/com/applovin/impl/k6.java",
+      "line": 94,
+      "text": "a10.getAdEventTracker().e();",
+      "sha256": "409591514e35fdd759ce950797c9c094bad9035e229f9db37958ba37a2146562"
+    },
+    {
+      "file": "sources/com/applovin/impl/o7.java",
+      "line": 237,
+      "text": "this.f36307v = new l4(this);",
+      "sha256": "f999a730f71e421c3c71d5a2bc0bc8a92708db657ce30eb8119e3c8a001e8728"
+    },
+    {
+      "file": "sources/com/applovin/impl/o7.java",
+      "line": 363,
+      "text": "return this.f36307v;",
+      "sha256": "f999a730f71e421c3c71d5a2bc0bc8a92708db657ce30eb8119e3c8a001e8728"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC1982f4.java",
+      "line": 108,
+      "text": "c((WebView) null);",
+      "sha256": "b1cb3826e47af56cde6a436a41e54a3ec24c4fc8002bd610b18a52879d97f853"
+    },
+    {
+      "file": "sources/com/applovin/impl/l4.java",
+      "line": 101,
+      "text": "return AdSessionContext.createNativeAdSessionContext(this.f35358b.e0().b(), a10, arrayList, this.f35623h.getOpenMeasurementContentUrl(), this.f35623h.getOpenMeasurementCustomReferenceData());",
+      "sha256": "b6740d53432e543440f97288658c354ee47df036fb2fa444dd7716db3c2d8129"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC1982f4.java",
+      "line": 74,
+      "text": "this.f35362f = createAdSession;",
+      "sha256": "b1cb3826e47af56cde6a436a41e54a3ec24c4fc8002bd610b18a52879d97f853"
+    },
+    {
+      "file": "sources/com/iab/omid/library/applovin/publisher/b.java",
+      "line": 117,
+      "text": "this.f98918g = webView;",
+      "sha256": "69a870dd6a7aa1bb0ab7b2ff3efa81d0acfdbfe476c7916507ab180f9fddafbc"
+    },
+    {
+      "file": "sources/com/applovin/impl/C1944a2.java",
+      "line": 922,
+      "text": "this.f34741M.a(this.f34748T, this.f34746R, this.f34749U, this.f34745Q, this.f34750V, this.f34747S, this.f34744P, this.f34743O, b(), this.j, this.f34752X, viewGroup);",
+      "sha256": "b5d626317a62e25bb5bd5becb124a0a1ae53d73c1d53e51480c56cc21f70c25d"
+    },
+    {
+      "file": "sources/com/applovin/impl/C1956b2.java",
+      "line": 62,
+      "text": "this.f37270d.addView(appLovinAdView);",
+      "sha256": "da005a092ad24bc36892c58249f1d2fdffa3f4a39959034151ffd39268ed7ce1"
+    },
+    {
+      "file": "sources/com/applovin/impl/C1956b2.java",
+      "line": 82,
+      "text": "linearLayout2.addView(lVar, layoutParams4);",
+      "sha256": "da005a092ad24bc36892c58249f1d2fdffa3f4a39959034151ffd39268ed7ce1"
+    },
+    {
+      "file": "sources/com/applovin/impl/C1956b2.java",
+      "line": 157,
+      "text": "this.f37268b.setContentView(this.f37270d);",
+      "sha256": "da005a092ad24bc36892c58249f1d2fdffa3f4a39959034151ffd39268ed7ce1"
+    }
+  ],
+  "checked_source_files": [
+    {
+      "file": "resources/AndroidManifest.xml",
+      "sha256": "aff4017c4e875e338104f304098c3990607946d6e709f730665ee91fe20d1fb3"
+    },
+    {
+      "file": "sources/N/k.java",
+      "sha256": "bde07c291ccaa435475c824463acba064b8b0d23bcc23ccb49f27965d07a3ed4"
+    },
+    {
+      "file": "sources/S9/m.java",
+      "sha256": "b49d8435cf554ad0b93c069134287b4bacb23e5f2f8b77f05de6ce606b3671d4"
+    },
+    {
+      "file": "sources/com/applovin/adview/AppLovinAdView.java",
+      "sha256": "1481672222b40c41b74ec56996ee8b2868976e816be44a8fb05c42d8d48d44f3"
+    },
+    {
+      "file": "sources/com/applovin/adview/AppLovinFullscreenActivity.java",
+      "sha256": "2424461a019dd6b3216fb72757257e9871f18608670c35614f9e68d5226f4180"
+    },
+    {
+      "file": "sources/com/applovin/adview/AppLovinFullscreenImmersiveActivity.java",
+      "sha256": "651a5cd9971817d648369b5a5ce4e9bf343829c655162cc2e836e9674adf5c2f"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC1982f4.java",
+      "sha256": "b1cb3826e47af56cde6a436a41e54a3ec24c4fc8002bd610b18a52879d97f853"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC2052o0.java",
+      "sha256": "6eebb442114a5b9ecd05db1db615402d68bc68ed5479799236ab74787c1324c4"
+    },
+    {
+      "file": "sources/com/applovin/impl/AbstractC2117w1.java",
+      "sha256": "6c54a2d3d54f9f7c1a51f071d9cbf8ae7dda6ff222cdcdf54b4f8f4b24ec363e"
+    },
+    {
+      "file": "sources/com/applovin/impl/C1944a2.java",
+      "sha256": "b5d626317a62e25bb5bd5becb124a0a1ae53d73c1d53e51480c56cc21f70c25d"
+    },
+    {
+      "file": "sources/com/applovin/impl/C1956b2.java",
+      "sha256": "da005a092ad24bc36892c58249f1d2fdffa3f4a39959034151ffd39268ed7ce1"
+    },
+    {
+      "file": "sources/com/applovin/impl/C1988g4.java",
+      "sha256": "04a7d421803364661450a1a91958e71051c60c4e0fa06e94e150621a9cabca71"
+    },
+    {
+      "file": "sources/com/applovin/impl/C2100t.java",
+      "sha256": "155bd2c2e241078b56404be885ce7fee21774b165d6fb4991ea3deebe768f688"
+    },
+    {
+      "file": "sources/com/applovin/impl/C2107u1.java",
+      "sha256": "99e2f3d711b8055e660d680bdc3abb96ca007c9d60cea52567127745705a791c"
+    },
+    {
+      "file": "sources/com/applovin/impl/C2122x1.java",
+      "sha256": "e0350c34d1aa1e2ff86bbddf28dce985af8b3a361c751a5b0ba72bd4334ae108"
+    },
+    {
+      "file": "sources/com/applovin/impl/C2127y1.java",
+      "sha256": "60fd0aa50b9a3e7ac9a804a40be5fc453fc429d7c644fee3edfe71d64d576fff"
+    },
+    {
+      "file": "sources/com/applovin/impl/C2132z1.java",
+      "sha256": "32ac7d9252f4b20720a500a89327f4b3d7f36c233662179a0f4b688f5090aa9c"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/AppLovinWebViewBase.java",
+      "sha256": "ff5b33f425a1ed8c46980468fee0925d3591cb45e5cba60f898db3d3033469a5"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1947a.java",
+      "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1948b.java",
+      "sha256": "2efa45263958d2a6ff69a9e265bab86dd2eebf29c9dd869d06a98b14290baa51"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1949c.java",
+      "sha256": "f9cf9691c34c5cf2db563396011068178a464b60cc607fee7f23f3eb49932f9b"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/C1950d.java",
+      "sha256": "d8f798fd6a106b1ac50ac3ea44f98b11dd0f23209f6eaadcaf762f40eb88dbc4"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/activity/a.java",
+      "sha256": "28b2163e4263b9a06624555c9e2ac6b7450d04bacfeab39a343961a87a2b7896"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/l.java",
+      "sha256": "38d974a293537704766cb1149eb385246d63e933c5f93c6ed476248b828ff992"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/m.java",
+      "sha256": "7a0996405d5b69b612847d1bfb6ec8c38f277a000accff9f7c44c33523571cf8"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/s.java",
+      "sha256": "c31d0689f5aee0873fde5101a0b71844f87497d555841ef89cc6e5d475cb204d"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/v.java",
+      "sha256": "607f0beeb8cf9739f79b5fcc973f7ba80d0a4863e1bf24ffa88ec09e99855673"
+    },
+    {
+      "file": "sources/com/applovin/impl/adview/z.java",
+      "sha256": "fc38d617634ba1c128d520e3dfe72e2234ed61b485624a58c7f459b092c9d78f"
+    },
+    {
+      "file": "sources/com/applovin/impl/h5.java",
+      "sha256": "86240161c3af03bc29d83c3df08c150d4edfe937a226c3a57b264bb59c253348"
+    },
+    {
+      "file": "sources/com/applovin/impl/k6.java",
+      "sha256": "409591514e35fdd759ce950797c9c094bad9035e229f9db37958ba37a2146562"
+    },
+    {
+      "file": "sources/com/applovin/impl/l4.java",
+      "sha256": "b6740d53432e543440f97288658c354ee47df036fb2fa444dd7716db3c2d8129"
+    },
+    {
+      "file": "sources/com/applovin/impl/m8.java",
+      "sha256": "e6fcdce7320f9ab7a42e558485cb9534ab3858a4529fea3ae8201fdd76aece68"
+    },
+    {
+      "file": "sources/com/applovin/impl/o7.java",
+      "sha256": "f999a730f71e421c3c71d5a2bc0bc8a92708db657ce30eb8119e3c8a001e8728"
+    },
+    {
+      "file": "sources/com/applovin/impl/o8.java",
+      "sha256": "28c83cb4b3834d8fe388af6fc31fc7e953b5c85fe56bf66008dd530da3033415"
+    },
+    {
+      "file": "sources/com/applovin/impl/sdk/AppLovinAdBase.java",
+      "sha256": "2da12d9647d60a00a1ac02c18d0613540c6e7611561854b8c89501092c35afb7"
+    },
+    {
+      "file": "sources/com/applovin/impl/sdk/ad/a.java",
+      "sha256": "ca059c67708511f4ef854f7b99ebe9abe220cb23605fe78979bdc3a4088e67b5"
+    },
+    {
+      "file": "sources/com/applovin/impl/sdk/ad/b.java",
+      "sha256": "cd855d3cb91e6e79f8044c15cdc56691b8d43ceea60170a2022af3fa2bdd89df"
+    },
+    {
+      "file": "sources/com/applovin/impl/sdk/utils/JsonUtils.java",
+      "sha256": "565ad755d12a21bd24ceef272258aa3283421a2116cdb197e6c061ea7b010945"
+    },
+    {
+      "file": "sources/com/applovin/impl/t4.java",
+      "sha256": "3f05b094b45a3b3a5c206c91e960840fd498e9d8f841bf5081c59f12c4b73d26"
+    },
+    {
+      "file": "sources/com/applovin/sdk/AppLovinAdClickListener.java",
+      "sha256": "ca45100328006d3f1f6875087a57c1437ce5e78385ba8e019334536b92392c5e"
+    },
+    {
+      "file": "sources/com/applovin/sdk/AppLovinAdDisplayListener.java",
+      "sha256": "e741241988bb3d1835abeca29723ba958bea6c76bc89dc0239ffd1b2c840a6b9"
+    },
+    {
+      "file": "sources/com/iab/omid/library/applovin/adsession/a.java",
+      "sha256": "4c5e292282edcf3f6f6c214dbf70c3596b0dbc4ecac0da41537c9a3feab27b3b"
+    },
+    {
+      "file": "sources/com/iab/omid/library/applovin/publisher/b.java",
+      "sha256": "69a870dd6a7aa1bb0ab7b2ff3efa81d0acfdbfe476c7916507ab180f9fddafbc"
+    },
+    {
+      "file": "sources/com/safedk/android/internal/SafeDKWebAppInterface.java",
+      "sha256": "f4bf9e20d0768b83189919b178b078747acc4c3b600d45a5367d5b413c45dadf"
+    },
+    {
+      "file": "sources/com/safedk/android/internal/partials/AppLovinNetworkBridge.java",
+      "sha256": "d4315cf6efcae6914786daa110970ea1248cc86565c7a24f463ee2ed923f416b"
+    },
+    {
+      "file": "sources/com/safedk/android/internal/special/SpecialsBridge.java",
+      "sha256": "d1410e5589d056144025667934264ac93674f9736e9757693cb731e3d3a1e20f"
+    }
+  ],
+  "referenced_source_proofs": [
+    {
+      "file": "applovin-fullscreen-native-client-source-checkpoint.json",
+      "sha256": "05b9c17639b687a3e9011c2d3c82c09e969a5fca966d187ed4d218d3da7ddf58"
+    },
+    {
+      "file": "applovin-inherited-applysettings-source-checkpoint.json",
+      "sha256": "68beaf48c5609cc76a78c1c5665ce825bc66ecebbdd62f6a0f723143f6f85c6e"
+    },
+    {
+      "file": "applovin-fullscreen-retained-aux-source-checkpoint.json",
+      "sha256": "d753978d481a2eec0987e6d50d38a16b2d7e6a98d63ef60ccf4a850f8a1d784e"
+    },
+    {
+      "file": "applovin-owned-omid-native-source-checkpoint.json",
+      "sha256": "34d12d64c9cce1d6ba0799957e5f3f866a3124bf8daf60c813011531e0525c87"
+    },
+    {
+      "file": "applovin-cleanup-dialog-object-boundary-source-checkpoint.json",
+      "sha256": "394100a01d9bc0c29f5f37e8e8928f173a496f6ad90dec373d27a59cb8085ec7"
+    },
+    {
+      "file": "applovin-recovery-aux-installation-source-checkpoint-v2.json",
+      "sha256": "9292ad3340a776a44f8f7bb27cae19d9e5db4ca1cac052565031db0bbbdbe473"
+    },
+    {
+      "file": "applovin-fullscreen-finite-presenter-web-delegates-source-dex.json",
+      "sha256": "ef2bd428f34a7b8b4b41a9d3a988403ac98f970e7ce5d3f71266dd609a6a274c"
+    },
+    {
+      "file": "applovin-sdk-adview-installed-lifecycle-contracts-source-dex.json",
+      "sha256": "a16203c0efa2bf4df3f279a4dfc64f7ea9c2163df5db83075de53564e1b09e7c"
+    },
+    {
+      "file": "applovin-video-web-button-and-aux-valuecallback-source-dex.json",
+      "sha256": "8901b3971232e4d2335bb50bdb17ebbf35f30eeb9a39ac2314da04d42c6e23ab"
+    },
+    {
+      "file": "applovin-video-layout-parameter-dex-invocations.json",
+      "sha256": "6b2e230d8e35300e998da6af7d509bb5c1e072d3a8003ec8016cf736bc8a3a16"
+    },
+    {
+      "file": "applovin-full-surface-source-proof.json",
+      "sha256": "faa0fe64e7fabb40a005771a48c23cef08465113e2253547ed3e771b4fc23ef7"
+    }
+  ]
+}

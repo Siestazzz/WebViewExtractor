@@ -1,0 +1,19 @@
+{
+  "reviewer": "GPT-6.1 Sol",
+  "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080",
+  "source_first": true,
+  "based_on_report": false,
+  "facts_added": 6,
+  "actual_install_routes": [
+    "Widget ctor bindListeners installs alias a native touch; callback forwards actual fieldOnViewTouchListener",
+    "Activity sets anonymous AdActivity$onCreate$4$2 delegate; exact interface onTouch(MotionEvent)Z",
+    "Activity concrete OMTracker.Factory.make returnsnew OMTracker assigned same cached/new VungleWebClient; Client onPageFinished invokes actual SDKobserver contract"
+  ],
+  "boundary": "OMTracker onPageFinished registers currentWebView with OMSDK HTML session; OMSDK may inject JS/evaluate result callbacks and must be independently checked before bridge/callback source surfaces marked done. SDK property flag does not change concrete factory result class.",
+  "remaining": [
+    "OMSDK native WebView injection and SDK mutation entry closure",
+    "Cached preload historical config/client before Activitylink",
+    "Native widget cleanup replacement Client and current-view loading helper surface"
+  ],
+  "deep_audit_complete": false
+}

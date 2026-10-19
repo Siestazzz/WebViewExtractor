@@ -1,0 +1,139 @@
+{
+  "reviewer": "GPT-6.1 Sol",
+  "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080",
+  "provenance": "source-first",
+  "based_on_report": false,
+  "activities": [
+    "com.applovin.adview.AppLovinFullscreenActivity",
+    "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+  ],
+  "facts_added": 0,
+  "observations": [
+    {
+      "status": "confirmed_excluded_fullscreen_renderer_recovery_branch",
+      "guard": "currentnative equals retainedfield, renderer-config enabled, !crashThrow, then n7.a(controller.k())",
+      "proof": "controller.i initialized exactly INTERSTITIAL by base Presenter and has only that initialization write; k returns i; n7.a accepts only reference-equal BANNER/MREC/LEADER. Therefore rendererGone cleanup can run, but subsequent a(k10) newprimary recovery is false for these two fullscreen-owned controllers. This does not exclude initial ctor or independent expanded-detach replacement.",
+      "evidence": [
+        {
+          "file": "sources/com/applovin/impl/AbstractC2117w1.java",
+          "line": 573,
+          "text": "C2107u1 c2107u1 = new C2107u1(c2085k.y0(), AppLovinAdSize.INTERSTITIAL, activity);",
+          "sha256": "6c54a2d3d54f9f7c1a51f071d9cbf8ae7dda6ff222cdcdf54b4f8f4b24ec363e"
+        },
+        {
+          "file": "sources/com/applovin/impl/adview/C1947a.java",
+          "line": 710,
+          "text": "this.i = appLovinAdSize;",
+          "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+        },
+        {
+          "file": "sources/com/applovin/impl/adview/C1947a.java",
+          "line": 575,
+          "text": "return this.i;",
+          "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+        },
+        {
+          "file": "sources/com/applovin/impl/n7.java",
+          "line": 979,
+          "text": "return appLovinAdSize == AppLovinAdSize.BANNER || appLovinAdSize == AppLovinAdSize.MREC || appLovinAdSize == AppLovinAdSize.LEADER;",
+          "sha256": "93691db41b29c385c2e0fdd479e955db9305112c40971e0196bda165c7f1e1b0"
+        },
+        {
+          "file": "sources/com/applovin/impl/adview/C1949c.java",
+          "line": 375,
+          "text": "if (n7.a(k10)) {",
+          "sha256": "f9cf9691c34c5cf2db563396011068178a464b60cc607fee7f23f3eb49932f9b"
+        },
+        {
+          "file": "sources/com/applovin/impl/adview/C1949c.java",
+          "line": 376,
+          "text": "this.f34877c.a(k10);",
+          "sha256": "f9cf9691c34c5cf2db563396011068178a464b60cc607fee7f23f3eb49932f9b"
+        }
+      ]
+    },
+    {
+      "status": "confirmed_alternative_native_replacement",
+      "chain": "Controller.C onDetachedFromWindow, when expanded primary dialog present, calls c() -> M8.o(tag1) -> controller.r(). r transfers expanded dialog to f34838v, nulls f34837u and invokes a(this.i), which creates new C1948b with identical retained concrete C1949c and SDK/context fields; old native remains in retained expanded dialog. New object receives same ctor settings/installed native clients, while historical old object registration remains valid. Only fixed constructor capabilities are reusable without inspecting runtime render on new object.",
+      "evidence": [
+        {
+          "file": "sources/com/applovin/impl/adview/C1947a.java",
+          "line": 518,
+          "text": "this.f34826e.a(\"AppLovinAdView\", \"onDetachedFromWindowCalled with expanded ad present\");",
+          "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+        },
+        {
+          "file": "sources/com/applovin/impl/adview/C1947a.java",
+          "line": 378,
+          "text": "a(new M8.o(this, 1));",
+          "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+        },
+        {
+          "file": "sources/com/applovin/impl/adview/C1947a.java",
+          "line": 428,
+          "text": "this.f34838v = this.f34837u;",
+          "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+        },
+        {
+          "file": "sources/com/applovin/impl/adview/C1947a.java",
+          "line": 430,
+          "text": "a(this.i);",
+          "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+        },
+        {
+          "file": "sources/com/applovin/impl/adview/C1947a.java",
+          "line": 761,
+          "text": "C1948b c1948b = new C1948b(this.f34831l, this.f34824c, this.f34822a);",
+          "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+        }
+      ]
+    },
+    {
+      "status": "confirmed_aux_native_safedk_bridge_route",
+      "chain": "primary SDKClient /ga_init -> retained controller.b(Uri), ad.w0 true/nonemptytrackingId/auxnull -> NEWnativeWebView assignedprivateo -> set actuala$a Client / JStrue -> webviewLoadDataWithBaseURL(o,...). Wrapper calls concrete SafeDK injector with sameo receiver. Shared7 annotated bridge class capability alreadypresent perhost; new object route recorded separately without duplicating identical host-member denominator.",
+      "evidence": [
+        {
+          "file": "sources/com/applovin/impl/adview/C1947a.java",
+          "line": 968,
+          "text": "this.o = webView;",
+          "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+        },
+        {
+          "file": "sources/com/applovin/impl/adview/C1947a.java",
+          "line": 971,
+          "text": "AppLovinNetworkBridge.webviewLoadDataWithBaseURL(this.o, (String) this.f34824c.a(x4.f37666i7), \"<html><head><link rel=\\\"icon\\\" href=\\\"data:,\\\"><G-SCRIPT_TAG></head><body></body></html>\".replace(\"<G-SCRIPT_TAG>\", \"<script src='https://www.googletagmanager.com/gtag/js?id=<G-TRACKING_ID>'></script><script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', '<G-TRACKING_ID>')</script>\".replace(\"<G-TRACKING_ID>\", queryParameter)), \"text/html\", \"UTF-8\", null);",
+          "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+        },
+        {
+          "file": "sources/com/safedk/android/internal/partials/AppLovinNetworkBridge.java",
+          "line": 112,
+          "text": "SafeDKWebAppInterface.a(g.f104626a, targetInstance, data);",
+          "sha256": "d4315cf6efcae6914786daa110970ea1248cc86565c7a24f463ee2ed923f416b"
+        }
+      ]
+    },
+    {
+      "status": "confirmed_watermark_not_new_webview",
+      "proof": "com.applovin.impl.adview.k extends android.view.View; owns noWebView/client/Settings/bridge field or creation call. Current primary addView(k) and OMfriendlyobstruction registration therefore do not create another web capability surface. k.a listener modifiessameprimaryview children; source helpercontract may be tracked separately from nativeWebViewClient.",
+      "evidence": [
+        {
+          "file": "sources/com/applovin/impl/adview/k.java",
+          "line": 11,
+          "text": "public class k extends View {",
+          "sha256": "39203541c777880a5724c168ed2208c0b3e123f4138aa71ae17860bf0210def8"
+        },
+        {
+          "file": "sources/com/applovin/impl/adview/C1947a.java",
+          "line": 241,
+          "text": "C1947a.this.f34832n.addView(C1947a.this.p, new ViewGroup.LayoutParams(-1, -1));",
+          "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+        }
+      ]
+    }
+  ],
+  "remaining": [
+    "M8.o tag1 exact selected method DEX identity check",
+    "VAST/video current-ad tracker SDK context and all installed SDK typed web callbacks",
+    "client constructor and AppLovinWebViewBase inherited surface already reviewed separately; fullhost remains partial"
+  ]
+}

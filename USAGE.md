@@ -89,7 +89,7 @@ python3 scripts/run_parallel.py \
   --out test/runs/my-batch
 ```
 
-每个包名单独输出两个报告、运行日志和资源记录；批次目录保存 `summary.json` 和 `environment.json`。脚本固定目标 300 秒、内部监督时限 595 秒、外部 600 秒，不支持通过该脚本另外指定时限。资源不足时可在 shell 循环中串行调用单 APK 命令。
+每个包名单独输出三个报告、运行日志和资源记录；批次目录保存 `summary.json` 和 `environment.json`。脚本固定目标 300 秒、内部监督时限 595 秒、外部 600 秒，不支持通过该脚本另外指定时限。资源不足时可在 shell 循环中串行调用单 APK 命令。
 
 仓库已有十个样本的来源清单 `docs/validation/generic-ten-samples.json`，但不附带 APK。克隆仓库后需自行准备文件并调整清单路径。并行测量不等同于隔离的串行性能验收。
 

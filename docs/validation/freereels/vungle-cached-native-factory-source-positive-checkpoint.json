@@ -1,0 +1,103 @@
+{
+  "activity": "com.vungle.ads.internal.ui.VungleActivity",
+  "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080",
+  "reviewer": "GPT-6.1 Sol",
+  "source_first": true,
+  "report_read": false,
+  "deep_audit_complete": false,
+  "host_evidence": [
+    {
+      "file": "resources/AndroidManifest.xml",
+      "line": 1373,
+      "text": "android:name=\"com.vungle.ads.internal.ui.VungleActivity\"",
+      "sha256": "aff4017c4e875e338104f304098c3990607946d6e709f730665ee91fe20d1fb3"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/ui/VungleActivity.java",
+      "line": 12,
+      "text": "public final class VungleActivity extends AdActivity {",
+      "sha256": "c1a1c2599c6c01e423c0d2ab90bcc3b408991d2d76e2ea7b089132633f325f6e"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/ui/AdActivity.java",
+      "line": 290,
+      "text": "MRAIDAdWidget mRAIDAdWidget = new MRAIDAdWidget(this, adPayload.eventId());",
+      "sha256": "1f137990465310791ba358a4f016cd3d7a33ac96422ece599acbebe09559640d"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/ui/view/MRAIDAdWidget.java",
+      "line": 476,
+      "text": "WebView webView = ViewUtility.INSTANCE.getWebView(context, str);",
+      "sha256": "d75c9d3e2805e8f5b4d49665d32de5989133739cd04f1cff7b92fff1a6f76323"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/ui/view/MRAIDAdWidget.java",
+      "line": 477,
+      "text": "this.webView = webView;",
+      "sha256": "d75c9d3e2805e8f5b4d49665d32de5989133739cd04f1cff7b92fff1a6f76323"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/ui/view/MRAIDAdWidget.java",
+      "line": 485,
+      "text": "addView(this.webView, layoutParams);",
+      "sha256": "d75c9d3e2805e8f5b4d49665d32de5989133739cd04f1cff7b92fff1a6f76323"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/util/ViewUtility.java",
+      "line": 43,
+      "text": "return WebViewManager.INSTANCE.getOrCreateWebView(context, eventId);",
+      "sha256": "14664f94ee144b006f1d68d04fe9e665d85ac46499f100f827ffd22f3f7b9137"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/presenter/WebViewManager.java",
+      "line": 156,
+      "text": "webView = webViewEntry.getWebView();",
+      "sha256": "5ecf310948073e9c707e56e3a9fb7c7f4f51fec81b930fe27090210dc9aaeeae"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/presenter/WebViewManager.java",
+      "line": 159,
+      "text": "webView = new WebView(context);",
+      "sha256": "5ecf310948073e9c707e56e3a9fb7c7f4f51fec81b930fe27090210dc9aaeeae"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/ui/AdActivity.java",
+      "line": 405,
+      "text": "mRAIDPresenter.prepare();",
+      "sha256": "1f137990465310791ba358a4f016cd3d7a33ac96422ece599acbebe09559640d"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/presenter/MRAIDPresenter.java",
+      "line": 592,
+      "text": "this.adWidget.linkWebView(this.vungleWebClient, this.advertisement.getWebViewSettings());",
+      "sha256": "77d404b5ff1639cc555e0bbafcf1dc8bad61f9b5836b5e96149988f29177a62d"
+    },
+    {
+      "file": "sources/com/vungle/ads/internal/ui/AdActivity.java",
+      "line": 406,
+      "text": "setContentView(mRAIDAdWidget, mRAIDAdWidget.getLayoutParams());",
+      "sha256": "1f137990465310791ba358a4f016cd3d7a33ac96422ece599acbebe09559640d"
+    }
+  ],
+  "facts_added": 15,
+  "creation": "Inherited AdActivity.onCreate newMRAIDAdWidget(eventId)\u2192ViewUtility\u2192WebViewManager lock/cachebranchfinite WebViewEntry.nativeview ornewnative. Widgetretainsfieldandattachesroot. NativeClientcacheornew samefiniteVungleWebClient concretetype. Presenterprepare validHTMLfile callswidget.link(settings+client) before setContentView. RenderProcessClient realonPageFinished API29+ actualnonnull setter, notcleanupnull or guessedmethodnames.",
+  "categories": {
+    "bridge": {
+      "status": "partial",
+      "reason": "NoSDKJavaInterface observed yet; needwholeboundload+SafeDK/provider+OMSDK helper surface closure"
+    },
+    "setting": {
+      "status": "partial",
+      "reason": "11 actual initial setting observations; cachedpreload historicalconfig/currentlatercallbacksurface pending"
+    },
+    "callback": {
+      "status": "partial",
+      "reason": "RendererClient twoexactownmembers confirmed; standardClient/touch and SDK typedMraidDelegate/ErrorHandler/OMObserver calls pending"
+    }
+  },
+  "unresolved_source_surface": [
+    "Cachedpreload branchhistorical viewinitialsettings/clients",
+    "ActualstandardClientfullmembers/touch and SDK typeddelegates",
+    "Bridge actualboundload helpers and OM SDK lifecycle mutation surface"
+  ]
+}

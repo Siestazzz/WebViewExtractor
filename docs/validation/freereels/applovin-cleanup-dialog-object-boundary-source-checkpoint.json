@@ -1,0 +1,90 @@
+{
+  "reviewer": "GPT-6.1 Sol",
+  "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080",
+  "provenance": "source-first",
+  "based_on_report": false,
+  "activities": [
+    "com.applovin.adview.AppLovinFullscreenActivity",
+    "com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+  ],
+  "scope": "existing retained controller primary and auxiliary WebView cleanup plus expansion dialog same-object path; host whole surface remains partial",
+  "observations": [
+    {
+      "status": "confirmed_same_object_cleanup",
+      "chain": "controller.E -> o8.b(primary)/o8.b(aux) -> Aa.o(final tag=2,captured identical WebView) -> selected case2 o8.a(WebView). Parent removed, children removed, about:blank through SafeDK load wrapper, pause/cache/destroy. No native client/settings setter in o8.a; do not infer registration from unrelated runnable arms. about:blank bridge history does not revoke previous registration facts.",
+      "evidence": [
+        {
+          "file": "sources/com/applovin/impl/adview/C1947a.java",
+          "line": 340,
+          "text": "o8.b(this.f34832n);",
+          "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+        },
+        {
+          "file": "sources/com/applovin/impl/adview/C1947a.java",
+          "line": 342,
+          "text": "o8.b(this.o);",
+          "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+        },
+        {
+          "file": "sources/com/applovin/impl/o8.java",
+          "line": 51,
+          "text": "AppLovinSdkUtils.runOnUiThread(new Aa.o(webView, 2));",
+          "sha256": "28c83cb4b3834d8fe388af6fc31fc7e953b5c85fe56bf66008dd530da3033415"
+        },
+        {
+          "file": "sources/Aa/o.java",
+          "line": 18,
+          "text": "public final /* synthetic */ int f421X;",
+          "sha256": "c1b67b9681cc7fb3d0f26d8d4013d592dcdb72fd69639a4965e1f94df1663cd0"
+        },
+        {
+          "file": "sources/Aa/o.java",
+          "line": 38,
+          "text": "o8.a((WebView) this.f422Y);",
+          "sha256": "c1b67b9681cc7fb3d0f26d8d4013d592dcdb72fd69639a4965e1f94df1663cd0"
+        },
+        {
+          "file": "sources/com/applovin/impl/o8.java",
+          "line": 27,
+          "text": "AppLovinNetworkBridge.webviewLoadUrl(webView, \"about:blank\");",
+          "sha256": "28c83cb4b3834d8fe388af6fc31fc7e953b5c85fe56bf66008dd530da3033415"
+        }
+      ]
+    },
+    {
+      "status": "confirmed_same_object_dialog_reattach",
+      "chain": "controller expansion removes existing field f34832n from former ViewGroup, supplies that identical object to DialogC1952f constructor; dialog retained final field f34892d, then addView on dialog root. This dialog does not create a new WebView. Actual controller replacement elsewhere (a(AppLovinAdSize) new C1948b) remains independent lifecycle observation.",
+      "evidence": [
+        {
+          "file": "sources/com/applovin/impl/adview/C1947a.java",
+          "line": 791,
+          "text": "DialogC1952f dialogC1952f = new DialogC1952f(aVar, this.f34832n, b10, this.f34824c);",
+          "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+        },
+        {
+          "file": "sources/com/applovin/impl/adview/DialogC1952f.java",
+          "line": 33,
+          "text": "private final C1948b f34892d;",
+          "sha256": "e7579b56050686519c87db2136fca41d3a4b6bf9e8bb9acc2677498b39524090"
+        },
+        {
+          "file": "sources/com/applovin/impl/adview/DialogC1952f.java",
+          "line": 81,
+          "text": "this.f34894f.addView(this.f34892d);",
+          "sha256": "e7579b56050686519c87db2136fca41d3a4b6bf9e8bb9acc2677498b39524090"
+        },
+        {
+          "file": "sources/com/applovin/impl/adview/C1947a.java",
+          "line": 761,
+          "text": "C1948b c1948b = new C1948b(this.f34831l, this.f34824c, this.f34822a);",
+          "sha256": "dd3b8682ce12ed977e27833b3dec5d9be090d263b00ab7f237d836e4e8621ba7"
+        }
+      ]
+    }
+  ],
+  "remaining": [
+    "controller late recovery and all alternative presenter-created native objects",
+    "watermark and SDK typed listeners/retained helper registration surface",
+    "auxiliary SafeDK bridge source lifecycle requires separately bound observations"
+  ]
+}

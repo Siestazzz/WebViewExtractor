@@ -1,0 +1,387 @@
+{
+  "reviewer": "GPT-6.1 Sol",
+  "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080",
+  "provenance": "source-first",
+  "based_on_report": false,
+  "parse_method": "DEX class_defs/class_data encoded method declarations, method_ids/proto_ids/type_ids/string_ids; all interface declarations, no name-based callback inference.",
+  "classes": [
+    {
+      "class_descriptor": "Lcom/iab/omid/library/applovin/publisher/b$a;",
+      "superclass_descriptor": "Landroid/webkit/WebViewClient;",
+      "interface_descriptors": [],
+      "class_def_offset": 1586092,
+      "class_access_flags": 0,
+      "dex": "classes2.dex",
+      "dex_sha256": "f1687447a452c400fcfb6a1ece247c474698eadf1709f2e92b92982e418ec3f6",
+      "source_file": "sources/com/iab/omid/library/applovin/publisher/b.java",
+      "source_sha256": "69a870dd6a7aa1bb0ab7b2ff3efa81d0acfdbfe476c7916507ab180f9fddafbc",
+      "methods": [
+        {
+          "method_id": 42565,
+          "method_id_offset": 1168900,
+          "access_flags": 65537,
+          "code_offset": 8795304,
+          "name": "<init>",
+          "descriptor": "(Lcom/iab/omid/library/applovin/publisher/b;)V"
+        },
+        {
+          "method_id": 42566,
+          "method_id_offset": 1168908,
+          "access_flags": 1,
+          "code_offset": 8795332,
+          "name": "onLoadResource",
+          "descriptor": "(Landroid/webkit/WebView;Ljava/lang/String;)V"
+        },
+        {
+          "method_id": 42567,
+          "method_id_offset": 1168916,
+          "access_flags": 1,
+          "code_offset": 8795368,
+          "name": "onPageFinished",
+          "descriptor": "(Landroid/webkit/WebView;Ljava/lang/String;)V"
+        },
+        {
+          "method_id": 42568,
+          "method_id_offset": 1168924,
+          "access_flags": 1,
+          "code_offset": 8795404,
+          "name": "onPageStarted",
+          "descriptor": "(Landroid/webkit/WebView;Ljava/lang/String;Landroid/graphics/Bitmap;)V"
+        },
+        {
+          "method_id": 42569,
+          "method_id_offset": 1168932,
+          "access_flags": 1,
+          "code_offset": 8795440,
+          "name": "onReceivedError",
+          "descriptor": "(Landroid/webkit/WebView;ILjava/lang/String;Ljava/lang/String;)V"
+        },
+        {
+          "method_id": 42570,
+          "method_id_offset": 1168940,
+          "access_flags": 1,
+          "code_offset": 8795476,
+          "name": "onRenderProcessGone",
+          "descriptor": "(Landroid/webkit/WebView;Landroid/webkit/RenderProcessGoneDetail;)Z"
+        },
+        {
+          "method_id": 42571,
+          "method_id_offset": 1168948,
+          "access_flags": 1,
+          "code_offset": 8795544,
+          "name": "shouldInterceptRequest",
+          "descriptor": "(Landroid/webkit/WebView;Landroid/webkit/WebResourceRequest;)Landroid/webkit/WebResourceResponse;"
+        },
+        {
+          "method_id": 42572,
+          "method_id_offset": 1168956,
+          "access_flags": 1,
+          "code_offset": 8795584,
+          "name": "shouldOverrideUrlLoading",
+          "descriptor": "(Landroid/webkit/WebView;Ljava/lang/String;)Z"
+        }
+      ],
+      "member_scope": "all encoded declared methods including constructors/helpers; source explicitly separates installed compatible members"
+    },
+    {
+      "class_descriptor": "Lcom/iab/omid/library/applovin/publisher/b;",
+      "superclass_descriptor": "Lcom/iab/omid/library/applovin/publisher/AdSessionStatePublisher;",
+      "interface_descriptors": [],
+      "class_def_offset": 1586156,
+      "class_access_flags": 1,
+      "dex": "classes2.dex",
+      "dex_sha256": "f1687447a452c400fcfb6a1ece247c474698eadf1709f2e92b92982e418ec3f6",
+      "source_file": "sources/com/iab/omid/library/applovin/publisher/b.java",
+      "source_sha256": "69a870dd6a7aa1bb0ab7b2ff3efa81d0acfdbfe476c7916507ab180f9fddafbc",
+      "methods": [
+        {
+          "method_id": 42575,
+          "method_id_offset": 1168980,
+          "access_flags": 65537,
+          "code_offset": 8795688,
+          "name": "<init>",
+          "descriptor": "(Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;)V"
+        },
+        {
+          "method_id": 42576,
+          "method_id_offset": 1168988,
+          "access_flags": 4105,
+          "code_offset": 8795728,
+          "name": "a",
+          "descriptor": "(Lcom/iab/omid/library/applovin/publisher/b;)Landroid/webkit/WebView;"
+        },
+        {
+          "method_id": 42577,
+          "method_id_offset": 1168996,
+          "access_flags": 1,
+          "code_offset": 8795752,
+          "name": "a",
+          "descriptor": "(Lcom/iab/omid/library/applovin/adsession/a;Lcom/iab/omid/library/applovin/adsession/AdSessionContext;)V"
+        },
+        {
+          "method_id": 42578,
+          "method_id_offset": 1169004,
+          "access_flags": 1,
+          "code_offset": 8795864,
+          "name": "b",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 42579,
+          "method_id_offset": 1169012,
+          "access_flags": 1,
+          "code_offset": 8795988,
+          "name": "i",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 42580,
+          "method_id_offset": 1169020,
+          "access_flags": 1,
+          "code_offset": 8796020,
+          "name": "j",
+          "descriptor": "()V"
+        }
+      ],
+      "member_scope": "all encoded declared methods including constructors/helpers; source explicitly separates installed compatible members"
+    },
+    {
+      "class_descriptor": "Lcom/iab/omid/library/applovin/adsession/a;",
+      "superclass_descriptor": "Lcom/iab/omid/library/applovin/adsession/AdSession;",
+      "interface_descriptors": [],
+      "class_def_offset": 1638860,
+      "class_access_flags": 1,
+      "dex": "classes3.dex",
+      "dex_sha256": "bb3451fc855d981f66353b1607576a28a2815391fae48faf8690892581ccfbb3",
+      "source_file": "sources/com/iab/omid/library/applovin/adsession/a.java",
+      "source_sha256": "4c5e292282edcf3f6f6c214dbf70c3596b0dbc4ecac0da41537c9a3feab27b3b",
+      "methods": [
+        {
+          "method_id": 45051,
+          "method_id_offset": 1207908,
+          "access_flags": 65537,
+          "code_offset": 9246488,
+          "name": "<init>",
+          "descriptor": "(Lcom/iab/omid/library/applovin/adsession/AdSessionConfiguration;Lcom/iab/omid/library/applovin/adsession/AdSessionContext;)V"
+        },
+        {
+          "method_id": 45052,
+          "method_id_offset": 1207916,
+          "access_flags": 65537,
+          "code_offset": 9246528,
+          "name": "<init>",
+          "descriptor": "(Lcom/iab/omid/library/applovin/adsession/AdSessionConfiguration;Lcom/iab/omid/library/applovin/adsession/AdSessionContext;Ljava/lang/String;)V"
+        },
+        {
+          "method_id": 45053,
+          "method_id_offset": 1207924,
+          "access_flags": 2,
+          "code_offset": 9246716,
+          "name": "a",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 45054,
+          "method_id_offset": 1207932,
+          "access_flags": 2,
+          "code_offset": 9246760,
+          "name": "a",
+          "descriptor": "(Landroid/view/View;)V"
+        },
+        {
+          "method_id": 45058,
+          "method_id_offset": 1207964,
+          "access_flags": 2,
+          "code_offset": 9246872,
+          "name": "b",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 45059,
+          "method_id_offset": 1207972,
+          "access_flags": 2,
+          "code_offset": 9246916,
+          "name": "b",
+          "descriptor": "(Landroid/view/View;)V"
+        },
+        {
+          "method_id": 45055,
+          "method_id_offset": 1207940,
+          "access_flags": 1,
+          "code_offset": 9246948,
+          "name": "a",
+          "descriptor": "(Ljava/util/List;)V"
+        },
+        {
+          "method_id": 45056,
+          "method_id_offset": 1207948,
+          "access_flags": 1,
+          "code_offset": 9247060,
+          "name": "a",
+          "descriptor": "(Lorg/json/JSONObject;)V"
+        },
+        {
+          "method_id": 45057,
+          "method_id_offset": 1207956,
+          "access_flags": 1,
+          "code_offset": 9247104,
+          "name": "addFriendlyObstruction",
+          "descriptor": "(Landroid/view/View;Lcom/iab/omid/library/applovin/adsession/FriendlyObstructionPurpose;Ljava/lang/String;)V"
+        },
+        {
+          "method_id": 45060,
+          "method_id_offset": 1207980,
+          "access_flags": 1,
+          "code_offset": 9247144,
+          "name": "c",
+          "descriptor": "()Ljava/lang/String;"
+        },
+        {
+          "method_id": 45061,
+          "method_id_offset": 1207988,
+          "access_flags": 1,
+          "code_offset": 9247168,
+          "name": "d",
+          "descriptor": "()Lcom/iab/omid/library/applovin/publisher/AdSessionStatePublisher;"
+        },
+        {
+          "method_id": 45062,
+          "method_id_offset": 1207996,
+          "access_flags": 1,
+          "code_offset": 9247192,
+          "name": "e",
+          "descriptor": "()Landroid/view/View;"
+        },
+        {
+          "method_id": 45063,
+          "method_id_offset": 1208004,
+          "access_flags": 1,
+          "code_offset": 9247228,
+          "name": "error",
+          "descriptor": "(Lcom/iab/omid/library/applovin/adsession/ErrorType;Ljava/lang/String;)V"
+        },
+        {
+          "method_id": 45064,
+          "method_id_offset": 1208012,
+          "access_flags": 1,
+          "code_offset": 9247304,
+          "name": "f",
+          "descriptor": "()Ljava/util/List;"
+        },
+        {
+          "method_id": 45065,
+          "method_id_offset": 1208020,
+          "access_flags": 1,
+          "code_offset": 9247336,
+          "name": "finish",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 45066,
+          "method_id_offset": 1208028,
+          "access_flags": 1,
+          "code_offset": 9247440,
+          "name": "g",
+          "descriptor": "()Z"
+        },
+        {
+          "method_id": 45067,
+          "method_id_offset": 1208036,
+          "access_flags": 1,
+          "code_offset": 9247472,
+          "name": "h",
+          "descriptor": "()Z"
+        },
+        {
+          "method_id": 45068,
+          "method_id_offset": 1208044,
+          "access_flags": 1,
+          "code_offset": 9247512,
+          "name": "i",
+          "descriptor": "()Z"
+        },
+        {
+          "method_id": 45069,
+          "method_id_offset": 1208052,
+          "access_flags": 1,
+          "code_offset": 9247536,
+          "name": "j",
+          "descriptor": "()Z"
+        },
+        {
+          "method_id": 45070,
+          "method_id_offset": 1208060,
+          "access_flags": 1,
+          "code_offset": 9247568,
+          "name": "k",
+          "descriptor": "()Z"
+        },
+        {
+          "method_id": 45071,
+          "method_id_offset": 1208068,
+          "access_flags": 1,
+          "code_offset": 9247600,
+          "name": "l",
+          "descriptor": "()Z"
+        },
+        {
+          "method_id": 45072,
+          "method_id_offset": 1208076,
+          "access_flags": 1,
+          "code_offset": 9247624,
+          "name": "m",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 45073,
+          "method_id_offset": 1208084,
+          "access_flags": 1,
+          "code_offset": 9247668,
+          "name": "n",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 45074,
+          "method_id_offset": 1208092,
+          "access_flags": 1,
+          "code_offset": 9247712,
+          "name": "registerAdView",
+          "descriptor": "(Landroid/view/View;)V"
+        },
+        {
+          "method_id": 45075,
+          "method_id_offset": 1208100,
+          "access_flags": 1,
+          "code_offset": 9247780,
+          "name": "removeAllFriendlyObstructions",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 45076,
+          "method_id_offset": 1208108,
+          "access_flags": 1,
+          "code_offset": 9247820,
+          "name": "removeFriendlyObstruction",
+          "descriptor": "(Landroid/view/View;)V"
+        },
+        {
+          "method_id": 45077,
+          "method_id_offset": 1208116,
+          "access_flags": 1,
+          "code_offset": 9247860,
+          "name": "setPossibleObstructionListener",
+          "descriptor": "(Lcom/iab/omid/library/applovin/adsession/PossibleObstructionListener;)V"
+        },
+        {
+          "method_id": 45078,
+          "method_id_offset": 1208124,
+          "access_flags": 1,
+          "code_offset": 9247884,
+          "name": "start",
+          "descriptor": "()V"
+        }
+      ],
+      "member_scope": "all encoded declared methods including constructors/helpers; source explicitly separates installed compatible members"
+    }
+  ]
+}

@@ -55,6 +55,8 @@ public final class CapabilitySelfTest {
   StaticReflectionBudgetFixture.run();
   ApplicationBootstrapFixture.run();
   ApplicationSnapshotBudgetFixture.run();
+  BootstrapMapCertificateFixture.run();
+  ReturnedFieldWritesFixture.run();
   AllocationCaptureFixture.run();
   ConstructorCaptureOrderingFixture.run();
   FragmentTransactionIsolationProbe.main(new String[0]);

@@ -1,0 +1,187 @@
+{
+  "reviewer": "GPT-6.1 Sol",
+  "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080",
+  "provenance": "source-first",
+  "based_on_report": false,
+  "parse_method": "DEX class_defs/class_data encoded method declarations, method_ids/proto_ids/type_ids/string_ids; all interface declarations, no name-based callback inference.",
+  "classes": [
+    {
+      "class_descriptor": "Lcom/vungle/ads/internal/omsdk/OMTracker$Factory;",
+      "superclass_descriptor": "Ljava/lang/Object;",
+      "interface_descriptors": [],
+      "class_def_offset": 1540260,
+      "class_access_flags": 17,
+      "dex": "classes10.dex",
+      "dex_sha256": "78eb03848be9f0a4a7f1636bb69a53a9c85ba470cd363d9c3e00bd92054a0a95",
+      "source_file": "sources/com/vungle/ads/internal/omsdk/OMTracker.java",
+      "source_sha256": "c79d0554490e6eb07db6f1088ef2201a6cb156ad8b83f86ca75dc7a4e7993fa5",
+      "methods": [
+        {
+          "method_id": 52930,
+          "method_id_offset": 1207884,
+          "access_flags": 65537,
+          "code_offset": 8580496,
+          "name": "<init>",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 52931,
+          "method_id_offset": 1207892,
+          "access_flags": 17,
+          "code_offset": 8580520,
+          "name": "make",
+          "descriptor": "(Z)Lcom/vungle/ads/internal/omsdk/OMTracker;"
+        }
+      ],
+      "member_scope": "all encoded declared methods including constructors/helpers; source explicitly separates installed compatible members"
+    },
+    {
+      "class_descriptor": "Lcom/vungle/ads/internal/omsdk/OMTracker;",
+      "superclass_descriptor": "Ljava/lang/Object;",
+      "interface_descriptors": [
+        "Lcom/vungle/ads/internal/omsdk/WebViewObserver;"
+      ],
+      "class_def_offset": 1540292,
+      "class_access_flags": 17,
+      "dex": "classes10.dex",
+      "dex_sha256": "78eb03848be9f0a4a7f1636bb69a53a9c85ba470cd363d9c3e00bd92054a0a95",
+      "source_file": "sources/com/vungle/ads/internal/omsdk/OMTracker.java",
+      "source_sha256": "c79d0554490e6eb07db6f1088ef2201a6cb156ad8b83f86ca75dc7a4e7993fa5",
+      "methods": [
+        {
+          "method_id": 52932,
+          "method_id_offset": 1207900,
+          "access_flags": 65544,
+          "code_offset": 8580552,
+          "name": "<clinit>",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 52933,
+          "method_id_offset": 1207908,
+          "access_flags": 65538,
+          "code_offset": 8580608,
+          "name": "<init>",
+          "descriptor": "(Z)V"
+        },
+        {
+          "method_id": 52934,
+          "method_id_offset": 1207916,
+          "access_flags": 69633,
+          "code_offset": 8580636,
+          "name": "<init>",
+          "descriptor": "(ZLkotlin/jvm/internal/DefaultConstructorMarker;)V"
+        },
+        {
+          "method_id": 52935,
+          "method_id_offset": 1207924,
+          "access_flags": 4121,
+          "code_offset": 8580660,
+          "name": "access$getDESTROY_DELAY_MS$cp",
+          "descriptor": "()J"
+        },
+        {
+          "method_id": 52936,
+          "method_id_offset": 1207932,
+          "access_flags": 1,
+          "code_offset": 8580684,
+          "name": "onPageFinished",
+          "descriptor": "(Landroid/webkit/WebView;)V"
+        },
+        {
+          "method_id": 52937,
+          "method_id_offset": 1207940,
+          "access_flags": 17,
+          "code_offset": 8580812,
+          "name": "start",
+          "descriptor": "()V"
+        },
+        {
+          "method_id": 52938,
+          "method_id_offset": 1207948,
+          "access_flags": 17,
+          "code_offset": 8580856,
+          "name": "stop",
+          "descriptor": "()J"
+        }
+      ],
+      "member_scope": "all encoded declared methods including constructors/helpers; source explicitly separates installed compatible members"
+    },
+    {
+      "class_descriptor": "Lcom/vungle/ads/internal/omsdk/WebViewObserver;",
+      "superclass_descriptor": "Ljava/lang/Object;",
+      "interface_descriptors": [],
+      "class_def_offset": 1624172,
+      "class_access_flags": 1537,
+      "dex": "classes2.dex",
+      "dex_sha256": "f1687447a452c400fcfb6a1ece247c474698eadf1709f2e92b92982e418ec3f6",
+      "source_file": "sources/com/vungle/ads/internal/omsdk/WebViewObserver.java",
+      "source_sha256": "e03daee280120b3938b62c26fcbd109178ddf47e73f1e3d9ee9409a674a5609e",
+      "methods": [
+        {
+          "method_id": 53718,
+          "method_id_offset": 1258124,
+          "access_flags": 1025,
+          "code_offset": 0,
+          "name": "onPageFinished",
+          "descriptor": "(Landroid/webkit/WebView;)V"
+        }
+      ],
+      "member_scope": "all encoded declared methods including constructors/helpers; source explicitly separates installed compatible members"
+    },
+    {
+      "class_descriptor": "Lcom/vungle/ads/internal/ui/view/MRAIDAdWidget$OnViewTouchListener;",
+      "superclass_descriptor": "Ljava/lang/Object;",
+      "interface_descriptors": [],
+      "class_def_offset": 1644992,
+      "class_access_flags": 1537,
+      "dex": "classes5.dex",
+      "dex_sha256": "5a2b49f9461d36d4f7478cf392dfc5868b824054420ba92d539fab9919c26af3",
+      "source_file": "sources/com/vungle/ads/internal/ui/view/MRAIDAdWidget.java",
+      "source_sha256": "d75c9d3e2805e8f5b4d49665d32de5989133739cd04f1cff7b92fff1a6f76323",
+      "methods": [
+        {
+          "method_id": 51583,
+          "method_id_offset": 1334360,
+          "access_flags": 1025,
+          "code_offset": 0,
+          "name": "onTouch",
+          "descriptor": "(Landroid/view/MotionEvent;)Z"
+        }
+      ],
+      "member_scope": "all encoded declared methods including constructors/helpers; source explicitly separates installed compatible members"
+    },
+    {
+      "class_descriptor": "Lcom/vungle/ads/internal/ui/AdActivity$onCreate$4$2;",
+      "superclass_descriptor": "Ljava/lang/Object;",
+      "interface_descriptors": [
+        "Lcom/vungle/ads/internal/ui/view/MRAIDAdWidget$OnViewTouchListener;"
+      ],
+      "class_def_offset": 1488452,
+      "class_access_flags": 17,
+      "dex": "classes7.dex",
+      "dex_sha256": "2a4369912d475a7aa42e696047f9d18e1116b9624da1344bca0652069cbcae59",
+      "source_file": "sources/com/vungle/ads/internal/ui/AdActivity.java",
+      "source_sha256": "1f137990465310791ba358a4f016cd3d7a33ac96422ece599acbebe09559640d",
+      "methods": [
+        {
+          "method_id": 50708,
+          "method_id_offset": 1181876,
+          "access_flags": 65537,
+          "code_offset": 8127092,
+          "name": "<init>",
+          "descriptor": "(Lcom/vungle/ads/internal/ui/AdActivity;)V"
+        },
+        {
+          "method_id": 50709,
+          "method_id_offset": 1181884,
+          "access_flags": 1,
+          "code_offset": 8127120,
+          "name": "onTouch",
+          "descriptor": "(Landroid/view/MotionEvent;)Z"
+        }
+      ],
+      "member_scope": "all encoded declared methods including constructors/helpers; source explicitly separates installed compatible members"
+    }
+  ]
+}
