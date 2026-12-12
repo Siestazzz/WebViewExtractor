@@ -25,6 +25,7 @@ public final class CapabilitySelfTest {
  static Instruction end(){return new ImmutableInstruction10x(Opcode.RETURN_VOID);}
  static void check(boolean ok,String text){if(!ok)throw new AssertionError(text);}
  public static void main(String[] args)throws Exception {
+  FragmentContractEquivalenceFixture.run();
   PhaseRetentionFixture.run();
   SchedulerIsolationFixture.run();
   ParallelActivityFixture.run();

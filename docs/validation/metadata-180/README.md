@@ -35,3 +35,18 @@ python3 scripts/run_parallel.py \
 每个 APK 独占分配八个逻辑 CPU、16 GiB 最大堆，十 APK 并行需要 80 个可用逻辑 CPU 和足够内存。批次环境保存时限和样本清单/JAR 哈希。此次构建能力测试及精简输出测试通过（29 秒），运行脚本两个回归测试通过。生产 Java 代码未修改，未通过限缩 Activity 或能力类别制造速度提升。
 
 固定构建信息见 `baseline-build.json`；本地原始结果位于 `test/runs/metadata180-baseline/`。脚本拒绝非空输出目录，保证本轮不会误读上轮残留报告。并行开发基线不能替代隔离性能复测。
+
+## Metadata 专项核验进度
+
+`metadata-references.jsonl` 从十份已校验 SHA256 的 metadata 提取 134 条方法提及（重复提及保留原 JSON 指针）。它是核验工作清单，不是生产分析器输入，也不是 134 条已确认能力事实。路由、辅助检查、配置初始化、注册入口、桥接成员和回调混在原清单中；没有原始证据不能自动补设置值、注册名或 Activity/WebView 绑定。
+
+生成方式：
+
+```sh
+python3 scripts/inventory_metadata.py \
+  --samples docs/validation/metadata-180/samples.json \
+  --out docs/validation/metadata-180/metadata-references.jsonl
+python3 -m unittest discover -s scripts -p test_inventory_metadata.py
+```
+
+当前专项覆盖率仍**未核验**。旧源码事实回放作为广度回归检查单独报告，不能代替这项验收。清单不复制漏洞复现过程及业务行为说明，且不把 metadata 的 affected_activity 列表当成已经证明的能力归属。
