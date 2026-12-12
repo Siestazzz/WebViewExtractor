@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Check exported counts and that every detailed host/receiver is preserved."""
 import argparse,json,pathlib
+from compact_layout import flatten
 p=argparse.ArgumentParser();p.add_argument('batch');a=p.parse_args();results=[]
 paths=sorted(pathlib.Path(a.batch).glob('*/capabilities.compact.json'))
 if not paths:raise SystemExit('No compact reports found')
 for path in paths:
- c=json.loads(path.read_text());f=json.loads(path.with_name('capabilities.json').read_text())
+ c=flatten(json.loads(path.read_text()));f=json.loads(path.with_name('capabilities.json').read_text())
  assert c['metadata']['status']==f['status'],path
  assert len(c['activities'])==len(f['activities']),path
  sums=dict(activities=len(c['activities']),webviews=0,bridges=0,settings=0,callbacks=0)

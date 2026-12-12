@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+from compact_layout import flatten
 
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / 'docs/validation/metadata-180'
@@ -19,7 +20,10 @@ def verify_exports(row, report):
     full = json.loads(report.read_bytes())
     compact = json.loads(report.with_name('capabilities.compact.json').read_bytes())
     counts = json.loads(report.with_name('capabilities.counts.json').read_bytes())
-    meta = row['metadata']
+    flatten(compact)
+    meta = dict(row['metadata'])
+    if meta.get('schema_version') == 3:
+        meta['schema_version'] = 2
     if (row['status'] != meta['status'] or meta['package'] != package
             or any(full[key] != meta[key] for key in ('package', 'apk_sha256', 'version', 'status'))
             or len(full['activities']) != row['counts']['activities']):

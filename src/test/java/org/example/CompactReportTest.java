@@ -24,10 +24,17 @@ public class CompactReportTest {
         if(Main.reportWrites-priorFiles!=3)throw new AssertionError("Report file count differs");
         if(!JsonParser.parseString(Files.readString(dir.resolve("capabilities.compact.json"))).equals(compact))throw new AssertionError("projection differs");
         String formatted=Files.readString(dir.resolve("capabilities.compact.json"));
-        if(!formatted.contains("\"bridges\": [\"Ltest/Bridge;->go()V\"]") ||
+        if(!formatted.contains("\"Ltest/Bridge;\": [\"go()V\"]") ||
            !formatted.contains("\"counts\": {\"activities\":1,") ||
            formatted.lines().filter(line->line.contains("\"parameters\":[")).count()!=2)
             throw new AssertionError("Expected inline counts, signatures and one line per setting");
+        JsonArray input=JsonParser.parseString("""
+          ["Lx/A;","Lx/A;->f()V","Lx/A;->f(I)V","Lx/B;","unknown"]
+          """).getAsJsonArray();
+        if(!CompactReport.byClass(input).equals(JsonParser.parseString("""
+          {"Lx/A;":[null,"f()V","f(I)V"],"Lx/B;":[],"unknown":[]}
+          """)))throw new AssertionError("Overloads or bare signatures lost");
+        if(!formatted.contains("\"Ltest/Client;\": [\"onPageFinished()V\"]"))throw new AssertionError("Callback grouping");
         JsonObject countOnly=CompactReport.countsOnly(compact);
         if(!countOnly.get("counts").equals(compact.get("counts"))||countOnly.toString().contains("->"))throw new AssertionError("counts-only leaks methods or changes totals");
         if(!JsonParser.parseString(Files.readString(dir.resolve("capabilities.counts.json"))).equals(countOnly))throw new AssertionError("counts projection differs");

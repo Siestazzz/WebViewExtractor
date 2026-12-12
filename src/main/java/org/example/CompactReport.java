@@ -7,7 +7,36 @@ import com.google.gson.stream.JsonWriter;
 
 /** Presentation-only projection: never changes analysis or merges distinct receivers. */
 final class CompactReport {
-    // Keep v2 keys and types so readers can consume either layout unchanged.
+    // The input is a sorted, deduplicated v2 list. A bare class is distinct
+    // from any methods on the same class, even if both appear in one view.
+    static JsonObject byClass(JsonArray signatures){
+        JsonObject groups=new JsonObject();
+        for(JsonElement element:signatures){
+            String signature=element.getAsString();
+            int split=signature.indexOf(";->");
+            String owner=split<0?signature:signature.substring(0,split+1);
+            if(!groups.has(owner))groups.add(owner,new JsonArray());
+            JsonArray members=groups.getAsJsonArray(owner);
+            if(split<0)members.add(JsonNull.INSTANCE);
+            else members.add(signature.substring(split+3));
+        }
+        for(var group:groups.entrySet()){
+            JsonArray methods=group.getValue().getAsJsonArray();
+            if(methods.size()==1 && methods.get(0).isJsonNull())methods.remove(0);
+        }
+        return groups;
+    }
+    static void groupMethods(JsonObject report){
+        JsonObject meta=report.getAsJsonObject("metadata");
+        if(meta.get("schema_version").getAsInt()!=2)throw new IllegalArgumentException("Expected compact v2");
+        for(var host:report.getAsJsonArray("activities"))
+            for(var view:host.getAsJsonObject().getAsJsonArray("webviews"))
+                for(String key:List.of("bridges","callbacks")){
+                    JsonObject row=view.getAsJsonObject();
+                    row.add(key,byClass(row.getAsJsonArray(key)));
+                }
+        meta.addProperty("schema_version",3);
+    }
     static void writeFormatted(JsonObject report, Writer out) throws IOException {
         JsonWriter writer=Main.COMPACT_JSON.newJsonWriter(out);
         writeRow(writer,report);
@@ -29,7 +58,13 @@ final class CompactReport {
                     for(JsonElement setting:value.getAsJsonArray())writer.jsonValue(Main.JSON.toJson(setting));
                     writer.endArray();
                 }
-                case "counts", "bridges", "callbacks" -> writer.jsonValue(Main.JSON.toJson(value));
+                case "bridges", "callbacks" -> {
+                    writer.beginObject();
+                    for(var group:value.getAsJsonObject().entrySet())
+                        writer.name(group.getKey()).jsonValue(Main.JSON.toJson(group.getValue()));
+                    writer.endObject();
+                }
+                case "counts" -> writer.jsonValue(Main.JSON.toJson(value));
                 default -> Main.COMPACT_JSON.toJson(value,writer);
             }
         }
@@ -77,7 +112,7 @@ final class CompactReport {
             }
             host.add("counts",counts(1,views.size(),hb,hs,hc));host.add("webviews",sorted(views));hosts.add(host);tv+=views.size();tb+=hb;ts+=hs;tc+=hc;
         }
-        out.add("counts",counts(hosts.size(),tv,tb,ts,tc));out.add("activities",sorted(hosts));return out;
+        out.add("counts",counts(hosts.size(),tv,tb,ts,tc));out.add("activities",sorted(hosts));groupMethods(out);return out;
     }
     static JsonArray sorted(JsonArray items){
         List<JsonObject> rows=new ArrayList<>();items.forEach(e->rows.add(e.getAsJsonObject()));
@@ -93,6 +128,7 @@ final class CompactReport {
     /** Project from compact to guarantee identical counts and ordering without re-analysis. */
     static JsonObject countsOnly(JsonObject compact){
         JsonObject result=compact.deepCopy();
+        result.getAsJsonObject("metadata").addProperty("schema_version",2);
         result.getAsJsonObject("metadata").addProperty("projection","counts_only");
         for(JsonElement host:array(result,"activities"))for(JsonElement view:array(host.getAsJsonObject(),"webviews")){
             JsonObject row=view.getAsJsonObject();row.remove("bridges");row.remove("settings");row.remove("callbacks");
