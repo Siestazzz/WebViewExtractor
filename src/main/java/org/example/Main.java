@@ -125,7 +125,9 @@ public class Main {
         boolean compactOutput=Set.of("capabilities.compact.json","capabilities.counts.json").contains(path.getFileName().toString());
         Path temp=path.resolveSibling(path.getFileName()+".tmp");
         try(Writer w=Files.newBufferedWriter(temp)){
-            (compactOutput?COMPACT_JSON:JSON).toJson(value,w);
+            if(path.getFileName().toString().equals("capabilities.compact.json"))
+                CompactReport.writeFormatted((JsonObject)value,w);
+            else (compactOutput?COMPACT_JSON:JSON).toJson(value,w);
             if(compactOutput)w.write("\n");
         }
         try{Files.move(temp,path,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}catch(AtomicMoveNotSupportedException e){Files.move(temp,path,StandardCopyOption.REPLACE_EXISTING);}

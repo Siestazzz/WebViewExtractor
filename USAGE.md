@@ -40,7 +40,7 @@ java -Xmx16g -XX:ActiveProcessorCount=8 \
 ## 输出与统计
 
 - `capabilities.counts.json`：Activity → WebView 数量版，仅保留类签名、各层统计及覆盖元数据，不含具体函数。
-- `capabilities.compact.json`：带缩进/换行的 Activity → WebView → Bridge/回调/Settings 列表。前两层为类签名，能力为完整方法签名，Settings 额外保留参数。
+- `capabilities.compact.json`：带缩进/换行的 Activity → WebView → Bridge/回调/Settings 列表。前两层为类签名，能力为完整方法签名，Settings 额外保留参数。每组 Bridge、回调和各层 counts 分别行内显示，每条设置占一行。JSON 字段、类型和排序保持 v2 兼容。
 - `capabilities.json`：完整事实、注册名、实现、成员、对象来源、证据、候选状态、未归属入口、覆盖和诊断。
 
 能力版和数量版的 Activity、WebView 列表均按 Bridge 数降序、回调数降序、Settings 数降序排序；三项相同按签名升序。同签名同数量的对象保持输入顺序。

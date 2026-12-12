@@ -2,9 +2,39 @@ package org.example;
 
 import com.google.gson.*;
 import java.util.*;
+import java.io.*;
+import com.google.gson.stream.JsonWriter;
 
 /** Presentation-only projection: never changes analysis or merges distinct receivers. */
 final class CompactReport {
+    // Keep v2 keys and types so readers can consume either layout unchanged.
+    static void writeFormatted(JsonObject report, Writer out) throws IOException {
+        JsonWriter writer=Main.COMPACT_JSON.newJsonWriter(out);
+        writeRow(writer,report);
+    }
+    private static void writeRow(JsonWriter writer, JsonObject row) throws IOException {
+        writer.beginObject();
+        for(var entry:row.entrySet()){
+            String key=entry.getKey();
+            JsonElement value=entry.getValue();
+            writer.name(key);
+            switch(key){
+                case "activities", "webviews" -> {
+                    writer.beginArray();
+                    for(JsonElement item:value.getAsJsonArray())writeRow(writer,item.getAsJsonObject());
+                    writer.endArray();
+                }
+                case "settings" -> {
+                    writer.beginArray();
+                    for(JsonElement setting:value.getAsJsonArray())writer.jsonValue(Main.JSON.toJson(setting));
+                    writer.endArray();
+                }
+                case "counts", "bridges", "callbacks" -> writer.jsonValue(Main.JSON.toJson(value));
+                default -> Main.COMPACT_JSON.toJson(value,writer);
+            }
+        }
+        writer.endObject();
+    }
     static JsonArray array(JsonObject o,String key){return o.has(key)&&o.get(key).isJsonArray()?o.getAsJsonArray(key):new JsonArray();}
     static String string(JsonObject o,String key){return o.has(key)&&!o.get(key).isJsonNull()?o.get(key).getAsString():"unknown";}
     static String descriptor(String s){return s.equals("unknown")||s.startsWith("L")&&s.endsWith(";")?s:"L"+s.replace('.','/')+";";}

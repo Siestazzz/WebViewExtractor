@@ -23,6 +23,11 @@ public class CompactReportTest {
         if(reportedNanos<=0||reportedNanos>wallNanos)throw new AssertionError("Report time double counts nested exports");
         if(Main.reportWrites-priorFiles!=3)throw new AssertionError("Report file count differs");
         if(!JsonParser.parseString(Files.readString(dir.resolve("capabilities.compact.json"))).equals(compact))throw new AssertionError("projection differs");
+        String formatted=Files.readString(dir.resolve("capabilities.compact.json"));
+        if(!formatted.contains("\"bridges\": [\"Ltest/Bridge;->go()V\"]") ||
+           !formatted.contains("\"counts\": {\"activities\":1,") ||
+           formatted.lines().filter(line->line.contains("\"parameters\":[")).count()!=2)
+            throw new AssertionError("Expected inline counts, signatures and one line per setting");
         JsonObject countOnly=CompactReport.countsOnly(compact);
         if(!countOnly.get("counts").equals(compact.get("counts"))||countOnly.toString().contains("->"))throw new AssertionError("counts-only leaks methods or changes totals");
         if(!JsonParser.parseString(Files.readString(dir.resolve("capabilities.counts.json"))).equals(countOnly))throw new AssertionError("counts projection differs");
