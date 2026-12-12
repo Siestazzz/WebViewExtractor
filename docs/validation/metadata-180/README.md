@@ -1,0 +1,37 @@
+# 180 秒评估：样本身份基线
+
+本目录单独保存新评估样本，不覆盖历史 `generic-ten-samples.json` 或旧版本成绩。
+
+## 选择规则
+
+优先采用各 metadata.json 的 `patch_info.patched_apks_sha256` 所指定的基准补丁样本；没有该变体时采用 metadata 指定的原样本。这里的 benchmark patch 与修复漏洞的新版 APK 不是同一概念，不能仅凭目录名 fix/vuln 或文件名判断。携程目录中的 8.92.2 修复版本不替换 metadata 指定的 8.78.0 样本。
+
+`samples.json` 保存来源、本地路径、实际大小、源 APK 与本地副本核对后的 SHA256、metadata SHA256、原样本 SHA256 和变体类型。上游目录仅只读访问。
+
+西瓜改用 metadata 对应的补丁 APK，本地另存 `test/apks/xigua-metadata-patched.apk`；原版不覆盖。旧西瓜事实不能直接按原哈希作为新版已核验事实。其余九个样本身份保持不变。FreeReels 和 Breaking News 仍限定基包范围，不声称覆盖未输入的动态模块。
+
+## 测量约束
+
+180 秒指启动到有效报告落盘的墙钟时间。单纯超时写出报告不等于覆盖达标。样本变更、评分口径变更和算法优化必须分别报告。
+
+性能优化应先定位重复计算、缓存与调度开销；不得通过将 metadata 当作入口白名单或大量跳过宿主来制造提速。历史核验集保留为回归资料，但只有 APK 身份一致或重新验证的事实才能用于直接比较。
+
+样本来源核验与副本准备已完成。首轮性能基线已完成，见 [实测结果](BASELINE_RESULTS.md)。尚未达到新的质量要求。
+
+## 首轮基线复现
+
+```sh
+./gradlew capabilitySelfTest compactReportTest shadowJar --offline --console=plain
+python3 -m unittest discover -s scripts -p test_run_parallel.py
+python3 scripts/run_parallel.py \
+  --samples docs/validation/metadata-180/samples.json \
+  --jar build/libs/webview_extractor-1.0-SNAPSHOT-all.jar \
+  --out test/runs/metadata180-fresh \
+  --target-seconds 170 --hard-seconds 175 --watchdog-seconds 178
+```
+
+内部目标 170 秒、监督时限 175 秒、外部 watchdog 178 秒加 2 秒 kill 宽限，为总墙钟 180 秒目标预留收尾空间。`within_target` 针对内部目标 170 秒；外部验收必须另按实测 `seconds <= 180` 判断，不能混淆。操作系统调度与 I/O 仍可能导致超时，必须如实计失败。
+
+每个 APK 独占分配八个逻辑 CPU、16 GiB 最大堆，十 APK 并行需要 80 个可用逻辑 CPU 和足够内存。批次环境保存时限和样本清单/JAR 哈希。此次构建能力测试及精简输出测试通过（29 秒），运行脚本两个回归测试通过。生产 Java 代码未修改，未通过限缩 Activity 或能力类别制造速度提升。
+
+固定构建信息见 `baseline-build.json`；本地原始结果位于 `test/runs/metadata180-baseline/`。脚本拒绝非空输出目录，保证本轮不会误读上轮残留报告。并行开发基线不能替代隔离性能复测。
