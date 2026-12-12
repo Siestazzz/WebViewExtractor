@@ -302,7 +302,7 @@ final class CapabilityIndex {
         for(String field:readers.keySet())if(writers.containsKey(field)){
             keyedRegistryWrites.addAll(writers.get(field));carriers.add(CapabilityEngine.owner(field));
         }
-        for(String type:classes.keySet())for(String carrier:carriers)if(subtype(type,carrier)){bindingObjects.add(type);break;}
+        bindingObjects.addAll(HierarchyReachability.descendants(classes,platformParents,carriers));
     }
     static boolean classRegistryKey(DexFlow.V value){
         if(value.kind().equals("param"))return value.id().equals("1");

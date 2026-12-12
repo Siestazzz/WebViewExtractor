@@ -26,6 +26,7 @@ public final class CapabilitySelfTest {
  static void check(boolean ok,String text){if(!ok)throw new AssertionError(text);}
  public static void main(String[] args)throws Exception {
   FragmentContractEquivalenceFixture.run();
+  HierarchyReachabilityFixture.run();
   PhaseRetentionFixture.run();
   SchedulerIsolationFixture.run();
   ParallelActivityFixture.run();

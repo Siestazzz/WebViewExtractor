@@ -50,3 +50,12 @@ python3 -m unittest discover -s scripts -p test_inventory_metadata.py
 ```
 
 当前专项覆盖率仍**未核验**。旧源码事实回放作为广度回归检查单独报告，不能代替这项验收。清单不复制漏洞复现过程及业务行为说明，且不把 metadata 的 affected_activity 列表当成已经证明的能力归属。
+
+
+## 优化迭代导航
+
+- [初始三分钟基线](BASELINE_RESULTS.md)：仅缩短预算导致的召回回退。
+- [Fragment 契约预计算](CONTRACT_CACHE_RESULTS.md)：实现、十 App 回放；[独立审查](CONTRACT_CACHE_REVIEW.md)。
+- [继承图多源遍历结果](HIERARCHY_RESULTS.md)：`HierarchyReachability` 替换注册容器识别后的逐类逐容器查询；[独立审查](HIERARCHY_REVIEW.md)，结果单独存档，不覆盖前两轮。
+
+三轮均使用同一新样本清单和 170/175/178 秒运行参数。默认单 APK CLI 的 300/600 秒保持兼容；三分钟目标通过上述显式参数测量。框架契约和层次闭包均不读取 metadata，所有未命中事实保留。

@@ -1,6 +1,6 @@
 # WebViewExtractor
 
-最新实测为 [generic v20](docs/validation/GENERIC_V20.md)，严格验收 **0/10**。芒果 TV 空指针已修复，命中恢复到异常前水平；其余九 App 在同一事实集上没有提升。十 App 约 52～592 秒，均为 partial，六个超过 300 秒目标。完整链路、源审、精度、新样本及隔离重复性能仍待验证。以下旧版本说明保留作为历史记录。
+当前进行十 App 的 **180 秒性能优化**：优先使用 metadata 指定补丁样本，保留全 APK 分析范围。已记录[三分钟基线与回退](docs/validation/metadata-180/BASELINE_RESULTS.md)、[第一轮等价优化结果](docs/validation/metadata-180/CONTRACT_CACHE_RESULTS.md)和[最新层次图优化结果](docs/validation/metadata-180/HIERARCHY_RESULTS.md)。metadata 专项覆盖仍待核验，尚未达标；旧 v20 的 300/600 秒成绩作为历史对照。
 
 
 从 Android APK 提取 Activity → WebView → Bridge、Settings、Client/回调能力画像。默认实现使用 DEX 索引、按需方法摘要和对象绑定；先给全部 Activity 初扫机会，再恢复现场轮流深入分析。
@@ -26,7 +26,7 @@ java -Xmx16g -XX:ActiveProcessorCount=8 \
 
 ## 当前状态
 
-当前提交是 v20 基线上的 v21 开发快照，包含启动 Map 证明信息传递和实验性的返回字段写入传播；后者的前向分支合流正确性尚未验证完，尚无本快照的十 App 整轮实测。最新完成实测仍为 v20，严格验收 0/10。完整实现和风险见 [当前技术文档](docs/TECHNICAL_DESIGN_CURRENT.md)，重新构建记录见 [快照验证](docs/validation/CURRENT_SNAPSHOT_VALIDATION.md)。
+当前实现基于 v21 开发快照，新增通用索引性能优化；规则不读取 metadata，不硬编码样本 Activity。旧核验集继续用于召回回归。启动 Map 证明信息传递和实验性返回字段写入仍沿用；后者的前向分支合流正确性尚待验证。完整原理及新增优化见[技术文档](docs/TECHNICAL_DESIGN_CURRENT.md)。
 
 APK、完整反编译文件、构建 JAR 和完整运行报告不在 Git 中。文档里的 `test/runs/...` 是本地实验产物；克隆后需自行构建并提供 APK。
 
