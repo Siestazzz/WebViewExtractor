@@ -13,8 +13,48 @@ def digest(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
+def verify_exports(row, report):
+    """Check every export, including APKs with no compatible recall oracle."""
+    package = row['package']
+    full = json.loads(report.read_bytes())
+    compact = json.loads(report.with_name('capabilities.compact.json').read_bytes())
+    counts = json.loads(report.with_name('capabilities.counts.json').read_bytes())
+    meta = row['metadata']
+    if (row['status'] != meta['status'] or meta['package'] != package
+            or any(full[key] != meta[key] for key in ('package', 'apk_sha256', 'version', 'status'))
+            or len(full['activities']) != row['counts']['activities']):
+        raise ValueError(f'Full report mismatch for {package}')
+    del full
+    fields = ('bridges', 'callbacks', 'settings')
+    total = dict.fromkeys(row['counts'], 0)
+    for activity in compact['activities']:
+        subtotal = dict(activities=1, webviews=0, bridges=0, callbacks=0, settings=0)
+        for view in activity['webviews']:
+            sizes = dict(activities=0, webviews=1)
+            for field in fields:
+                entries = view.pop(field)
+                if not isinstance(entries, list):
+                    raise ValueError(f'Invalid list for {package}')
+                sizes[field] = len(entries)
+            if sizes != view['counts']:
+                raise ValueError(f'WebView totals mismatch for {package}')
+            for key, value in sizes.items():
+                subtotal[key] += value
+        if subtotal != activity['counts']:
+            raise ValueError(f'Activity totals mismatch for {package}')
+        for key, value in subtotal.items():
+            total[key] += value
+    if counts['metadata'].pop('projection', None) != 'counts_only':
+        raise ValueError(f'Invalid projection for {package}')
+    if compact != counts or total != compact['counts'] or total != row['counts'] or compact['metadata'] != meta:
+        raise ValueError(f'Compact/counts export mismatch for {package}')
+
+
 def audit(version):
     rows = json.loads((DOC / f'{version}-results.json').read_text())
+    run = ROOT / 'test/runs' / f'metadata180-{version}'
+    if rows != json.loads((run / 'summary.json').read_text()):
+        raise ValueError(f'Archived summary differs from original batch for {version}')
     scores = {}
     for path in (DOC / f'{version}-replay').glob('*.json'):
         data = json.loads(path.read_text())
@@ -33,7 +73,8 @@ def audit(version):
         if meta['package'] != package:
             raise ValueError(package)
         score = scores.pop(meta['apk_sha256'], None)
-        report = ROOT / 'test/runs' / f'metadata180-{version}' / package / 'capabilities.json'
+        report = run / package / 'capabilities.json'
+        verify_exports(row, report)
         timed = (row['exit_code'] == 0 and 0 < row['seconds'] <= 180
                  and row['status'] in ('partial', 'complete') and row['counts']['activities'] > 0)
         passed = []
