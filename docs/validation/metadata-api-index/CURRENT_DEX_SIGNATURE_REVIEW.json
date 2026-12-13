@@ -1,0 +1,164 @@
+[
+  {
+    "package": "com.freereels.app",
+    "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080",
+    "classes": [
+      {
+        "type": "Lcom/dramawave/shared/web/JsBridge;",
+        "parent": "Ljava/lang/Object;",
+        "interfaces": [],
+        "methods": [
+          {
+            "annotations": [],
+            "name": "<clinit>",
+            "signature": "Lcom/dramawave/shared/web/JsBridge;-><clinit>()V",
+            "flags": 65544
+          },
+          {
+            "annotations": [],
+            "name": "<init>",
+            "signature": "Lcom/dramawave/shared/web/JsBridge;-><init>(Landroidx/fragment/app/FragmentActivity;Landroid/webkit/WebView;Lcom/dramawave/shared/web/BaseJsHandlerManager;Ljava/lang/String;)V",
+            "flags": 65537
+          },
+          {
+            "annotations": [],
+            "name": "a",
+            "signature": "Lcom/dramawave/shared/web/JsBridge;->a(Lcom/dramawave/shared/web/JsBridge;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+            "flags": 9
+          },
+          {
+            "annotations": [],
+            "name": "safedk_Activity_startActivity_9d898b58165fa4ba0e12c3900a2b8533",
+            "signature": "Lcom/dramawave/shared/web/JsBridge;->safedk_Activity_startActivity_9d898b58165fa4ba0e12c3900a2b8533(Landroid/app/Activity;Landroid/content/Intent;)V",
+            "flags": 9
+          },
+          {
+            "annotations": [],
+            "name": "b",
+            "signature": "Lcom/dramawave/shared/web/JsBridge;->b()V",
+            "flags": 17
+          },
+          {
+            "annotations": [
+              "Lorg/jetbrains/annotations/Nullable;"
+            ],
+            "name": "c",
+            "signature": "Lcom/dramawave/shared/web/JsBridge;->c()Landroid/webkit/WebView;",
+            "flags": 17
+          },
+          {
+            "annotations": [
+              "Landroid/webkit/JavascriptInterface;"
+            ],
+            "name": "close",
+            "signature": "Lcom/dramawave/shared/web/JsBridge;->close()V",
+            "flags": 17
+          },
+          {
+            "annotations": [
+              "Landroid/webkit/JavascriptInterface;"
+            ],
+            "name": "execute",
+            "signature": "Lcom/dramawave/shared/web/JsBridge;->execute(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+            "flags": 17
+          },
+          {
+            "annotations": [
+              "Landroid/webkit/JavascriptInterface;"
+            ],
+            "name": "openBrowser",
+            "signature": "Lcom/dramawave/shared/web/JsBridge;->openBrowser(Ljava/lang/String;)V",
+            "flags": 17
+          },
+          {
+            "annotations": [
+              "Landroid/webkit/JavascriptInterface;"
+            ],
+            "name": "openWebview",
+            "signature": "Lcom/dramawave/shared/web/JsBridge;->openWebview(Ljava/lang/String;)V",
+            "flags": 17
+          }
+        ],
+        "fields": [
+          {
+            "name": "e",
+            "type": "Lcom/dramawave/shared/web/JsBridge$Companion;",
+            "flags": 25
+          },
+          {
+            "name": "f",
+            "type": "Ljava/lang/String;",
+            "flags": 26,
+            "value": "JsBridge"
+          },
+          {
+            "name": "a",
+            "type": "Landroid/app/Activity;",
+            "flags": 2
+          },
+          {
+            "name": "b",
+            "type": "Landroid/webkit/WebView;",
+            "flags": 18
+          },
+          {
+            "name": "c",
+            "type": "Lcom/dramawave/shared/web/x;",
+            "flags": 2
+          },
+          {
+            "name": "d",
+            "type": "Ljava/lang/String;",
+            "flags": 18
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "package": "com.sohu.sohuvideo",
+    "apk_sha256": "07780de1d6d08e62da19fc2a98eaa4f53796cf7d3f02d8c0bebb02f3b3aa07a2",
+    "classes": [
+      {
+        "type": "Lcom/sohu/sohuvideo/ui/fragment/WebViewFragment$ProgressVideoEnabledWebChromeClient;",
+        "parent": "Lcom/sohu/sohuvideo/ui/view/ng;",
+        "interfaces": [],
+        "methods": [
+          {
+            "name": "<init>",
+            "annotations": [],
+            "flags": 65537,
+            "signature": "Lcom/sohu/sohuvideo/ui/fragment/WebViewFragment$ProgressVideoEnabledWebChromeClient;-><init>(Lcom/sohu/sohuvideo/ui/fragment/WebViewFragment;Landroid/view/View;Landroid/view/ViewGroup;Landroid/view/View;Lcom/sohu/sohuvideo/ui/view/VideoEnabledWebView;Landroid/widget/TextView;)V"
+          },
+          {
+            "name": "getDefaultVideoPoster",
+            "annotations": [],
+            "flags": 1,
+            "signature": "Lcom/sohu/sohuvideo/ui/fragment/WebViewFragment$ProgressVideoEnabledWebChromeClient;->getDefaultVideoPoster()Landroid/graphics/Bitmap;"
+          },
+          {
+            "name": "onProgressChanged",
+            "annotations": [],
+            "flags": 1,
+            "signature": "Lcom/sohu/sohuvideo/ui/fragment/WebViewFragment$ProgressVideoEnabledWebChromeClient;->onProgressChanged(Landroid/webkit/WebView;I)V"
+          },
+          {
+            "name": "onShowFileChooser",
+            "annotations": [
+              "Ldalvik/annotation/Signature;"
+            ],
+            "flags": 1,
+            "signature": "Lcom/sohu/sohuvideo/ui/fragment/WebViewFragment$ProgressVideoEnabledWebChromeClient;->onShowFileChooser(Landroid/webkit/WebView;Landroid/webkit/ValueCallback;Landroid/webkit/WebChromeClient$FileChooserParams;)Z"
+          }
+        ],
+        "fields": [
+          {
+            "name": "this$0",
+            "type": "Lcom/sohu/sohuvideo/ui/fragment/WebViewFragment;",
+            "flags": 4112
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -7,6 +7,27 @@ import static org.example.DexFlow.*;
 
 /** Allocation-time field capture only; never delays arbitrary constructor execution. */
 final class ConstructorCaptures {
+ static boolean pureInitialization(Method method,CapabilityEngine engine,Set<String> seen,int depth){
+  String id=engine.idx.methodId(method);
+  if(engine.idx.pureCaptureConstructors.contains(id))return true;
+  if(!method.getName().equals("<init>")||method.getImplementation()==null||depth>8||!seen.add(id)||System.nanoTime()>=engine.deadline)return false;
+  Summary summary=engine.flow.summary(method);
+  if(summary.branched()||summary.truncated())return false;
+  for(Write write:summary.writes())if(!write.receiver().kind().equals("param")||!write.receiver().id().equals("0")||!captureExpression(write.value()))return false;
+  for(Call call:summary.calls()){
+   if(!call.isDirect()||!CapabilityEngine.name(call.method()).equals("<init>")||call.args().isEmpty()||!call.args().get(0).kind().equals("param")||!call.args().get(0).id().equals("0")||!call.args().stream().allMatch(ConstructorCaptures::captureExpression))return false;
+   if(call.method().equals("Ljava/lang/Object;-><init>()V"))continue;
+   Method parent=engine.idx.resolve(call.method());
+   if(parent==null||!pureInitialization(parent,engine,new HashSet<>(seen),depth+1))return false;
+  }
+  if(System.nanoTime()>=engine.deadline)return false;
+  if(engine.idx.pureCaptureConstructors.size()<100000)engine.idx.pureCaptureConstructors.add(id);
+  return true;
+ }
+ static boolean captureExpression(V value){
+  if(Set.of("param","literal","class").contains(value.kind()))return true;
+  return value.kind().equals("cast")&&value.args().size()==1&&captureExpression(value.args().get(0));
+ }
  static void capture(V object,Call call,CapabilityEngine engine,CapabilityEngine.Job caller,CapabilityEngine.Host host,int depth,Set<String> visiting){
   Method constructor=engine.idx.resolve(call.method());if(constructor==null||constructor.getImplementation()==null)return;
   String key=object.id()+"::"+CapabilityIndex.key(constructor);
@@ -37,12 +58,28 @@ final class ConstructorCaptures {
   // Capture only this-object assignments. Calls, static writes and allocations in bodies
   // are left to existing reached-constructor execution, never invented on field demand.
   boolean bodyEffects=summary.calls().stream().anyMatch(call->!CapabilityEngine.name(call.method()).equals("<init>")||call.args().isEmpty()||!call.args().get(0).kind().equals("param")||!call.args().get(0).id().equals("0"));
+  Set<String> terminalStores=summary.branched()?Set.of():terminalStores(constructor);
   Set<String> bodyFields=new HashSet<>();for(Write write:summary.writes())bodyFields.add(write.field());
   for(Write write:summary.writes())if(write.receiver().kind().equals("param")&&write.receiver().id().equals("0")){
-   V captured=bodyEffects||readsWrittenField(write.value(),bodyFields)?UNKNOWN:value(write.value(),args,object,caller,allocationOffset,engine,host,0);
-   if(bodyEffects||readsWrittenField(write.value(),bodyFields))host.gaps.add("constructor_capture_body_order_unresolved:"+CapabilityIndex.key(constructor));
+   boolean stableTail=terminalStores.contains(write.field())&&captureExpression(write.value());
+   boolean uncertain=bodyEffects&&!stableTail||readsWrittenField(write.value(),bodyFields);
+   V captured=uncertain?UNKNOWN:value(write.value(),args,object,caller,allocationOffset,engine,host,0);
+   if(uncertain)host.gaps.add("constructor_capture_body_order_unresolved:"+CapabilityIndex.key(constructor));
    engine.applyWrite(host,write.field(),object,freeze(captured,host));
   }
+ }
+ // A direct parameter/literal assignment after every call cannot be changed by
+ // those earlier calls. Require one store and a straight-line complete summary.
+ static Set<String> terminalStores(Method constructor){
+  Map<String,Integer> counts=new HashMap<>(),offsets=new HashMap<>();int offset=0,lastCall=-1;
+  for(Instruction instruction:constructor.getImplementation().getInstructions()){
+   if(instruction.getOpcode().name.startsWith("invoke-"))lastCall=offset;
+   if(instruction.getOpcode().name.startsWith("iput")&&instruction instanceof ReferenceInstruction reference&&reference.getReference() instanceof FieldReference field){
+    String key=CapabilityIndex.field(field);counts.merge(key,1,Integer::sum);offsets.put(key,offset);
+   }
+   offset+=instruction.getCodeUnits();
+  }
+  Set<String> result=new HashSet<>();for(var entry:offsets.entrySet())if(counts.get(entry.getKey())==1&&entry.getValue()>lastCall)result.add(entry.getKey());return result;
  }
  static boolean readsWrittenField(V value,Set<String> writes){if(value.kind().equals("field")&&writes.contains(value.id()))return true;for(V arg:value.args())if(readsWrittenField(arg,writes))return true;return false;}
  static V value(V expression,List<V> args,V object,CapabilityEngine.Job caller,int allocationOffset,CapabilityEngine engine,CapabilityEngine.Host host,int depth){
@@ -84,19 +121,31 @@ final class ConstructorCaptures {
   return true;
  }
  static boolean mutationPossible(String root,String field,CapabilityEngine engine,CapabilityEngine.Host host){
+  if(System.nanoTime()>=Math.min(engine.deadline,host.localDeadline)){host.gaps.add("constructor_capture_mutation_proof_budget");return true;}
+  var query=new CapabilityIndex.MutationQuery(root,field);
+  if(engine.idx.mutationFree.contains(query))return false;
   var pending=new ArrayDeque<String>();var seen=new HashSet<String>();pending.add(root);
+  Set<String> writers=engine.idx.fieldWriters.getOrDefault(field,Set.of());
   while(!pending.isEmpty()){
    if(seen.size()>=32||System.nanoTime()>=Math.min(engine.deadline,host.localDeadline)){host.gaps.add("constructor_capture_mutation_proof_budget");return true;}
    String key=pending.remove();if(!seen.add(key))continue;
-   if(engine.idx.fieldWriters.getOrDefault(field,Set.of()).contains(key))return true;
-   Method method=engine.idx.resolve(key);
-   if(method!=null&&engine.idx.fieldWriters.getOrDefault(field,Set.of()).contains(CapabilityIndex.key(method)))return true;
-   if(method!=null&&(method.getAccessFlags()&(8|16|2))==0){
-    for(Method override:engine.idx.byShape.getOrDefault(CapabilityIndex.shape(method),List.of()))if(!CapabilityIndex.key(override).equals(CapabilityIndex.key(method))&&engine.idx.subtype(CapabilityIndex.cls(override.getDefiningClass()),CapabilityIndex.cls(method.getDefiningClass())))pending.add(CapabilityIndex.key(override));
+   if(writers.contains(key))return true;
+   Method method=engine.idx.methods.get(key);
+   String resolved=key;
+   if(method==null){
+    method=engine.idx.resolve(key);
+    if(method==null){if(key.equals("Ljava/lang/Object;-><init>()V"))continue;return true;}
+    resolved=CapabilityIndex.key(method);
+    if(writers.contains(resolved))return true;
    }
-   if(method==null||method.getImplementation()==null){if(key.equals("Ljava/lang/Object;-><init>()V"))continue;return true;}
-   pending.addAll(engine.idx.calls.getOrDefault(CapabilityIndex.key(method),Set.of()));
-  }return false;
+   if(method.getImplementation()==null){if(key.equals("Ljava/lang/Object;-><init>()V"))continue;return true;}
+   pending.addAll(engine.idx.mutationOverrides(method,resolved));
+   pending.addAll(engine.idx.calls.getOrDefault(resolved,Set.of()));
+  }
+  // Only a fully traversed, immutable call graph may certify absence of writes.
+  // Missing bodies, budget exhaustion and concrete receiver state never enter it.
+  if(engine.idx.mutationFree.size()<100000)engine.idx.mutationFree.add(query);
+  return false;
  }
  static V freeze(V value,CapabilityEngine.Host host){
   if(Set.of("unknown","field_object","field","return","return_super","return_direct").contains(value.kind())||value.kind().startsWith("return")){host.gaps.add("constructor_capture_argument_unresolved");return V.of("unknown",value.type(),"constructor_capture_frozen_unknown");}

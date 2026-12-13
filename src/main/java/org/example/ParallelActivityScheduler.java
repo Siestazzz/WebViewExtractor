@@ -17,9 +17,36 @@ final class ParallelActivityScheduler implements AutoCloseable {
     static final class Lane {
         final CapabilityEngine engine;
         final List<String> roots=new ArrayList<>();
-        final ArrayDeque<CapabilityEngine.ActivityState> pending=new ArrayDeque<>();
+        final ArrayDeque<CapabilityEngine.ActivityState> productive=new ArrayDeque<>(),exploratory=new ArrayDeque<>();
+        int productiveStreak,exploratoryStreak;
         int initialIndex;
         Lane(CapabilityEngine engine){this.engine=engine;}
+        boolean hasPending(){return !productive.isEmpty()||!exploratory.isEmpty();}
+        void offer(CapabilityEngine.ActivityState state){
+            boolean evidence=!state.previousFacts.isEmpty()||state.host!=null&&(!state.host.facts.isEmpty()||state.host.queue.prioritySize()>0);
+            (evidence?productive:exploratory).add(state);
+        }
+        // Reserve more turns for first evidence when unexplored hosts dominate.
+        // Keep the 3:1 ceiling even when the productive queue is very large.
+        static int streakLimit(int known,int unexplored){
+            if(unexplored>known*2L)return 1;
+            if(unexplored>known)return 2;
+            return 3;
+        }
+        static int exploratoryLimit(int known,int unexplored){
+            return unexplored>4L*known?2:1;
+        }
+        CapabilityEngine.ActivityState poll(){
+            int known=productive.size(),unexplored=exploratory.size();
+            boolean continueExploring=exploratoryStreak>0&&exploratoryStreak<exploratoryLimit(known,unexplored);
+            if(known>0&&(unexplored==0||!continueExploring&&productiveStreak<streakLimit(known,unexplored))){
+                exploratoryStreak=0;
+                productiveStreak=Math.min(3,productiveStreak+1);return productive.remove();
+            }
+            productiveStreak=0;
+            exploratoryStreak=Math.min(2,exploratoryStreak+1);
+            return exploratory.remove();
+        }
     }
     ParallelActivityScheduler(CapabilityIndex index,ApkInventory apk,List<String> roots,long start,long deadline,long targetDeadline,int workers){
         if(workers<1||workers>8)throw new IllegalArgumentException("analysis workers must be between 1 and 8");
@@ -54,7 +81,12 @@ final class ParallelActivityScheduler implements AutoCloseable {
         if(!quiescent)throw new IllegalStateException("Snapshot while workers mutate hosts");
         aggregate.states.clear();aggregate.boundSites.clear();aggregate.diagnostics.clear();
         if(aggregate.bootstrapState!=null)aggregate.diagnostics.addAll(aggregate.bootstrapState.diagnostics());
-        for(String root:roots)for(Lane lane:lanes){var state=lane.engine.states.get(root);if(state!=null){aggregate.states.put(root,state);break;}}
+        // Mirror the round-robin assignment while preserving manifest order.
+        for(int i=0;i<roots.size();i++){
+            String root=roots.get(i);
+            var state=lanes.get(i%lanes.size()).engine.states.get(root);
+            if(state!=null)aggregate.states.put(root,state);
+        }
         for(Lane lane:lanes){aggregate.boundSites.addAll(lane.engine.boundSites);aggregate.diagnostics.addAll(lane.engine.diagnostics);}
         Collections.sort(aggregate.diagnostics);
     }
@@ -62,22 +94,29 @@ final class ParallelActivityScheduler implements AutoCloseable {
         while(System.nanoTime()<deadline&&lanes.stream().anyMatch(lane->lane.initialIndex<lane.roots.size())){
             List<Callable<Void>> tasks=new ArrayList<>();
             for(Lane lane:lanes)if(lane.initialIndex<lane.roots.size())tasks.add(()->{
-                if(System.nanoTime()>=deadline)return null;
-                String root=lane.roots.get(lane.initialIndex++);int before=attempted.getAndIncrement();
-                long share=Math.max(1_000_000L,(Math.min(deadline,targetDeadline)-System.nanoTime())/Math.max(1,roots.size()-before));
-                var state=lane.engine.beginActivity(root);lane.engine.advanceActivity(state,Math.min(50_000_000L,share),8);state.initialPass=true;
-                if(!state.done)lane.pending.add(state);return null;
+                // Amortize barriers without letting a busy lane defer checkpoints indefinitely.
+                long stop=Math.min(deadline,System.nanoTime()+250_000_000L);
+                int end=Math.min(lane.roots.size(),lane.initialIndex+16);
+                while(lane.initialIndex<end&&System.nanoTime()<stop){
+                    String root=lane.roots.get(lane.initialIndex++);int before=attempted.getAndIncrement();
+                    long share=Math.max(1_000_000L,(Math.min(deadline,targetDeadline)-System.nanoTime())/Math.max(1,roots.size()-before));
+                    var state=lane.engine.beginActivity(root);
+                    lane.engine.advanceActivity(state,Math.min(50_000_000L,share),8);
+                    state.initialPass=true;
+                    if(!state.done)lane.offer(state);
+                }
+                return null;
             });
             barrier(tasks);checkpoint.run();
         }
     }
-    boolean pending(){return lanes.stream().anyMatch(lane->!lane.pending.isEmpty());}
+    boolean pending(){return lanes.stream().anyMatch(Lane::hasPending);}
     void deepEpoch(long durationNanos,Runnable checkpoint)throws Exception {
         long stop=Math.min(deadline,System.nanoTime()+durationNanos);List<Callable<Void>> tasks=new ArrayList<>();
-        for(Lane lane:lanes)if(!lane.pending.isEmpty())tasks.add(()->{
-            while(!lane.pending.isEmpty()&&System.nanoTime()<stop){
-                var state=lane.pending.remove();lane.engine.advanceActivity(state,Math.min(50_000_000L,Math.max(1,stop-System.nanoTime())),100);
-                if(!state.done)lane.pending.add(state);
+        for(Lane lane:lanes)if(lane.hasPending())tasks.add(()->{
+            while(lane.hasPending()&&System.nanoTime()<stop){
+                var state=lane.poll();lane.engine.advanceActivity(state,Math.min(50_000_000L,Math.max(1,stop-System.nanoTime())),100);
+                if(!state.done)lane.offer(state);
             }return null;
         });
         barrier(tasks);checkpoint.run();

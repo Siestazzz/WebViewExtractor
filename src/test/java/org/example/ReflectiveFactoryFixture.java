@@ -21,6 +21,14 @@ final class ReflectiveFactoryFixture {
    V first=resolve(ReflectiveFactories.CLASS_NEW,"return@1",List.of(clazz),engine,job,host),second=resolve(ReflectiveFactories.CLASS_NEW,"return@2",List.of(clazz),engine,job,host);
    check(first.kind().equals("object")&&first.type().equals("factory.Public")&&!first.id().equals(second.id()),"Reflective allocations lost class/site identity");
    check(host.constructed.size()==2,"Uncalled classes or constructors activated");
+   V map=V.of("object","java.util.HashMap","class-registry");
+   host.maps.put(map.id(),new HashMap<>(Map.of("literal:java.lang.String:implementation",clazz)));
+   V lookup=expr("return","java.lang.Object","Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;",List.of(map,V.literal("java.lang.String","implementation")));
+   V cast=expr("cast","java.lang.Class","cast",List.of(lookup));
+   check(engine.eval(cast,job,host,0,new HashSet<>()).equals(clazz),"Class cast erased represented type from map lookup");
+   V mapped=engine.eval(expr("return_reflective_factory:map","java.lang.Object",ReflectiveFactories.CLASS_NEW,List.of(cast)),job,host,0,new HashSet<>());
+   check(mapped.kind().equals("object")&&mapped.type().equals("factory.Public"),"Class-map reflective construction lost binding");
+   check(engine.eval(expr("cast","java.lang.String","cast",List.of(clazz)),job,host,0,new HashSet<>()).kind().equals("unknown"),"Incompatible Class cast produced a concrete reflection value");
    V named=resolve(ReflectiveFactories.FOR_NAME,"return@3",List.of(V.literal("java.lang.String","factory.Public")),engine,job,host);
    check(named.kind().equals("class")&&named.type().equals("factory.Public"),"Exact class name unresolved");
    check(resolve(ReflectiveFactories.FOR_NAME,"return@4",List.of(UNKNOWN),engine,job,host).equals(UNKNOWN),"Unknown class became a guessed implementation");
@@ -28,6 +36,7 @@ final class ReflectiveFactoryFixture {
    V array=resolve(ReflectiveFactories.CONSTRUCTORS,"return@6",List.of(clazz),engine,job,host);
    V ctor=engine.arrayElement(host,array,V.literal("number","0"),"java.lang.reflect.Constructor");
    check(ctor.kind().equals("reflect_constructor"),"Singleton constructor identity lost");
+   check(engine.eval(expr("cast","java.lang.reflect.Constructor","cast",List.of(ctor)),job,host,0,new HashSet<>()).equals(ctor),"Constructor cast erased declaring class");
    V args=V.of("object","[Ljava/lang/Object;","empty-arguments");host.arrayLengths.put(args.id(),0L);
    check(resolve(ReflectiveFactories.CONSTRUCTOR_NEW,"return@7",List.of(ctor,args),engine,job,host).kind().equals("object"),"Exact public noarg constructor not called");
    host.arrayLengths.put(args.id(),1L);

@@ -9,6 +9,10 @@ final class HierarchyReachability {
                                    Map<String,List<String>> platformParents,
                                    Set<String> bases) {
         if(bases.isEmpty())return Set.of();
+        Set<String> visited=descendants(children(classes,platformParents),bases);
+        visited.retainAll(classes.keySet());return visited;
+    }
+    static Map<String,Set<String>> children(Map<String,ClassDef> classes,Map<String,List<String>> platformParents){
         Map<String,Set<String>> children=new HashMap<>();
         // APK definitions override SDK definitions exactly as CapabilityIndex.subtype does.
         for(var entry:platformParents.entrySet())if(!classes.containsKey(entry.getKey()))
@@ -19,12 +23,15 @@ final class HierarchyReachability {
             if(parent!=null)edge(children,parent,entry.getKey());
             for(String iface:definition.getInterfaces())edge(children,CapabilityIndex.cls(iface),entry.getKey());
         }
+        return children;
+    }
+    static Set<String> descendants(Map<String,Set<String>> children,Set<String> bases){
         Set<String> visited=new HashSet<>();ArrayDeque<String> pending=new ArrayDeque<>(bases);
         while(!pending.isEmpty()){
             String type=pending.remove();if(!visited.add(type))continue;
             pending.addAll(children.getOrDefault(type,Set.of()));
         }
-        visited.retainAll(classes.keySet());return visited;
+        return visited;
     }
     private static void edge(Map<String,Set<String>> children,String parent,String child){
         children.computeIfAbsent(parent,k->new HashSet<>()).add(child);

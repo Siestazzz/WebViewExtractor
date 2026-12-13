@@ -73,7 +73,8 @@ final class ApkInventory {
                 } else {
                     if(key.equals("class")||key.equals("name")){layoutTypes.computeIfAbsent(layout,k->new TreeSet<>()).add(text);if(tag.equals("view"))item.type=text;}
                     Integer reference=value instanceof Number n?n.intValue():value instanceof ValueWrapper w?w.ref:null;
-                    if(key.equals("id"))item.id=reference;
+                    // Resource IDs survive stripped attribute-name string pools.
+                    if(resource==0x010100d0||(resource<=0&&"id".equals(key)))item.id=reference;
                     if(tag.equals("include")&&key.equals("layout"))item.include=reference;
                 }
             }

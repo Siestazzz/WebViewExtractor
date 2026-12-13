@@ -20,8 +20,15 @@ final class SummaryCacheConcurrencyFixture {
             var writer=pool.submit(()->flow.summary(guard,v->{entered.countDown();try{release.await();}catch(InterruptedException ex){throw new RuntimeException(ex);}return DexFlow.V.literal("number","0");}));
             check(entered.await(5,TimeUnit.SECONDS),"Resolver never entered guarded summary");
             var reader=pool.submit(()->flow.summary(plain));
-            try {check(reader.get(2,TimeUnit.SECONDS)==expected,"Base cache returned a different summary");}
-            catch(TimeoutException ex){throw new AssertionError("Published base read blocked behind unrelated contextual resolver",ex);}
+            var cold=method("Lcache/Methods;","cold",List.of(),9,0,List.of(end()),false);
+            var miss=pool.submit(()->flow.summary(cold,v->v));
+            var contextual=pool.submit(()->flow.summary(plain,v->v));
+            try {
+                check(reader.get(2,TimeUnit.SECONDS)==expected,"Base cache returned a different summary");
+                check(contextual.get(2,TimeUnit.SECONDS)==expected,"Plain contextual read failed to reuse base");
+                check(miss.get(2,TimeUnit.SECONDS)==flow.summary(cold),"Cold decode failed to publish");
+            }
+            catch(TimeoutException ex){throw new AssertionError("Independent base access blocked behind unrelated contextual resolver",ex);}
             finally {release.countDown();}
             writer.get(5,TimeUnit.SECONDS);
             var fresh=new DexFlow(new CapabilityIndex(),System.nanoTime()+30_000_000_000L);

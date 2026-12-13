@@ -24,6 +24,20 @@ final class FieldHeapFixture {
   var interrupted=new FieldHeap();interrupted.put(a,one);interrupted.put(b,two);
   boolean stopped=false;try{interrupted.valuesForField(field,()->{throw new IllegalStateException("deadline");});}catch(IllegalStateException expected){stopped=true;}
   check(stopped&&new HashSet<>(interrupted.valuesForField(field)).equals(Set.of(one,two)),"Interrupted scan publishes a partial index");
+  Map<String,V> original=new HashMap<>(Map.of(a,one,b,two));var snapshot=new FieldHeap.Snapshot(original);original.clear();
+  var first=new FieldHeap();var second=new FieldHeap();first.installSnapshot(snapshot);second.installSnapshot(snapshot);
+  check(first.equals(Map.of(a,one,b,two))&&first.size()==2,"Snapshot copied incorrectly or aliases mutable source");
+  first.valuesForField(field);second.valuesForField(field);
+  check(snapshot.fieldIndexScans.get()==1,"Immutable snapshot field index repeated across hosts");
+  first.put(a,three);first.remove(b);
+  check(first.equals(Map.of(a,three))&&first.size()==1&&new HashSet<>(first.valuesForField(field)).equals(Set.of(three)),"Overlay mutation/removal or index differs from merged heap");
+  check(second.equals(Map.of(a,one,b,two))&&new HashSet<>(second.valuesForField(field)).equals(Set.of(one,two)),"Overlay leaked across hosts");
+  first.put(b,three);first.compute(a,(key,value)->null);
+  check(first.equals(Map.of(b,three))&&first.size()==1,"Removed base key resurrection or compute failed");
+  first.clear();check(first.isEmpty()&&first.entrySet().isEmpty()&&first.valuesForField(field).isEmpty(),"Clearing overlay exposed base values");
+  var incomplete=new FieldHeap.Snapshot(Map.of(a,one,b,two));var partial=new FieldHeap();partial.installSnapshot(incomplete);
+  stopped=false;try{partial.valuesForField(field,()->{throw new IllegalStateException("deadline");});}catch(IllegalStateException expected){stopped=true;}
+  check(stopped&&incomplete.fields.isEmpty()&&new HashSet<>(partial.valuesForField(field)).equals(Set.of(one,two)),"Partial shared index escaped after deadline");
   System.out.println("FieldHeapFixture PASS: cached field queries, exact owner keys, replacement, compute/merge/remove/clear and mutation protection.");
  }
 }

@@ -18,10 +18,10 @@ final class CapabilityEngine {
     final List<String> diagnostics=new ArrayList<>();
     final Map<String,V> constants=new HashMap<>();
     final Map<String,List<Map<String,Object>>> callbackCache=new HashMap<>();
-    final Map<String,StaticReflection.Reach> staticReflectionReachable=new HashMap<>();
+    final Map<String,StaticReflection.Reach> staticReflectionReachable;
     long staticReflectionGraphQueries;
     final Map<String,Set<Integer>> lazyFactoryParameters=new HashMap<>();
-    final Map<String,Boolean> objectFieldSetters=new HashMap<>(), receiverRelevance=new HashMap<>(), callbackCarrierTypes=new HashMap<>();
+    final Map<String,Boolean> objectFieldSetters=new HashMap<>();
     Runnable checkpoint=()->{};
     Host currentHost;
     ApplicationBootstrap.State bootstrapState;
@@ -29,13 +29,14 @@ final class CapabilityEngine {
     int activeEvaluations, evaluationSteps, evaluationStepLimit=12000;
     static final Set<String> CALLBACKS=Set.of("onPageStarted","onPageFinished","onPageCommitVisible","onLoadResource","shouldOverrideUrlLoading","shouldInterceptRequest","onTooManyRedirects","onReceivedError","onReceivedHttpError","onFormResubmission","doUpdateVisitedHistory","onReceivedSslError","onReceivedClientCertRequest","onReceivedHttpAuthRequest","shouldOverrideKeyEvent","onUnhandledKeyEvent","onScaleChanged","onReceivedLoginRequest","onRenderProcessGone","onSafeBrowsingHit","onProgressChanged","onReceivedTitle","onReceivedIcon","onReceivedTouchIconUrl","onShowCustomView","onHideCustomView","onCreateWindow","onRequestFocus","onCloseWindow","onJsAlert","onJsConfirm","onJsPrompt","onJsBeforeUnload","onExceededDatabaseQuota","onReachedMaxAppCacheSize","onGeolocationPermissionsShowPrompt","onGeolocationPermissionsHidePrompt","onPermissionRequest","onPermissionRequestCanceled","onJsTimeout","onConsoleMessage","getDefaultVideoPoster","getVideoLoadingProgressView","getVisitedHistory","onShowFileChooser","openFileChooser");
     CapabilityEngine(CapabilityIndex idx,ApkInventory apk,long deadline){this(idx,apk,deadline,new DexFlow(idx,deadline));}
-    CapabilityEngine(CapabilityIndex idx,ApkInventory apk,long deadline,DexFlow sharedFlow){this.idx=idx;this.apk=apk;this.deadline=deadline;flow=sharedFlow;async=new AsyncRegistrations(idx);reflection=new ReflectionProtocols(idx,flow,()->currentHost==null?deadline:Math.min(deadline,currentHost.localDeadline));}
+    CapabilityEngine(CapabilityIndex idx,ApkInventory apk,long deadline,DexFlow sharedFlow){this.idx=idx;this.apk=apk;this.deadline=deadline;flow=sharedFlow;staticReflectionReachable=idx.staticReflectionReachable;async=new AsyncRegistrations(idx);reflection=new ReflectionProtocols(idx,flow,()->currentHost==null?deadline:Math.min(deadline,currentHost.localDeadline));}
     record Job(Method method,List<V> args,List<String> path,boolean candidate){}
     record DeferredField(String field,V receiver){}
     record XmlConsumer(Job job,Set<V> observed){}
     final class Host {
         final String activity;
         final FieldHeap heap=new FieldHeap();
+        final Map<String,Set<EnumeratedMethodRegistrations.Bound>> enumeratedMethodMaps=new HashMap<>();
         final Map<String,List<V>> lookupSources=new HashMap<>();
         final Map<String,DeferredField> deferredFields=new HashMap<>();
         final Map<String,XmlConsumer> xmlConsumers=new LinkedHashMap<>();
@@ -62,6 +63,7 @@ final class CapabilityEngine {
         final Set<String> transportMaps=new HashSet<>(),allocationCaptures=new HashSet<>();
         Host(String a){activity=a;}
     }
+    final Map<String,List<EnumeratedMethodRegistrations.Registration>> enumeratedRegistrationPlans=new HashMap<>();
     final Map<String,ActivityState> states=new LinkedHashMap<>();
     final class ActivityState {
         Host host;
@@ -204,7 +206,7 @@ final class CapabilityEngine {
         if(!state.done&&!((List<?>)stateReport(state).get("facts")).isEmpty())activities.add(stateReport(state));
     }
     void processJob(Host h){
-                Job job=h.queue.remove();String id=CapabilityIndex.key(job.method);
+                Job job=h.queue.remove();String id=idx.methodId(job.method);
                 String context=id+"|"+job.args;h.pending.remove(context);if(!h.visited.add(context))return;
                 h.activeClientContext=clientContext(job.args);h.activeManifestEntry=ManifestProtocols.entry(job.args);
                 try{
@@ -217,6 +219,7 @@ final class CapabilityEngine {
                     V receiver=eval(w.receiver(),job,h,0,new HashSet<>()),value=eval(w.value(),job,h,0,new HashSet<>());
                     applyWrite(h,w.field(),receiver,value);
                 }
+                EnumeratedMethodRegistrations.capture(this,h,job,summary);
                 for(Call call:summary.calls()){
                     invalidateConstantMapEscape(h,job,call);
                     Method target=call.isSuper()?resolveSuper(job.method,call.method()):idx.resolve(call.method());String owner=owner(call.method()),name=name(call.method());
@@ -230,6 +233,7 @@ final class CapabilityEngine {
                         eval(new V("return_manifest_native:"+call.offset(),call.method().equals(ManifestProtocols.FOR_NAME)?"java.lang.Class":"java.lang.Object",call.method(),null,call.args()),job,h,0,new HashSet<>());continue;
                     }
                     if(h.activeClientContext!=null&&call.method().equals(ReflectionProtocols.INVOKE)){
+                        EnumeratedMethodRegistrations.emit(this,h,job,call);
                         reflectInstalledTransport(h,job,call);continue;
                     }
                     if(h.activeClientContext!=null&&!call.isStatic()&&!call.isSuper()&&!call.isDirect()&&(clientCallbackReference(call.method())||sameCallbackForward(job.method,call.method()))){
@@ -248,8 +252,8 @@ final class CapabilityEngine {
                     List<AsyncRegistrations.Entry> registrations=async.entries(call.method());
                     boolean lifecycle=name.equals("<init>")&&(idx.component(owner)||idx.activity(owner)||idx.scheduled(owner)||idx.callbackEntries.containsKey(owner)||idx.bindingObjects.contains(owner)||idx.classValueCarriers.contains(owner)||h.applicationStartup&&idx.subtype(owner,"android.app.Application"));
                     boolean fieldSetter=target!=null&&objectFieldSetter(target);
-                    boolean registryWrite=target!=null&&(reflection.writer(target)||idx.keyedRegistryWrites.contains(CapabilityIndex.key(target))||target.getImplementation()==null&&idx.byShape.getOrDefault(CapabilityIndex.shape(target),List.of()).stream().anyMatch(m->idx.keyedRegistryWrites.contains(CapabilityIndex.key(m))));
-                    boolean relevant=target!=null&&(idx.relevant.contains(CapabilityIndex.key(target))||h.activeClientContext!=null&&(idx.clientDelegationReachable(target)||reflection.reachable(target))||target.getImplementation()==null&&idx.byShape.getOrDefault(CapabilityIndex.shape(target),List.of()).stream().anyMatch(m->idx.relevant.contains(CapabilityIndex.key(m)))||StaticReflection.reachable(target,this,h));
+                    boolean registryWrite=target!=null&&(idx.calls.getOrDefault(idx.methodId(target),Set.of()).contains(EnumeratedMethodRegistrations.METHODS)||reflection.writer(target)||idx.keyedRegistryWrites.contains(idx.methodId(target))||target.getImplementation()==null&&idx.byShape.getOrDefault(CapabilityIndex.shape(target),List.of()).stream().anyMatch(m->idx.keyedRegistryWrites.contains(idx.methodId(m))));
+                    boolean relevant=target!=null&&(idx.relevant.contains(idx.methodId(target))||h.activeClientContext!=null&&(idx.clientDelegationReachable(target)||reflection.reachable(target))||target.getImplementation()==null&&idx.byShape.getOrDefault(CapabilityIndex.shape(target),List.of()).stream().anyMatch(m->idx.relevant.contains(idx.methodId(m)))||StaticReflection.reachable(target,this,h));
                     boolean receiverRelevant=false;
                     if(kind==null&&!lifecycle&&!relevant&&!registryWrite&&!fieldSetter&&target!=null&&!call.isStatic()&&!call.args().isEmpty()){
                         V hint=dispatchHint(call.args().get(0),job,h,0);
@@ -282,7 +286,7 @@ final class CapabilityEngine {
                         for(V point:alternatives(linkedJoinPoint(h,args.get(0))))if(point.kind().equals("aspectj_joinpoint")){
                             V closure=point.args().get(0),state=point.args().get(1);
                             Method run=idx.resolve(desc(closure.type())+"->run([Ljava/lang/Object;)Ljava/lang/Object;");
-                            if(run!=null&&idx.relevant.contains(CapabilityIndex.key(run))){enqueue(h,run,List.of(closure,state),extend(job.path,"aspectj_proceed:"+call.method()),true);linked=true;}
+                            if(run!=null&&idx.relevant.contains(idx.methodId(run))){enqueue(h,run,List.of(closure,state),extend(job.path,"aspectj_proceed:"+call.method()),true);linked=true;}
                         }
                         if(!linked)h.gaps.add("aspectj_unresolved_proceed:"+call.method());
                         continue;
@@ -299,7 +303,7 @@ final class CapabilityEngine {
                                 if(receiver.kind().equals("literal")&&"0".equals(receiver.literal()))continue;
                                 Method concrete=receiver.type()==null?null:idx.resolve(desc(receiver.type())+"->"+CapabilityIndex.shape(target));
                                 if(concrete==null||concrete.getImplementation()==null){h.gaps.add("unresolved_receiver_dispatch:"+call.method());continue;}
-                                if(!idx.relevant.contains(CapabilityIndex.key(concrete))&&!(h.activeClientContext!=null&&(idx.clientDelegationReachable(concrete)||reflection.reachable(concrete)))&&!reflection.writer(concrete)&&!idx.keyedRegistryWrites.contains(CapabilityIndex.key(concrete))&&!objectFieldSetter(concrete)&&!relevantOnReceiver(concrete,receiver,h)&&!argumentRelevant&&!carriesJoinPoint)continue;
+                                if(!idx.relevant.contains(idx.methodId(concrete))&&!(h.activeClientContext!=null&&(idx.clientDelegationReachable(concrete)||reflection.reachable(concrete)))&&!reflection.writer(concrete)&&!idx.keyedRegistryWrites.contains(idx.methodId(concrete))&&!objectFieldSetter(concrete)&&!relevantOnReceiver(concrete,receiver,h)&&!argumentRelevant&&!carriesJoinPoint)continue;
                                 if(dispatched++>=64){h.gaps.add("dispatch_budget:"+call.method());break;}
                                 enqueue(h,concrete,specializeReceiver(args,receiver),job.path,job.candidate||summary.branched()||args.get(0).kind().equals("union"));
                             }
@@ -355,17 +359,17 @@ final class CapabilityEngine {
                     matched=true;V webview=h.activeClientContext.args().get(0);int first=(job.method.getAccessFlags()&8)==0?1:0;
                     for(int i=0;i<job.method.getParameterTypes().size();i++)if(idx.webview(CapabilityIndex.cls(job.method.getParameterTypes().get(i).toString()))&&i+first<job.args.size())webview=job.args.get(i+first);
                     for(V marker:provenance){
-                        Map<String,Object> fact=new LinkedHashMap<>();fact.put("activity",h.activity);fact.put("kind","message_bridge");fact.put("name",selected.getName());fact.put("site",CapabilityIndex.key(job.method)+"@"+invoke.offset()+":"+CapabilityIndex.key(selected));fact.put("api",invoke.method());
+                        Map<String,Object> fact=new LinkedHashMap<>();fact.put("activity",h.activity);fact.put("kind","message_bridge");fact.put("name",selected.getName());fact.put("site",idx.methodId(job.method)+"@"+invoke.offset()+":"+idx.methodId(selected));fact.put("api",invoke.method());
                         fact.put("webview",Map.of("id",webview.id(),"type",webview.type()==null?"unknown":webview.type()));fact.put("binding_status","candidate");fact.put("conditional",true);fact.put("implementation",target.type());fact.put("registration_name",marker.args().get(1).literal()==null?"unknown":marker.args().get(1).literal());
-                        fact.put("members",List.of(Map.of("signature",CapabilityIndex.key(actual),"display",CapabilityIndex.display(actual),"name",actual.getName(),"selected_method",CapabilityIndex.key(selected))));
+                        fact.put("members",List.of(Map.of("signature",idx.methodId(actual),"display",CapabilityIndex.display(actual),"name",actual.getName(),"selected_method",idx.methodId(selected))));
                         fact.put("resolution","installed_client_same_map_exact_reflection");fact.put("registry_object_id",marker.args().get(0).id());fact.put("reflective_target_object_id",target.id());fact.put("installed_client_object_id",h.activeClientContext.args().get(1).id());fact.put("annotation_gate",annotation.type());fact.put("evidence",extend(job.path,"reflective_transport:"+invoke.method()));fact.put("arguments",arguments);add(h,fact);
                     }
-                    if(idx.relevant.contains(CapabilityIndex.key(actual))){List<V> bound=new ArrayList<>();if((actual.getAccessFlags()&8)==0)bound.add(target);bound.addAll(arguments);enqueue(h,actual,bound,extend(job.path,"reflective_endpoint:"+CapabilityIndex.key(actual)),true);}
+                    if(idx.relevant.contains(idx.methodId(actual))){List<V> bound=new ArrayList<>();if((actual.getAccessFlags()&8)==0)bound.add(target);bound.addAll(arguments);enqueue(h,actual,bound,extend(job.path,"reflective_endpoint:"+idx.methodId(actual)),true);}
                 }
                 if(!matched)h.gaps.add("transport_registered_no_compatible_endpoint:"+target.id());
             }
         }
-        if(!certified)h.gaps.add("transport_reflection_gate_unproven:"+CapabilityIndex.key(job.method));
+        if(!certified)h.gaps.add("transport_reflection_gate_unproven:"+idx.methodId(job.method));
     }
     boolean reflectionArgument(V value,String descriptor){
         if(value.kind().equals("union"))return alternatives(value).stream().allMatch(v->reflectionArgument(v,descriptor));
@@ -398,7 +402,7 @@ final class CapabilityEngine {
             List<String> path=extend(job.path,"client_delegate:"+call.method()+"@"+call.offset());
             if(!receiver.id().equals(binding.args().get(1).id())){
                 Map<String,Object> fact=new LinkedHashMap<>();fact.put("activity",h.activity);fact.put("kind","callback");fact.put("name",name(binding.type()));
-                fact.put("api",binding.type());fact.put("site",CapabilityIndex.key(job.method)+"@"+call.offset());fact.put("implementation",receiver.type());
+                fact.put("api",binding.type());fact.put("site",idx.methodId(job.method)+"@"+call.offset());fact.put("implementation",receiver.type());
                 fact.put("members",delegatedCallbackMembers(receiver.type(),actual,crossContract));
                 fact.put("webview",Map.of("id",webview.id(),"type",webview.type()==null?"unknown":webview.type()));fact.put("binding_status","candidate");fact.put("conditional",true);
                 fact.put("resolution","installed_client_actual_callback_delegation");fact.put("delegate_object_id",receiver.id());fact.put("installed_client_object_id",binding.args().get(1).id());fact.put("evidence",path);fact.put("arguments",args);add(h,fact);
@@ -409,7 +413,7 @@ final class CapabilityEngine {
     List<Map<String,Object>> delegatedCallbackMembers(String type,Method first,boolean crossContract){
         List<Map<String,Object>> members=new ArrayList<>();Set<String> seen=new HashSet<>();ArrayDeque<Method> methods=new ArrayDeque<>();methods.add(first);
         while(!methods.isEmpty()&&seen.size()<32){
-            Method method=methods.remove();String id=CapabilityIndex.key(method);
+            Method method=methods.remove();String id=idx.methodId(method);
             if(!seen.add(id)||method.getImplementation()==null||!idx.standardClientCallback(type,method)&&!(crossContract&&CapabilityIndex.shape(method).equals(CapabilityIndex.shape(first)))||CapabilityIndex.cls(method.getDefiningClass()).startsWith("android.webkit.")||Set.of("com.tencent.smtt.sdk.WebViewClient","com.tencent.smtt.sdk.WebChromeClient").contains(CapabilityIndex.cls(method.getDefiningClass())))continue;
             members.add(Map.of("signature",id,"display",CapabilityIndex.display(method),"name",method.getName()));
             for(Call call:flow.summary(method).calls())if(call.isSuper()&&call.method().endsWith("->"+CapabilityIndex.shape(method))){Method parent=resolveSuper(method,call.method());if(parent!=null)methods.add(parent);}
@@ -476,10 +480,10 @@ final class CapabilityEngine {
                 for(String shape:registration.members()){
                     Method member=idx.resolve(desc(callback.type())+"->"+shape);
                     if(member==null||member.getImplementation()==null){h.gaps.add("async_unresolved_member:"+callback.type()+"->"+shape);continue;}
-                    if(!idx.relevant.contains(CapabilityIndex.key(member)))continue;
+                    if(!idx.relevant.contains(idx.methodId(member)))continue;
                     List<V> bound=new ArrayList<>();bound.add(callback);
                     for(CharSequence parameter:member.getParameterTypes())bound.add(V.of("unknown",CapabilityIndex.cls(parameter.toString()),"async_callback_parameter"));
-                    enqueue(h,member,bound,extend(job.path,"conditional_async_registration:"+CapabilityIndex.key(job.method)+"@"+call.offset()+":"+call.method()),true);
+                    enqueue(h,member,bound,extend(job.path,"conditional_async_registration:"+idx.methodId(job.method)+"@"+call.offset()+":"+call.method()),true);
                 }
             }
         }
@@ -491,7 +495,7 @@ final class CapabilityEngine {
             for(V view:alternatives(value))if(view.kind().equals("view")||view.kind().equals("field_object")&&idx.webview(view.type())&&h.deferredFields.containsKey(view.id()))views.add(view);
         }
         if(views.isEmpty())return;
-        String context=CapabilityIndex.key(job.method)+"|"+job.args;
+        String context=idx.methodId(job.method)+"|"+job.args;
         XmlConsumer previous=h.xmlConsumers.get(context);
         if(previous!=null)views.addAll(previous.observed());
         h.xmlConsumers.put(context,new XmlConsumer(job,views));
@@ -562,7 +566,7 @@ final class CapabilityEngine {
             Method actual=call.isDirect()||call.isSuper()?declared:receiver.type()==null?null:idx.resolve(desc(receiver.type())+"->"+shape);
             if(actual==null||actual.getImplementation()==null)continue;
             String owner=CapabilityIndex.cls(actual.getDefiningClass());
-            if(!idx.webview(owner)||Cfg.WEBVIEWS.contains(owner)||owner.startsWith("android.")||!idx.relevant.contains(CapabilityIndex.key(actual)))continue;
+            if(!idx.webview(owner)||Cfg.WEBVIEWS.contains(owner)||owner.startsWith("android.")||!idx.relevant.contains(idx.methodId(actual)))continue;
             // Recording an API invocation must not swallow an actual app override. Its
             // additional registration/settings effects are reached through this exact call.
             enqueue(h,actual,specializeReceiver(args,receiver),extend(job.path,"api_override:"+call.method()),job.candidate||conditional||args.get(0).kind().equals("union"));
@@ -587,7 +591,7 @@ final class CapabilityEngine {
     }
     void prepareLayouts(Summary summary,Job job,Host h,int depth,Set<String> visiting){
         if(depth>12||System.nanoTime()>deadline)return;
-        String context=CapabilityIndex.key(job.method)+"|"+job.args;
+        String context=idx.methodId(job.method)+"|"+job.args;
         if(!h.preparingLayouts.add(context))return;
         try{for(Call call:summary.calls())if(layoutInflate(call.method())||layoutContent(call.method())||layoutAddView(call.method())){
             List<V> args=call.args().stream().map(x->eval(x,job,h,depth+1,new HashSet<>(visiting))).toList();
@@ -625,7 +629,7 @@ final class CapabilityEngine {
             .flatMap(path->apk.layoutRoots.getOrDefault(path,List.of()).stream()).anyMatch(node->node.type.equals("merge"))){
             h.gaps.add("invalid_merge_inflation:"+resource);return V.of("unknown","android.view.View","invalid_merge_inflation");
         }
-        V root=V.of("view","android.view.View","inflate:"+CapabilityIndex.key(job.method)+"@"+site+"|"+allocationContext(job)+"|"+UUID.nameUUIDFromBytes(args.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        V root=V.of("view","android.view.View","inflate:"+idx.methodId(job.method)+"@"+site+"|"+allocationContext(job)+"|"+UUID.nameUUIDFromBytes(args.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         mountLayout(root,args.get(1),h);
         h.gaps.add("xml_allocation_site_abstraction");
         boolean staticView=idx.subtype(owner(method),"android.view.View");
@@ -719,7 +723,7 @@ final class CapabilityEngine {
             String key="fragment_view:"+actual.id();if(!visiting.add(key)){h.gaps.add("fragment_view_factory_cycle");continue;}
             List<V> args=List.of(actual,V.of("object","android.view.LayoutInflater","fragment_inflater:"+actual.id()),
                 V.of("unknown","android.view.ViewGroup","fragment_container:"+actual.id()),V.of("unknown","android.os.Bundle","fragment_state:"+actual.id()));
-            V root=eval(expr("return","android.view.View",CapabilityIndex.key(creator),args),job,h,depth+1,new HashSet<>(visiting));
+            V root=eval(expr("return","android.view.View",idx.methodId(creator),args),job,h,depth+1,new HashSet<>(visiting));
             if(!root.kind().equals("unknown")){h.fragmentViews.put(actual.id(),root);result=union(result,root);}
         }
         return result==null?V.of("unknown","android.view.View","fragment_view:"+receiver.id()):result;
@@ -759,12 +763,20 @@ final class CapabilityEngine {
     }
     boolean relevantOnReceiver(Method method,V receiver,Host h){
         if(!Set.of("object","new","host","view").contains(receiver.kind())||receiver.type()==null||!idx.subtype(receiver.type(),CapabilityIndex.cls(method.getDefiningClass())))return false;
-        String key=CapabilityIndex.key(method)+"|"+receiver.type();Boolean cached=receiverRelevance.get(key);if(cached!=null&&cached)return true;
-        boolean result=relevantOnReceiver(method,receiver.type(),h,new HashSet<>(),0);receiverRelevance.put(key,result);return result||instanceRelevant(method,receiver,h,new HashSet<>(),0);
+        String key=idx.methodId(method)+"|"+receiver.type();var template=idx.receiverRelevance.get(key);
+        if(template==null){
+            Set<String> diagnostics=new LinkedHashSet<>();boolean[] complete={true};
+            boolean result=relevantOnReceiver(method,receiver.type(),diagnostics,new HashSet<>(),0,complete);
+            template=new CapabilityIndex.ReceiverRelevance(result,Set.copyOf(diagnostics));
+            if(complete[0]&&System.nanoTime()<deadline&&idx.receiverRelevance.size()<100000)idx.receiverRelevance.putIfAbsent(key,template);
+        }
+        h.gaps.addAll(template.diagnostics());
+        // A negative structural template never suppresses later heap-dependent dispatch.
+        return template.relevant()||instanceRelevant(method,receiver,h,new HashSet<>(),0);
     }
     boolean instanceRelevant(Method method,V receiver,Host h,Set<String> visited,int depth){
         if(System.nanoTime()>=Math.min(deadline,h.localDeadline))return false;
-        String id=CapabilityIndex.key(method);if(idx.relevant.contains(id))return true;
+        String id=idx.methodId(method);if(idx.relevant.contains(id))return true;
         if(depth>=8||visited.size()>=32){h.gaps.add("instance_receiver_relevance_budget:"+id);return false;}
         if(method.getImplementation()==null||!visited.add(id+"|"+receiver.id()))return false;
         Job context=new Job(method,List.of(receiver),List.of(),true);
@@ -777,12 +789,13 @@ final class CapabilityEngine {
             }
         }return false;
     }
-    boolean relevantOnReceiver(Method method,String type,Host h,Set<String> visited,int depth){
-        String id=CapabilityIndex.key(method);if(idx.relevant.contains(id))return true;
+    boolean relevantOnReceiver(Method method,String type,Set<String> diagnostics,Set<String> visited,int depth,boolean[] complete){
+        String id=idx.methodId(method);if(idx.relevant.contains(id))return true;
         if(method.getImplementation()==null||!visited.add(id))return false;
-        if(depth>3||visited.size()>32){h.gaps.add("receiver_relevance_budget:"+id);return false;}
-        int count=0;for(var instruction:method.getImplementation().getInstructions())if(++count>512){h.gaps.add("receiver_relevance_body_budget:"+id);return false;}
-        for(Call call:flow.summary(method).calls()){
+        if(depth>3||visited.size()>32){diagnostics.add("receiver_relevance_budget:"+id);return false;}
+        int count=0;for(var instruction:method.getImplementation().getInstructions())if(++count>512){diagnostics.add("receiver_relevance_body_budget:"+id);return false;}
+        Summary summary=flow.summary(method);if(summary.truncated())complete[0]=false;
+        for(Call call:summary.calls()){
             if(layoutInflate(call.method())||layoutContent(call.method()))return true;
             if(call.isStatic()||call.args().isEmpty())continue;
             V self=call.args().get(0);while(self.kind().equals("cast")&&!self.args().isEmpty())self=self.args().get(0);
@@ -790,35 +803,36 @@ final class CapabilityEngine {
             Method declared=idx.resolve(call.method());if(declared==null||name(call.method()).startsWith("<"))continue;
             Method actual=call.isDirect()||call.isSuper()?declared:idx.resolve(desc(type)+"->"+CapabilityIndex.shape(declared));
             if(layoutInflate(call.method())||layoutContent(call.method()))return true;
-            if(actual!=null&&relevantOnReceiver(actual,type,h,visited,depth+1))return true;
+            if(actual!=null&&relevantOnReceiver(actual,type,diagnostics,visited,depth+1,complete))return true;
         }
         return false;
     }
     boolean callbackCarrier(V value){
         if(!Set.of("new","object","view").contains(value.kind())||value.type()==null)return false;
-        return callbackCarrierTypes.computeIfAbsent(value.type(),type->{
+        return idx.callbackCarrierTypes.computeIfAbsent(value.type(),type->{
             ClassDef definition=idx.classes.get(type);if(definition==null||idx.component(type))return false;
             if(idx.scheduled(type))for(String shape:List.of("run()V","call()Ljava/lang/Object;")){
                 Method entry=idx.resolve(desc(type)+"->"+shape);
-                if(entry!=null&&idx.relevant.contains(CapabilityIndex.key(entry)))return true;
+                if(entry!=null&&idx.relevant.contains(idx.methodId(entry)))return true;
             }
-            boolean captured=false;for(Field field:definition.getFields())if((field.getAccessFlags()&8)==0&&(idx.component(CapabilityIndex.cls(field.getType()))||idx.activity(CapabilityIndex.cls(field.getType())))){captured=true;break;}
-            if(!captured)return false;
-            for(Method method:idx.hierarchyMethods(type))if(method.getImplementation()!=null&&idx.relevant.contains(CapabilityIndex.key(method))&&!method.getName().startsWith("<"))
+            // Reached forwarding of a concrete interface implementation may carry
+            // a custom component, or use parameters without capturing any field.
+            // relevantOnArguments still requires an actual dispatch path.
+            for(Method method:idx.hierarchyMethods(type))if(method.getImplementation()!=null&&idx.relevant.contains(idx.methodId(method))&&!method.getName().startsWith("<"))
                 for(Method contract:idx.byShape.getOrDefault(CapabilityIndex.shape(method),List.of()))
                     if(contract.getImplementation()==null&&idx.subtype(type,CapabilityIndex.cls(contract.getDefiningClass())))return true;
             return false;
         });
     }
     boolean relevantOnArguments(Method method,List<V> args,Job outer,Host h,Set<String> seen,int depth){
-        String id=CapabilityIndex.key(method);if(idx.relevant.contains(id))return true;
+        String id=idx.methodId(method);if(idx.relevant.contains(id))return true;
         if(method.getImplementation()==null||!seen.add(id+"|"+args))return false;
         if(depth>3||seen.size()>32){h.gaps.add("argument_relevance_budget:"+id);return false;}
         int count=0;for(var instruction:method.getImplementation().getInstructions())if(++count>512){h.gaps.add("argument_relevance_body_budget:"+id);return false;}
         Job nested=new Job(method,args,outer.path,true);
         for(Call call:flow.summary(method).calls()){
             if(call.args().isEmpty())continue;
-            // Only follow forwarding of a concrete component-capturing callback. A stored
+            // Only follow forwarding of a concrete callback with relevant implementation. A stored
             // or constructed callback alone does not cause any of its methods to execute.
             List<V> hints=call.args().stream().map(v->dispatchHint(v,nested,h,0)).toList();
             if(hints.stream().flatMap(v->alternatives(v).stream()).noneMatch(this::callbackCarrier))continue;
@@ -828,7 +842,7 @@ final class CapabilityEngine {
                     if(callback.type()!=null&&idx.subtype(callback.type(),registration.contract()))
                         for(String member:registration.members()){
                             Method implementation=idx.resolve(desc(callback.type())+"->"+member);
-                            if(implementation!=null&&idx.relevant.contains(CapabilityIndex.key(implementation)))return true;
+                            if(implementation!=null&&idx.relevant.contains(idx.methodId(implementation)))return true;
                         }
             Method target=call.isSuper()?resolveSuper(method,call.method()):idx.resolve(call.method());
             if(target==null)continue;
@@ -842,7 +856,7 @@ final class CapabilityEngine {
         return false;
     }
     boolean objectFieldSetter(Method method){
-        String id=CapabilityIndex.key(method);Boolean cached=objectFieldSetters.get(id);if(cached!=null)return cached;
+        String id=idx.methodId(method);Boolean cached=objectFieldSetters.get(id);if(cached!=null)return cached;
         boolean found=false;
         if(method.getImplementation()!=null&&(method.getAccessFlags()&8)==0&&!method.getName().startsWith("<")&&method.getReturnType().equals("V")&&method.getParameterTypes().size()==1&&method.getParameterTypes().get(0).toString().startsWith("L")){
             int count=0;boolean objectStore=false;
@@ -863,16 +877,19 @@ final class CapabilityEngine {
         List<Method> hierarchy=idx.hierarchyMethods(type);
         Set<String> referencedShapes=new HashSet<>();
         for(Method entry:hierarchy)if(CapabilityIndex.cls(entry.getDefiningClass()).equals(type)||entry.getName().startsWith("on"))
-            for(String call:idx.calls.getOrDefault(CapabilityIndex.key(entry),Set.of()))referencedShapes.add(call.substring(call.indexOf("->")+2));
+            for(String call:idx.calls.getOrDefault(idx.methodId(entry),Set.of()))referencedShapes.add(call.substring(call.indexOf("->")+2));
         Set<String> usedFields=new HashSet<>();ArrayDeque<String> fieldMethods=new ArrayDeque<>();
         for(Method m:hierarchy){
             // A modeled inherited SDK accessor is consumed at its actual call site;
             // seeding its implementation would independently enter the state machine.
-            if(FragmentTransactions.manager(CapabilityIndex.key(m))&&fragmentProtocolReceiver(self,CapabilityIndex.cls(m.getDefiningClass()))&&frameworkFragmentAccess(CapabilityIndex.key(m),List.of(self)))continue;
+            if(FragmentTransactions.manager(idx.methodId(m))&&fragmentProtocolReceiver(self,CapabilityIndex.cls(m.getDefiningClass()))&&frameworkFragmentAccess(idx.methodId(m),List.of(self)))continue;
             if(!m.getName().startsWith("<")){
+                // Private Activity helpers require an actual call edge. They are
+                // neither framework overrides nor XML click entrypoints.
+                if(idx.activity(type)&&(m.getAccessFlags()&2)!=0)continue;
                 // Component allocation permits framework callbacks, not arbitrary helpers.
                 if(!idx.activity(type)&&idx.component(type)&&!idx.componentEntry(type,m))continue;
-                if(!idx.activity(type)&&!idx.component(type)&&!idx.scheduled(type)&&!idx.callbackEntries.getOrDefault(type,Set.of()).contains(CapabilityIndex.key(m)))continue;
+                if(!idx.activity(type)&&!idx.component(type)&&!idx.scheduled(type)&&!idx.callbackEntries.getOrDefault(type,Set.of()).contains(idx.methodId(m)))continue;
                 // A WebView-taking helper gets its receiver arguments from actual call sites.
                 // Seeding it with entry_parameter fabricates extra WebViews and merges capabilities.
                 if(!idx.activity(type)&&m.getParameterTypes().stream().anyMatch(p->idx.webview(CapabilityIndex.cls(p.toString()))||idx.settings(CapabilityIndex.cls(p.toString()))))continue;
@@ -885,9 +902,9 @@ final class CapabilityEngine {
                 }else if(h.constructed.contains(self.id()))continue;
             }
             boolean actualLifecycle=!idx.activity(type)&&idx.componentEntry(type,m)&&relevantOnReceiver(m,self,h);
-            if(!idx.relevant.contains(CapabilityIndex.key(m))&&!actualLifecycle&&!(idx.activity(type)&&m.getName().equals("<init>")))continue;
+            if(!idx.relevant.contains(idx.methodId(m))&&!actualLifecycle&&!(idx.activity(type)&&m.getName().equals("<init>")))continue;
             if(idx.activity(type)&&!CapabilityIndex.cls(m.getDefiningClass()).equals(type)&&!m.getName().equals("<init>")&&!m.getName().startsWith("on")&&!referencedShapes.contains(CapabilityIndex.shape(m)))continue;
-            fieldMethods.add(CapabilityIndex.key(m));
+            fieldMethods.add(idx.methodId(m));
             List<V> args=new ArrayList<>();if((m.getAccessFlags()&8)==0)args.add(self);
             for(CharSequence p:m.getParameterTypes()){
                 if(fragment(type)&&m.getName().equals("onAttach")&&Set.of("Landroid/content/Context;","Landroid/app/Activity;").contains(p.toString()))args.add(V.of("host",h.activity,"activity:"+h.activity));
@@ -921,24 +938,40 @@ final class CapabilityEngine {
     void enqueue(Host h,Method m,List<V> args,List<String> path,boolean candidate){
         if(h.activeManifestEntry!=null&&ManifestProtocols.entry(args)==null){args=new ArrayList<>(args);args.add(clientContext(args)==null?args.size():args.size()-1,h.activeManifestEntry);}
         if(h.activeClientContext!=null&&clientContext(args)==null){args=new ArrayList<>(args);args.add(h.activeClientContext);}
-        String context=CapabilityIndex.key(m)+"|"+args;if(h.visited.contains(context)||h.pending.contains(context))return;
+        String context=idx.methodId(m)+"|"+args;if(h.visited.contains(context)||h.pending.contains(context))return;
         if(path.contains("[earlier evidence steps omitted]"))h.gaps.add("evidence_path_truncated");
         if(h.queue.size()>6000){h.gaps.add("queue_budget");return;}
         h.pending.add(context);
-        Job job=new Job(m,args,extend(path,CapabilityIndex.key(m)),candidate);
+        Job job=new Job(m,args,extend(path,idx.methodId(m)),candidate);
         h.queue.add(job,concreteCapabilitySeed(h,job));
     }
     boolean concreteCapabilitySeed(Host h,Job job){
-        if(!idx.seeds.contains(CapabilityIndex.key(job.method))||System.nanoTime()>=deadline)return false;
+        if(System.nanoTime()>=deadline)return false;
+        String methodId=idx.methodId(job.method);
+        // Progress a reached, concrete WebView's own initialization/delegation chain
+        // before unrelated configuration work; the queue still reserves ordinary turns.
+        if((job.method.getAccessFlags()&8)==0&&idx.relevant.contains(methodId)&&!job.args.isEmpty()&&
+            alternatives(job.args.get(0)).stream().anyMatch(v->Set.of("object","new","view").contains(v.kind())&&idx.webview(v.type())))return true;
+        boolean seed=idx.seeds.contains(methodId);
+        boolean writesView=idx.referencedFields.getOrDefault(methodId,Set.of()).stream().anyMatch(field->
+            idx.fieldWriters.getOrDefault(field,Set.of()).contains(methodId)&&idx.webview(CapabilityIndex.cls(field.substring(field.indexOf(':')+1))));
+        if(!seed&&!writesView)return false;
         // This is a scheduling hint only: no factory evaluation, allocation, or field inference.
         try{
-            for(Call call:flow.summary(job.method).calls()){
+            Summary summary=flow.summary(job.method);
+            if(writesView)for(Write write:summary.writes()){
+                if(!idx.webview(CapabilityIndex.cls(write.field().substring(write.field().indexOf(':')+1))))continue;
+                for(V receiver:alternatives(priorityBinding(write.receiver(),job,h,0)))
+                    if(Set.of("object","view","host").contains(receiver.kind()))return true;
+            }
+            if(!seed)return false;
+            for(Call call:summary.calls()){
                 if(call.isStatic()||call.args().isEmpty()||kind(call.method())==null)continue;
                 if(concretePriorityReceiver(priorityBinding(call.args().get(0),job,h,0)))return true;
             }
         }catch(RuntimeException ex){
             // Scheduling preference must never turn a decode failure into a host failure.
-            h.gaps.add("priority_hint_failed:"+CapabilityIndex.key(job.method)+":"+ex.getClass().getSimpleName());
+            h.gaps.add("priority_hint_failed:"+idx.methodId(job.method)+":"+ex.getClass().getSimpleName());
         }
         return false;
     }
@@ -972,7 +1005,7 @@ final class CapabilityEngine {
         return List.copyOf(p);
     }
     Set<Integer> lazyInitializerParameters(Method factory){
-        String key=CapabilityIndex.key(factory);Set<Integer> cached=lazyFactoryParameters.get(key);if(cached!=null)return cached;
+        String key=idx.methodId(factory);Set<Integer> cached=lazyFactoryParameters.get(key);if(cached!=null)return cached;
         Set<Integer> result=new HashSet<>();lazyFactoryParameters.put(key,result);
         Summary summary=flow.summary(factory);
         for(Call call:summary.calls())if(name(call.method()).equals("<init>")&&!call.args().isEmpty()){
@@ -986,7 +1019,7 @@ final class CapabilityEngine {
         return result;
     }
     Set<Integer> capturedInitializerParameters(Method constructor,Set<String> seen){
-        Set<Integer> result=new HashSet<>();if(seen.size()>=6||!seen.add(CapabilityIndex.key(constructor)))return result;
+        Set<Integer> result=new HashSet<>();if(seen.size()>=6||!seen.add(idx.methodId(constructor)))return result;
         Summary summary=flow.summary(constructor);
         for(Write write:summary.writes())if(write.receiver().kind().equals("param")&&write.receiver().id().equals("0")&&write.value().kind().equals("param")&&idx.function0Type(write.value().type()))result.add(Integer.parseInt(write.value().id()));
         for(Call call:summary.calls())if(name(call.method()).equals("<init>")&&!call.args().isEmpty()&&call.args().get(0).kind().equals("param")&&call.args().get(0).id().equals("0")){
@@ -1078,7 +1111,7 @@ final class CapabilityEngine {
         Set<String> added=new HashSet<>(seen);added.removeAll(before);outcomes.put(key,new RefreshOutcome(result,Set.copyOf(added)));return result;
     }
     boolean splitManifestEntries(Host h,Job job){
-        if(!ManifestProtocols.consumer(idx,job.method)||(h.activeManifestEntry!=null&&Objects.equals(h.activeManifestEntry.type(),CapabilityIndex.key(job.method))))return false;
+        if(!ManifestProtocols.consumer(idx,job.method)||(h.activeManifestEntry!=null&&Objects.equals(h.activeManifestEntry.type(),idx.methodId(job.method))))return false;
         Summary base=flow.summary(job.method);if(base.truncated()){h.gaps.add("manifest_consumer_summary_incomplete");return false;}
         for(Call call:base.calls())if(call.method().equals(ManifestProtocols.KEYS)&&call.args().size()==1){
             V bundle=ManifestProtocols.resolve(call.args().get(0),this,job,h,0);
@@ -1091,7 +1124,7 @@ final class CapabilityEngine {
                 if(count++>=256){h.gaps.add("manifest_entry_context_budget");break;}
                 V value=ManifestProtocols.typed(apk.applicationMetadata.get(key));
                 if(value.kind().equals("unknown"))h.gaps.add("manifest_metadata_value_unresolved:"+key);
-                V selection=new V("manifest_entry_context",CapabilityIndex.key(job.method),bundle.id()+":"+key,null,List.of(bundle,V.literal("java.lang.String",key),value));
+                V selection=new V("manifest_entry_context",idx.methodId(job.method),bundle.id()+":"+key,null,List.of(bundle,V.literal("java.lang.String",key),value));
                 List<V> bound=new ArrayList<>(job.args);bound.removeIf(argument->argument.kind().equals("manifest_entry_context"));bound.add(clientContext(bound)==null?bound.size():bound.size()-1,selection);
                 enqueue(h,job.method,bound,extend(job.path,"manifest_entry:"+key),true);
             }
@@ -1148,7 +1181,7 @@ final class CapabilityEngine {
     V eval(V v,Job job,Host h,int depth,Set<String> visiting){
         if(activeEvaluations++==0)evaluationSteps=0;
         try{
-            if(++evaluationSteps>evaluationStepLimit){h.gaps.add("resolve_work_budget:"+CapabilityIndex.key(job.method));return V.of("unknown",v.type(),"resolve_work_budget");}
+            if(++evaluationSteps>evaluationStepLimit){h.gaps.add("resolve_work_budget:"+idx.methodId(job.method));return V.of("unknown",v.type(),"resolve_work_budget");}
             return evalInner(v,job,h,depth,visiting);
         }finally{activeEvaluations--;}
     }
@@ -1167,9 +1200,11 @@ final class CapabilityEngine {
             // later. First-argument-only allocation conflates captures of distinct receivers.
             if(idx.joinPoint(v.type()))allocation+="|joinpoint_args:"+UUID.nameUUIDFromBytes(job.args.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
             V object=V.of("object",v.type(),v.id()+"|"+allocation);
-            for(Call ctor:flow.summary(job.method).calls())if(name(ctor.method()).equals("<init>")&&!ctor.args().isEmpty()&&ctor.args().get(0).equals(v)){
+            for(Call ctor:flow.constructors(job.method,v)){
+                if(DexFlow.collectionCopy(ctor.method())&&ctor.args().size()==2)
+                    applyWrite(h,"$contentsAll",object,eval(ctor.args().get(1),job,h,depth+1,new HashSet<>(visiting)));
                 Method target=idx.resolve(ctor.method());
-                if(target!=null&&(idx.component(v.type())||idx.client(v.type())||reflection.carrier(v.type())||idx.bindingObjects.contains(v.type())||idx.classValueCarriers.contains(v.type())||idx.relevant.contains(CapabilityIndex.key(target)))){
+                if(target!=null&&(idx.component(v.type())||idx.client(v.type())||reflection.carrier(v.type())||idx.bindingObjects.contains(v.type())||idx.classValueCarriers.contains(v.type())||idx.relevant.contains(idx.methodId(target)))){
                     List<V> args=new ArrayList<>();args.add(object);
                     for(int i=1;i<ctor.args().size();i++)args.add(eval(ctor.args().get(i),job,h,depth+1,new HashSet<>(visiting)));
                     materializeConstructor(target,args,job,h,depth+1,visiting);
@@ -1189,6 +1224,20 @@ final class CapabilityEngine {
         if(v.kind().equals("cast")){
             V original=eval(v.args().get(0),job,h,depth+1,visiting);
             List<V> choices=new ArrayList<>();for(V alternative:alternatives(original)){
+                if(alternative.kind().equals("literal")&&"number".equals(alternative.type())&&"0".equals(alternative.literal())){choices.add(alternative);continue;}
+                String reflectionType=switch(alternative.kind()){
+                    case "class"->"java.lang.Class";
+                    case "reflect_constructor"->"java.lang.reflect.Constructor";
+                    case "reflect_static_method"->"java.lang.reflect.Method";
+                    default->null;
+                };
+                if(reflectionType!=null){
+                    // type denotes the represented/declaring class for these values,
+                    // not the runtime Class/Constructor/Method wrapper being cast.
+                    if(reflectionType.equals(v.type())||"java.lang.Object".equals(v.type())||idx.subtype(reflectionType,v.type()))choices.add(alternative);
+                    else {h.gaps.add("incompatible_reflection_cast:"+reflectionType+":"+v.type());choices.add(V.of("unknown",v.type(),"incompatible_reflection_cast"));}
+                    continue;
+                }
                 V cast=new V(alternative.kind(),(alternative.kind().equals("object")||alternative.kind().equals("view")&&idx.subtype(alternative.type(),v.type()))?alternative.type():v.type(),alternative.id(),alternative.literal(),alternative.args());choices.add(cast);
                 if(alternative.kind().equals("view")&&idx.component(cast.type())&&!idx.activity(cast.type())&&!Cfg.WEBVIEWS.contains(cast.type()))seed(h,cast.type(),cast,job.path,true);
             }
@@ -1197,9 +1246,21 @@ final class CapabilityEngine {
         if(v.kind().equals("settings"))return expr("settings",v.type(),v.id(),List.of(eval(v.args().get(0),job,h,depth+1,visiting)));
         if(v.kind().equals("manifest_new"))return materializeManifest(v,job,h,depth,visiting);
         if(v.kind().equals("field")){
+            if(v.id().equals("Ljava/lang/Boolean;->TYPE:Ljava/lang/Class;"))return V.of("class","boolean","Z");
+            if(v.id().equals("Ljava/lang/Integer;->TYPE:Ljava/lang/Class;"))return V.of("class","int","I");
             if(v.id().equals(ManifestProtocols.METADATA)){V nativeValue=ManifestProtocols.resolve(v,this,job,h,0);if(!nativeValue.equals(UNKNOWN))return nativeValue;}
             V receiver=eval(v.args().get(0),job,h,depth+1,new HashSet<>(visiting));
-            if(receiver.kind().equals("union")){V joined=null;for(V alternative:alternatives(receiver))joined=union(joined,eval(expr("field",v.type(),v.id(),List.of(alternative)),job,h,depth+1,new HashSet<>(visiting)));return joined==null?UNKNOWN:joined;}
+            if(receiver.kind().equals("union")){
+                V joined=null;
+                for(V alternative:alternatives(receiver)){
+                    // An instance read through null throws; it has no normal value
+                    // to merge with the values read through concrete receivers.
+                    if(alternative.kind().equals("literal")&&"number".equals(alternative.type())&&"0".equals(alternative.literal()))continue;
+                    joined=union(joined,eval(expr("field",v.type(),v.id(),List.of(alternative)),job,h,depth+1,new HashSet<>(visiting)));
+                }
+                return joined==null?UNKNOWN:joined;
+            }
+            if(receiver.kind().equals("literal")&&"number".equals(receiver.type())&&"0".equals(receiver.literal()))return UNKNOWN;
             String hk=heapKey(v.id(),receiver);
             if(idx.subtype(v.type(),"java.lang.Enum"))return new V("enum",v.type(),v.id(),v.id().substring(v.id().indexOf("->")+2,v.id().indexOf(':')),List.of());
             V result=h.heap.get(hk);if(result!=null)return observeTransportMap(v,refreshBinding(result,h,0,new HashSet<>()),h);
@@ -1228,6 +1289,7 @@ final class CapabilityEngine {
         if(v.kind().startsWith("return")){
             if(ManifestProtocols.pure(idx,v.id())){V semantic=ManifestProtocols.resolve(v,this,job,h,0);if(!semantic.equals(UNKNOWN)){if(semantic.kind().equals("unknown")&&semantic.id().startsWith("manifest_class_unresolved:"))h.gaps.add(semantic.id());return semantic.kind().equals("manifest_new")?materializeManifest(semantic,job,h,depth,visiting):semantic;}}
             List<V> args=v.args().stream().map(x->eval(x,job,h,depth+1,new HashSet<>(visiting))).toList();String name=name(v.id());
+            if(v.id().equals("Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;")&&args.size()==1)return expr("boxed_boolean","java.lang.Boolean","boolean",args);
             V integerConstant=IntegerConstants.resolve(v.id(),args);if(integerConstant!=null)return integerConstant;
             V staticReflection=StaticReflection.resolve(v,args,this,job,h);if(staticReflection!=null)return staticReflection;
             V reflectiveFactory=ReflectiveFactories.resolve(v,args,this,job,h,depth,visiting);if(reflectiveFactory!=null)return reflectiveFactory;
@@ -1236,7 +1298,7 @@ final class CapabilityEngine {
                     result=union(result,clazz.kind().equals("class")&&clazz.type()!=null?V.literal("java.lang.String",clazz.type()):V.of("unknown","java.lang.String","dynamic_class_name"));
                 return result==null?UNKNOWN:result;
             }
-            if(FragmentTransactions.begin(v.id())&&args.size()==1&&fragmentProtocolReceiver(args.get(0),owner(v.id()))&&frameworkFragmentAccess(v.id(),args,v.kind().equals("return_super")||v.kind().startsWith("return_fragment_transaction_super:")))return V.of("fragment_transaction",v.type(),"fragment_transaction:"+CapabilityIndex.key(job.method)+":"+allocationContext(job)+":"+v.kind()+":"+args.get(0).id());
+            if(FragmentTransactions.begin(v.id())&&args.size()==1&&fragmentProtocolReceiver(args.get(0),owner(v.id()))&&frameworkFragmentAccess(v.id(),args,v.kind().equals("return_super")||v.kind().startsWith("return_fragment_transaction_super:")))return V.of("fragment_transaction",v.type(),"fragment_transaction:"+idx.methodId(job.method)+":"+allocationContext(job)+":"+v.kind()+":"+args.get(0).id());
             if((FragmentTransactions.operation(v.id())||FragmentTransactions.fluent(v.id()))&&!args.isEmpty()&&frameworkFragmentAccess(v.id(),args,v.kind().equals("return_super")))return args.get(0);
             if(FragmentTransactions.manager(v.id())&&args.size()==1&&(idx.activity(owner(v.id()))||fragment(owner(v.id())))&&fragmentProtocolReceiver(args.get(0),owner(v.id()))&&frameworkFragmentAccess(v.id(),args,v.kind().equals("return_super")))return V.of("fragment_manager",v.type(),"fragment_manager:"+args.get(0).id());
             if(CapabilityIndex.fragmentFactory(v.id()))return instantiateFragment(v,args,job,h,depth,visiting);
@@ -1260,7 +1322,7 @@ final class CapabilityEngine {
                 V result=null;for(V lazy:alternatives(args.get(0)))if(lazy.kind().equals("lazy"))for(V initializer:alternatives(lazy.args().get(0)))if(initializer.type()!=null)
                     for(Method invoke:idx.byClass.getOrDefault(initializer.type(),List.of()))if(invoke.getName().equals("invoke")&&invoke.getParameterTypes().isEmpty()&&invoke.getImplementation()!=null){
                         enqueue(h,invoke,List.of(initializer),extend(job.path,"lazy_getValue:"+v.id()),true);
-                        result=union(result,eval(expr("return",CapabilityIndex.cls(invoke.getReturnType()),CapabilityIndex.key(invoke),List.of(initializer)),job,h,depth+1,new HashSet<>(visiting)));
+                        result=union(result,eval(expr("return",CapabilityIndex.cls(invoke.getReturnType()),idx.methodId(invoke),List.of(initializer)),job,h,depth+1,new HashSet<>(visiting)));
                     }
                 if(result!=null)return result;
             }
@@ -1282,7 +1344,7 @@ final class CapabilityEngine {
                 }
                 if(targets.isEmpty())targets.add(method);
             }
-            for(Method actual:targets)if(visiting.add(CapabilityIndex.key(actual))){
+            for(Method actual:targets)if(visiting.add(idx.methodId(actual))){
                 Job nested=new Job(actual,args,job.path,true);Summary summary=flow.summary(actual,v0->guardValue(v0,nested,h,0));
                 prepareLayouts(summary,nested,h,depth+1,visiting);
                 if(idx.collection(CapabilityIndex.cls(actual.getReturnType()))||idx.map(CapabilityIndex.cls(actual.getReturnType())))for(Write w:summary.writes()){
@@ -1321,13 +1383,13 @@ final class CapabilityEngine {
     }
     void materializeConstructor(Method ctor,List<V> args,Job outer,Host h,int depth,Set<String> visiting){
         if(args.isEmpty())return;
-        if(depth>12){h.gaps.add("constructor_capture_depth:"+CapabilityIndex.key(ctor));return;}
+        if(depth>12){h.gaps.add("constructor_capture_depth:"+idx.methodId(ctor));return;}
         if(System.nanoTime()>deadline){h.gaps.add("global_deadline");return;}
-        String context=CapabilityIndex.key(ctor)+"|"+args;
+        String context=idx.methodId(ctor)+"|"+args;
         if(!h.materialized.add(context))return;
         if(h.materialized.size()>12000){h.gaps.add("constructor_materialization_budget");return;}
         h.constructed.add(args.get(0).id());
-        Job job=new Job(ctor,args,extend(outer.path,CapabilityIndex.key(ctor)),outer.candidate);
+        Job job=new Job(ctor,args,extend(outer.path,idx.methodId(ctor)),outer.candidate);
         Summary summary=flow.summary(ctor,v->guardValue(v,job,h,0));
         // Bind captured fields now, before a factory return is dereferenced by its caller.
         // Keep the actual constructor job so initialization capabilities are also emitted.
@@ -1340,7 +1402,9 @@ final class CapabilityEngine {
             for(int i=1;i<call.args().size();i++)bound.add(eval(call.args().get(i),job,h,depth+1,new HashSet<>(visiting)));
             materializeConstructor(parent,bound,job,h,depth+1,visiting);
         }
-        enqueue(h,ctor,args,outer.path,outer.candidate||summary.branched());
+        // This exact capture template has already been applied above. Constructors
+        // with other calls, mutable reads, branches or incomplete summaries still run.
+        if(!ConstructorCaptures.pureInitialization(ctor,this,new HashSet<>(),0))enqueue(h,ctor,args,outer.path,outer.candidate||summary.branched());
     }
     V installedProvider(String field,Job outer,Host h,int depth,Set<String> visiting){
         if(depth>10||!visiting.add("provider:"+field))return null;
@@ -1358,7 +1422,7 @@ final class CapabilityEngine {
                     Job context=new Job(caller,callerArgs,outer.path,true);
                     for(Call registration:flow.summary(caller).calls()){
                         Method target=idx.resolve(registration.method());
-                        if(target==null||!CapabilityIndex.key(target).equals(writerId)||parameter>=registration.args().size())continue;
+                        if(target==null||!idx.methodId(target).equals(writerId)||parameter>=registration.args().size())continue;
                         V candidate=eval(registration.args().get(parameter),context,h,depth+1,new HashSet<>(visiting));
                         for(V alternative:alternatives(candidate))if(alternative.kind().equals("object"))result=union(result,alternative);
                     }
@@ -1405,7 +1469,7 @@ final class CapabilityEngine {
                 if(h.fragmentReplays.size()>=12000){h.gaps.add("fragment_field_replay_budget");continue;}
                 if(!h.fragmentReplays.add(revision))continue;
                 for(Method callback:idx.hierarchyMethods(alternative.type()))if(idx.componentEntry(alternative.type(),callback)){
-                    String prefix=CapabilityIndex.key(callback)+"|["+alternative;
+                    String prefix=idx.methodId(callback)+"|["+alternative;
                     h.visited.removeIf(context->context.startsWith(prefix));
                 }
                 h.components.remove(alternative.type()+"|"+alternative.id());
@@ -1443,6 +1507,9 @@ final class CapabilityEngine {
     V arrayElement(Host h,V array,V index,String type){
         V result=null;
         for(V recv:alternatives(array))for(V slot:alternatives(index)){
+            if(Set.of("unknown","field_object").contains(recv.kind())){
+                result=union(result,V.of("unknown",type,"unresolved_array_receiver:"+recv.id()));continue;
+            }
             Long n=number(slot);
             if(n==null){h.gaps.add("dynamic_array_index:"+recv.id());result=union(result,elements(h,recv,type));continue;}
             Map<String,V> entries=h.arrays.getOrDefault(recv.id(),Map.of());
@@ -1499,7 +1566,7 @@ final class CapabilityEngine {
     static String owner(String id){int sep=id.indexOf("->");return sep<0?null:CapabilityIndex.cls(id.substring(0,sep));}
     static String name(String id){int p=id.indexOf("->"),e=id.indexOf('(',p);return p<0?"":id.substring(p+2,e<0?id.length():e);}
     static String desc(String cls){return "L"+cls.replace('.','/')+";";}
-    String kind(String method){if(idx.messageRegistries.containsKey(method))return "message_bridge";Method m=idx.resolve(method);if(m!=null)return idx.messageRegistries.containsKey(CapabilityIndex.key(m))?"message_bridge":idx.kind(m);
+    String kind(String method){if(idx.messageRegistries.containsKey(method))return "message_bridge";Method m=idx.resolve(method);if(m!=null)return idx.messageRegistries.containsKey(idx.methodId(m))?"message_bridge":idx.kind(m);
         // Framework methods need not be packaged inside the APK.
         int sep=method.indexOf("->"),start=method.indexOf('(',sep),end=method.indexOf(')',start);
         if(start<0)return null;
@@ -1508,8 +1575,21 @@ final class CapabilityEngine {
     static List<String> parameters(String descriptor){
         List<String> p=new ArrayList<>();int i=0;while(i<descriptor.length()){int start=i;while(descriptor.charAt(i)=='[')i++;if(descriptor.charAt(i)=='L')i=descriptor.indexOf(';',i)+1;else i++;p.add(descriptor.substring(start,i));}return p;
     }
+    // Record syntax separately from the value lattice. Do not assign a literal
+    // or infer equality of runtime results from matching getter names.
+    static List<String> thisGetterChain(Method caller,V expression){
+        if((caller.getAccessFlags()&8)!=0)return List.of();
+        ArrayDeque<String> chain=new ArrayDeque<>();
+        while(expression.kind().equals("return")&&expression.args().size()==1&&expression.id().contains("()")){
+            chain.addFirst(expression.id());
+            expression=expression.args().get(0);
+        }
+        if(!expression.kind().equals("param")||!"0".equals(expression.id())||
+           !CapabilityIndex.cls(caller.getDefiningClass()).equals(expression.type()))return List.of();
+        return List.copyOf(chain);
+    }
     void emit(Host h,Job job,Call call,List<V> args,String kind,boolean conditional){
-        String site=CapabilityIndex.key(job.method)+"@"+call.offset();boundSites.add(site);
+        String site=idx.methodId(job.method)+"@"+call.offset();boundSites.add(site);
         V recv=args.isEmpty()?UNKNOWN:args.get(0);
         if(kind.equals("setting")){
             V views=null;
@@ -1539,6 +1619,14 @@ final class CapabilityEngine {
             for(int i=from;i<args.size();i++){V v=args.get(i);for(V option:alternatives(v))values.add(option.literal()==null?"unknown":option.literal());}
             // Boolean signatures express boolean values, not raw Dalvik integers.
             if(call.method().endsWith("(Z)V"))values=values.stream().map(v->v.equals("1")?"true":v.equals("0")?"false":v).toList();
+            if(kind.equals("setting")&&values.equals(List.of("unknown"))&&call.args().size()==from+1){
+                List<String> chain=thisGetterChain(job.method,call.args().get(from));
+                if(!chain.isEmpty())base.put("symbolic_this_call_chain",chain);
+            }
+            base.put("parameter_sources",call.args().subList(Math.min(from,call.args().size()),call.args().size()));
+            base.put("parameter_source_method",idx.methodId(job.method));
+            base.put("value_kind",values.contains("unknown")?"runtime_expression":"literal");
+            base.put("binding_resolved",alternatives(recv).stream().allMatch(v->Set.of("object","view","host").contains(v.kind())&&v.type()!=null&&idx.webview(v.type())));
             base.put("values",values);base.put("value",values.size()==1?values.get(0):"unknown");add(h,base);return;
         }
         if(kind.equals("bridge")&&args.size()>=3){
@@ -1567,11 +1655,19 @@ final class CapabilityEngine {
                     }
                     add(h,b);
                     reflectEndpoints(h,job,obj,type,b);
+                    if(Set.of("object","view").contains(obj.kind()))for(var member:bridgeMembers(type)){
+                        Method entry=idx.resolve((String)member.get("signature"));
+                        if(entry==null||entry.getImplementation()==null||!reflection.reachable(entry))continue;
+                        List<V> bound=new ArrayList<>();if((entry.getAccessFlags()&8)==0)bound.add(obj);
+                        for(CharSequence parameter:entry.getParameterTypes())bound.add(V.of("unknown",CapabilityIndex.cls(parameter.toString()),"bridge_parameter"));
+                        bound.add(expr("installed_client_context",call.method(),site,List.of(recv,obj)));
+                        enqueue(h,entry,bound,extend(job.path,"installed_java_bridge:"+idx.methodId(entry)),true);
+                    }
                 }
             }return;
         }
         if(kind.equals("callback")&&args.size()>=2){
-            Method setter=idx.resolve(call.method());var custom=idx.customCallbacks.get(setter==null?call.method():CapabilityIndex.key(setter));
+            Method setter=idx.resolve(call.method());var custom=idx.customCallbacks.get(setter==null?call.method():idx.methodId(setter));
             List<String> setterParameters=parameters(call.method().substring(call.method().indexOf('(')+1,call.method().indexOf(')')));
             // Standard SDK setters may take an Executor before the listener. The last
             // parameter is the installed contract; custom field setters retain index 1.
@@ -1583,7 +1679,7 @@ final class CapabilityEngine {
                 if(custom!=null)applyWrite(h,custom.field(),recv,client);
                 if(client.kind().equals("literal")&&"0".equals(client.literal())){Map<String,Object> reset=new LinkedHashMap<>(base);reset.put("kind","callback_removal");add(h,reset);continue;}
                 Map<String,Object>b=new LinkedHashMap<>(base);b.put("implementation",client.type()==null?"unknown":client.type());b.put("members",custom==null?callbackMembers(client.type(),installedContract):customCallbackMembers(client.type(),custom));add(h,b);
-                if(client.type()!=null)for(Method callback:idx.hierarchyMethods(client.type()))if((custom==null?idx.standardClientCallback(installedContract,callback):idx.contractMethods(custom.contract()).stream().anyMatch(m->CapabilityIndex.shape(m).equals(CapabilityIndex.shape(callback))))&&(idx.relevant.contains(CapabilityIndex.key(callback))||custom==null&&(idx.clientDelegationReachable(callback)||TransportProtocols.clientEntry(idx,callback)&&reflection.reachable(callback)))){
+                if(client.type()!=null)for(Method callback:idx.hierarchyMethods(client.type()))if((custom==null?idx.standardClientCallback(installedContract,callback):idx.contractMethods(custom.contract()).stream().anyMatch(m->CapabilityIndex.shape(m).equals(CapabilityIndex.shape(callback))))&&(idx.relevant.contains(idx.methodId(callback))||custom==null&&(idx.clientDelegationReachable(callback)||TransportProtocols.clientEntry(idx,callback)&&reflection.reachable(callback)))){
                     List<V> callbackArgs=new ArrayList<>();callbackArgs.add(client);
                     for(CharSequence p:callback.getParameterTypes())callbackArgs.add(idx.webview(CapabilityIndex.cls(p.toString()))?recv:V.of("unknown",CapabilityIndex.cls(p.toString()),"callback_parameter"));
                     if(custom==null)callbackArgs.add(expr("installed_client_context",call.method(),site,List.of(recv,client)));
@@ -1591,7 +1687,7 @@ final class CapabilityEngine {
                 }
             }return;
         }
-        Method registry=idx.resolve(call.method());String registryKey=registry==null?call.method():CapabilityIndex.key(registry);
+        Method registry=idx.resolve(call.method());String registryKey=registry==null?call.method():idx.methodId(registry);
         if(kind.equals("message_bridge")&&args.size()>=3&&idx.namespaceRegistries.containsKey(registryKey)){
             String namespace=args.get(2).literal();if("0".equals(namespace))namespace="";
             base.put("registration_name",namespace==null?"unknown":namespace);base.put("namespace",namespace==null?"unknown":namespace);base.put("registry_field",registryField(call.method()));
@@ -1607,7 +1703,7 @@ final class CapabilityEngine {
                 Map<String,Object> b=new LinkedHashMap<>(base);b.put("implementation",handler.type()==null?"unknown":handler.type());
                 HandlerSurface surface=messageMembers(handler.type(),args.get(1).literal(),job,h);List<Map<String,Object>> members=new ArrayList<>(surface.members());
                 if(surface.reflective())b.put("endpoint_status",surface.resolved()?members.isEmpty()?"registered-no-compatible-endpoint":"resolved":"registered-target-unknown");
-                if(members.isEmpty()&&!surface.reflective()&&handler.type()!=null){Set<String> shapes=idx.registryHandlerShapes.getOrDefault(registryKey,Set.of());for(Method member:idx.hierarchyMethods(handler.type()))if(shapes.contains(CapabilityIndex.shape(member))&&member.getImplementation()!=null)members.add(Map.of("signature",CapabilityIndex.key(member),"display",CapabilityIndex.display(member),"resolution","registered_handler_interface_dispatch"));}
+                if(members.isEmpty()&&!surface.reflective()&&handler.type()!=null){Set<String> shapes=idx.registryHandlerShapes.getOrDefault(registryKey,Set.of());for(Method member:idx.hierarchyMethods(handler.type()))if(shapes.contains(CapabilityIndex.shape(member))&&member.getImplementation()!=null)members.add(Map.of("signature",idx.methodId(member),"display",CapabilityIndex.display(member),"resolution","registered_handler_interface_dispatch"));}
                 b.put("members",members);b.put("resolution","annotated_transport_shared_registry");
                 if(!members.isEmpty())b.put("implementation",owner((String)members.get(0).get("signature")));
                 add(h,b);
@@ -1620,7 +1716,7 @@ final class CapabilityEngine {
         if(handler.type()==null||!Set.of("new","object").contains(handler.kind()))return;
         for(String shape:idx.registryHandlerShapes.getOrDefault(registry,Set.of())){
             Method member=idx.resolve(desc(handler.type())+"->"+shape);
-            if(member==null||member.getImplementation()==null||!idx.relevant.contains(CapabilityIndex.key(member)))continue;
+            if(member==null||member.getImplementation()==null||!idx.relevant.contains(idx.methodId(member)))continue;
             List<V> args=new ArrayList<>();args.add(handler);
             for(CharSequence parameter:member.getParameterTypes())args.add(V.of("unknown",CapabilityIndex.cls(parameter.toString()),"message_handler_parameter"));
             enqueue(h,member,args,extend(job.path,"conditional_registered_message_handler:"+site+":"+registrationName.literal()),true);
@@ -1628,7 +1724,7 @@ final class CapabilityEngine {
     }
     void reflectEndpoints(Host h,Job job,V bridge,String type,Map<String,Object> base){
         for(Method transport:idx.hierarchyMethods(type)){
-            Set<String> fields=idx.reflectionFields.getOrDefault(CapabilityIndex.key(transport),Set.of());
+            Set<String> fields=idx.reflectionFields.getOrDefault(idx.methodId(transport),Set.of());
             if(fields.isEmpty())continue;
             // Follow only fields rooted at this injected bridge instance, never all objects in the Activity.
             ArrayDeque<V> queue=new ArrayDeque<>();queue.add(bridge);Set<String> seen=new HashSet<>();int budget=40;
@@ -1647,14 +1743,14 @@ final class CapabilityEngine {
                 if(target.kind().equals("unknown")||target.kind().equals("field_object"))h.gaps.add("unresolved_reflective_receiver:"+entry.getKey());
                 for(String impl:types){
                     List<Map<String,Object>> members=new ArrayList<>();
-                    for(Method m:idx.hierarchyMethods(impl))if((m.getAccessFlags()&1)!=0&&!m.getName().startsWith("<"))members.add(Map.of("signature",CapabilityIndex.key(m),"display",CapabilityIndex.display(m),"resolution","public_reflective_dispatch"));
+                    for(Method m:idx.hierarchyMethods(impl))if((m.getAccessFlags()&1)!=0&&!m.getName().startsWith("<"))members.add(Map.of("signature",idx.methodId(m),"display",CapabilityIndex.display(m),"resolution","public_reflective_dispatch"));
                     if(members.isEmpty())continue;
-                    Map<String,Object> fact=new LinkedHashMap<>(base);fact.put("kind","message_bridge");fact.put("implementation",impl);fact.put("members",members);fact.put("transport_signature",CapabilityIndex.key(transport));fact.put("router_field",entry.getKey());fact.put("resolution","injected_bridge_object_fields_to_reflective_receiver");fact.put("binding_status","candidate");add(h,fact);
+                    Map<String,Object> fact=new LinkedHashMap<>(base);fact.put("kind","message_bridge");fact.put("implementation",impl);fact.put("members",members);fact.put("transport_signature",idx.methodId(transport));fact.put("router_field",entry.getKey());fact.put("resolution","injected_bridge_object_fields_to_reflective_receiver");fact.put("binding_status","candidate");add(h,fact);
                 }
             }
         }
     }
-    String registryField(String method){Method m=idx.resolve(method);return idx.messageRegistries.get(m==null?method:CapabilityIndex.key(m));}
+    String registryField(String method){Method m=idx.resolve(method);return idx.messageRegistries.get(m==null?method:idx.methodId(m));}
     V staticConstant(String type,String name){
         String cacheKey=type+"|"+name;if(constants.containsKey(cacheKey))return constants.get(cacheKey);
         constants.put(cacheKey,UNKNOWN);
@@ -1693,7 +1789,7 @@ final class CapabilityEngine {
                 if(params.isEmpty())continue;
                 resolved=true;
                 for(Method exposed:idx.byClass.getOrDefault(clazz.type(),List.of()))if(exposed.getName().equals(registered)&&exposed.getParameterTypes().equals(new ArrayList<>(params.values())))
-                    result.add(Map.of("signature",CapabilityIndex.key(exposed),"display",CapabilityIndex.display(exposed),"resolution","reflective_registered_handler","handler_signature",CapabilityIndex.key(method)));
+                    result.add(Map.of("signature",idx.methodId(exposed),"display",CapabilityIndex.display(exposed),"resolution","reflective_registered_handler","handler_signature",idx.methodId(method)));
             }
         }return new HandlerSurface(result,reflective,resolved);
     }
@@ -1707,7 +1803,7 @@ final class CapabilityEngine {
         // belongs to virtual Client callbacks, not to annotated Java bridge endpoints.
         for(Method m:idx.hierarchyMethods(type))if((m.getAccessFlags()&1)!=0&&!m.getName().startsWith("<")){
             boolean annotated=m.getAnnotations().stream().anyMatch(a->a.getType().endsWith("/JavascriptInterface;"));
-            if(annotated||apk.targetSdk>0&&apk.targetSdk<17)result.add(Map.of("signature",CapabilityIndex.key(m),"display",CapabilityIndex.display(m),"annotated",annotated));
+            if(annotated||apk.targetSdk>0&&apk.targetSdk<17)result.add(Map.of("signature",idx.methodId(m),"display",CapabilityIndex.display(m),"annotated",annotated));
         }return result;
     }
     List<Map<String,Object>> customCallbackMembers(String type,CapabilityIndex.CustomCallback custom){
@@ -1715,7 +1811,7 @@ final class CapabilityEngine {
         for(Method declaration:idx.contractMethods(custom.contract()))if((declaration.getAccessFlags()&8)==0&&!declaration.getName().startsWith("<"))shapes.add(CapabilityIndex.shape(declaration));
         List<Map<String,Object>> result=new ArrayList<>();
         for(Method method:idx.hierarchyMethods(type))if(method.getImplementation()!=null&&(method.getAccessFlags()&8)==0&&shapes.contains(CapabilityIndex.shape(method)))
-            result.add(Map.of("signature",CapabilityIndex.key(method),"display",CapabilityIndex.display(method),"name",method.getName(),"dispatch_observed",custom.dispatchedShapes().contains(CapabilityIndex.shape(method)),"dispatch_status",custom.dispatchedShapes().contains(CapabilityIndex.shape(method))?"observed":"unresolved"));
+            result.add(Map.of("signature",idx.methodId(method),"display",CapabilityIndex.display(method),"name",method.getName(),"dispatch_observed",custom.dispatchedShapes().contains(CapabilityIndex.shape(method)),"dispatch_status",custom.dispatchedShapes().contains(CapabilityIndex.shape(method))?"observed":"unresolved"));
         return result;
     }
     List<Map<String,Object>> callbackMembers(String type,String contract){
@@ -1724,7 +1820,7 @@ final class CapabilityEngine {
         if(callbackCache.containsKey(cacheKey))return callbackCache.get(cacheKey);
         List<Map<String,Object>> result=new ArrayList<>();Set<String> seen=new HashSet<>();ArrayDeque<Method> queue=new ArrayDeque<>();
         for(Method m:idx.hierarchyMethods(type))if(idx.standardClientCallback(contract,m))queue.add(m);
-        while(!queue.isEmpty()&&seen.size()<256){Method m=queue.remove();String id=CapabilityIndex.key(m);
+        while(!queue.isEmpty()&&seen.size()<256){Method m=queue.remove();String id=idx.methodId(m);
             if(!seen.add(id)||(m.getAccessFlags()&8)!=0||m.getImplementation()==null)continue;
             String owner=CapabilityIndex.cls(m.getDefiningClass());if(owner.startsWith("android.webkit.")||owner.equals("com.tencent.smtt.sdk.WebViewClient")||owner.equals("com.tencent.smtt.sdk.WebChromeClient"))continue;
             result.add(Map.of("signature",id,"display",CapabilityIndex.display(m),"name",m.getName()));

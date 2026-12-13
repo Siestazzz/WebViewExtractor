@@ -1,0 +1,160 @@
+{
+  "com.cctv.yangshipin.app.androidp": {
+    "com.tencent.videolite.android.business.webview.interact.H5InteractActivity": {
+      "bridges": [
+        "BusinessCommonJSApi",
+        "BusinessCommonJSApi.copyPasteboard(JSONObject,JsCallback)",
+        "BusinessCommonJSApi.getCookie(JsCallback)",
+        "BusinessCommonJSApi.getDeviceInfo",
+        "BusinessCommonJSApi.getPhoneInfo(JsCallback)",
+        "BusinessCommonJSApi.getUserInfo",
+        "BusinessCommonJSApi.isAppInstalled(JSONObject,JsCallback)",
+        "BusinessCommonJSApi.launch3rdApp(JSONObject,JsCallback)",
+        "com.tencent.qqlive.module.jsapi.webclient.mtt.MttInjectedChromeClient$JavaScriptInterface.invoke(String)"
+      ],
+      "callbacks": [
+        "com.tencent.qqlive.module.jsapi.webclient.mtt.MttInjectedChromeClient.onJsPrompt(com.tencent.smtt.sdk.WebView,java.lang.String,java.lang.String,java.lang.String,JsPromptResult)",
+        "com.tencent.qqlive.module.jsapi.webclient.mtt.MttInjectedChromeClient.onProgressChanged(com.tencent.smtt.sdk.WebView,int)"
+      ],
+      "settings": []
+    }
+  },
+  "com.dragon.read": {
+    "com.dragon.read.hybrid.webview.WebViewActivity": {
+      "bridges": [
+        "Lcom/bytedance/sdk/xbridge/cn/platform/web/protocol/JSB3Impl;->_invokeMethod(Ljava/lang/String;)Ljava/lang/String;",
+        "Lcom/bytedance/sdk/xbridge/cn/platform/web/protocol/JSB3Impl;->call(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+        "Lcom/dragon/read/hybrid/bridge/methods/alertdialog/a;->call(Lcom/bytedance/sdk/bridge/model/IBridgeContext;Ljava/lang/String;Lcom/dragon/read/hybrid/bridge/methods/alertdialog/ShowAlertDialogParams;)V [BridgeMethod:showAlert]",
+        "Lcom/dragon/read/hybrid/bridge/methods/getshelfbooksid/c;->call(Lcom/bytedance/sdk/bridge/model/IBridgeContext;)V [BridgeMethod:getShelfBooksIdAndType]"
+      ],
+      "callbacks": [],
+      "settings": []
+    }
+  },
+  "com.freereels.app": {
+    "com.dramawave.feature.web.WebPageActivity": {
+      "bridges": [
+        "com.dramawave.shared.web.JsBridge.close()",
+        "com.dramawave.shared.web.JsBridge.execute()",
+        "com.dramawave.shared.web.JsBridge.openBrowser()",
+        "com.dramawave.shared.web.JsBridge.openWebview()"
+      ],
+      "callbacks": [],
+      "settings": []
+    }
+  },
+  "com.hunantv.imgo.activity": {
+    "com.mgtv.ui.browser.WebActivity": {
+      "bridges": [
+        "Lcom/hunantv/imgo/h5/jsbridge/BridgeWebView$JsObject;->callNative(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+        "Lcom/mgtv/h5/ImgoWebJavascriptImpl;",
+        "Lcom/mgtv/h5/ImgoWebJavascriptImpl;->getUserInfo(Ljava/lang/String;)V"
+      ],
+      "callbacks": [],
+      "settings": []
+    }
+  },
+  "com.news.app.global": {
+    "com.opera.android.NewsMainActivity": {
+      "bridges": [
+        "Ls2b;->getClientInfo()Ljava/lang/String;",
+        "Lto6;->getBasicInfo()Ljava/lang/String;"
+      ],
+      "callbacks": [],
+      "settings": []
+    }
+  },
+  "com.sohu.sohuvideo": {
+    "com.sohu.sohuvideo.ui.WebViewActivity": {
+      "bridges": [
+        "Lcom/sohu/sohuvideo/ui/fragment/WebViewFragment$SohuJsBridge;->appCallback(IILjava/lang/String;)V"
+      ],
+      "callbacks": [
+        "Lcom/sohu/sohuvideo/ui/fragment/WebViewFragment$BaseWebChromeClient;->onShowFileChooser(Landroid/webkit/WebView;Landroid/webkit/ValueCallback;Landroid/webkit/WebChromeClient$FileChooserParams;)Z",
+        "Lcom/sohu/sohuvideo/ui/fragment/WebViewFragment$BaseWebViewClient;->onReceivedSslError(Landroid/webkit/WebView;Landroid/webkit/SslErrorHandler;Landroid/net/http/SslError;)V"
+      ],
+      "settings": [
+        "Landroid/webkit/WebSettings;->setMixedContentMode(I)V = [\"0\"]"
+      ]
+    }
+  },
+  "com.ss.android.article.video": {
+    "com.bytedance.bdturing.comonui.CommonWebActivity": {
+      "bridges": [
+        "Lcom/bytedance/bdturing/methods/JsBridgeModule$AndroidJsInterface;",
+        "Lcom/bytedance/bdturing/methods/JsBridgeModule$AndroidJsInterface;->callMethodParams(Ljava/lang/String;)V",
+        "Lcom/bytedance/bdturing/methods/JsBridgeModule$AndroidJsInterface;->offMethodParams(Ljava/lang/String;)V",
+        "Lcom/bytedance/bdturing/methods/JsBridgeModule$AndroidJsInterface;->onMethodParams(Ljava/lang/String;)V",
+        "Lcom/bytedance/bdturing/methods/JsBridgeModule;->a(Ljava/lang/String;)",
+        "Lcom/bytedance/bdturing/methods/JsCallParser;->d(ILorg/json/JSONObject;)",
+        "Lcom/bytedance/bdturing/methods/VerifyDialogHandler;->a(Lcom/bytedance/bdturing/methods/JsCallParser;)",
+        "Lcom/bytedance/bdturing/methods/VerifyDialogHandler;->d(Lcom/bytedance/bdturing/methods/JsCallParser;) [bytedcert.getSdkInfo]",
+        "Lcom/bytedance/bdturing/methods/VerifyDialogHandler;->g(Lcom/bytedance/bdturing/methods/JsCallParser;) [bytedcert.network.request]",
+        "Lcom/bytedance/bdturing/methods/VerifyDialogHandler;->o(Lcom/bytedance/bdturing/methods/JsCallParser;Ljava/lang/String;)"
+      ],
+      "callbacks": [],
+      "settings": [
+        "Landroid/webkit/WebSettings;->setJavaScriptEnabled(Z)V = [true]"
+      ]
+    }
+  },
+  "com.tencent.news": {
+    "com.tencent.news.webview.TencentVideoWebActivity": {
+      "bridges": [
+        "Lcom/tencent/news/webview/BridgeInterface;",
+        "Lcom/tencent/news/webview/BridgeInterface;->bridgeCall(Ljava/lang/String;)Ljava/lang/String;",
+        "Lcom/tencent/news/webview/jsapi/H5JsApiScriptInterface;",
+        "Lcom/tencent/news/webview/jsapi/H5JsApiScriptInterface;->downloadApp(Lorg/json/JSONObject;)V",
+        "Lcom/tencent/news/webview/jsapi/H5JsApiScriptInterface;->getConfigInfo(Ljava/lang/String;)V",
+        "Lcom/tencent/news/webview/jsapi/H5JsApiScriptInterface;->getUserInfo()Ljava/lang/String;",
+        "Lcom/tencent/news/webview/jsapi/H5JsApiScriptInterface;->getUserInfo(Ljava/lang/String;)V",
+        "Lcom/tencent/news/webview/jsapi/H5JsApiScriptInterface;->getWeixinUserInfo(Ljava/lang/String;)V",
+        "Lcom/tencent/news/webview/jsapi/H5JsApiScriptInterface;->sendRequest(Lorg/json/JSONObject;)V"
+      ],
+      "callbacks": [],
+      "settings": [
+        "Lcom/tencent/smtt/sdk/WebSettings;->setJavaScriptEnabled(Z)V = [true]",
+        "WebSettings.setAllowFileAccess(true)",
+        "WebSettings.setDomStorageEnabled(...)"
+      ]
+    }
+  },
+  "com.tencent.weishi": {
+    "com.tencent.oscar.module.webview.WebviewBaseActivity": {
+      "bridges": [
+        "CommonModule.getDeviceInfo(Promise)",
+        "WebViewPluginEngine.handleJsbridge(String,WebView)"
+      ],
+      "callbacks": [
+        "CustomWebChromeClient.onJsPrompt"
+      ],
+      "settings": []
+    }
+  },
+  "ctrip.android.view": {
+    "ctrip.android.view.h5v2.view.H5Container": {
+      "bridges": [
+        "H5 plugin bridge set",
+        "Lctrip/android/view/h5v2/plugin/H5FilePlugin;",
+        "Lctrip/android/view/h5v2/plugin/H5FilePlugin;->getSanboxRootPath(Ljava/lang/String;)V",
+        "Lctrip/android/view/h5v2/plugin/H5PipePlugin;",
+        "Lctrip/android/view/h5v2/plugin/H5PipePlugin;->sendH5PipeRequest(Ljava/lang/String;)V",
+        "Lctrip/android/view/h5v2/plugin/H5UserPlugin;",
+        "Lctrip/android/view/h5v2/plugin/H5UserPlugin;->initMemberH5Info(Ljava/lang/String;)V"
+      ],
+      "callbacks": [
+        "Lctrip/android/view/h5v2/view/e;->d()",
+        "Lctrip/android/view/h5v2/view/e;->f()",
+        "Lctrip/android/view/h5v2/view/e;->n(Landroid/webkit/WebView;Ljava/lang/String;)",
+        "Lctrip/android/view/h5v2/view/e;->o(Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;)",
+        "Lctrip/android/view/h5v2/view/e;->p(Landroid/webkit/WebResourceResponse;)",
+        "Lctrip/android/view/h5v2/view/e;->shouldInterceptRequest(Landroid/webkit/WebView;Landroid/webkit/WebResourceRequest;)Landroid/webkit/WebResourceResponse;"
+      ],
+      "settings": [
+        "Landroid/webkit/WebSettings;->setAllowContentAccess(Z)V = [true]",
+        "Landroid/webkit/WebSettings;->setAllowFileAccess(Z)V = [true]",
+        "Landroid/webkit/WebSettings;->setMixedContentMode(I)V = [\"0\"]"
+      ]
+    }
+  }
+}

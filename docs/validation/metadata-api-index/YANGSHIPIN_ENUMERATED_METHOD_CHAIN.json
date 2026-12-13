@@ -1,0 +1,16 @@
+{
+  "source_root": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/ysp-1/sources",
+  "files": {
+    "com/tencent/videolite/android/business/webview/interact/H5InteractView.java": "beb1e11976fcb70d85e3824aa0e2cf8a93c118f78699308ddb43212bead5a913",
+    "com/tencent/qqlive/module/jsapi/api/JsCallJava.java": "2a698c74e8f5e04b2957aaf86f08bf02acb4a17638e20a7424c5f6c65d7e2af8",
+    "com/tencent/qqlive/module/jsapi/webclient/mtt/MttInjectedChromeClient.java": "303fe48689ec69d7d863fe04500a76e64a0f3eb761ea3477eb4ebb71f1c80fbd"
+  },
+  "chain": [
+    "H5InteractView.getJsApiImpl creates/caches BusinessCommonJSApi",
+    "JsCallJava constructor captures jsApi and calls genInjectJS",
+    "genInjectJS enumerates getMethods, checks public flag and supported argument encoding, gates JsApiMethod/OldVersionJsApiMethod/UnicomJsApiMethod, caches Method by encoded name",
+    "JavaScriptInterface.invoke forwards to mJsCallJava.call with its WebView",
+    "call reads same Method map and invokes jsApi directly or via Runnable"
+  ],
+  "limitation": "This source chain does not alone prove current report instance binding. A general model must preserve enumeration target, annotation gates, name/argument encoding, Method-map identity and installed WebView ownership."
+}

@@ -1,0 +1,546 @@
+{
+  "apk_sha256": "199a194170a2fcb7e3d9261b77deaaa1d803289fc627c9f75bc68af8652a70d5",
+  "apk": "test/apks/txws-patched.apk",
+  "requested": [
+    "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;",
+    "Lcom/tencent/wesee/module/CommonModule;",
+    "Lcom/tencent/weishi/module/webview/plugin/WebViewPluginEngine;"
+  ],
+  "classes": [
+    {
+      "type": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;",
+      "parent": "Ljava/lang/Object;",
+      "methods": [
+        {
+          "flags": 65537,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;-><init>(Lcom/tencent/mobileqq/webviewplugin/DefaultPluginRuntime;)V",
+          "annotations": []
+        },
+        {
+          "flags": 2,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->combine([Ljava/lang/String;)Ljava/lang/String;",
+          "annotations": []
+        },
+        {
+          "flags": 2,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->createPlugin(Lcom/tencent/mobileqq/webviewplugin/PluginInfo;)Lcom/tencent/mobileqq/webviewplugin/WebViewPlugin;",
+          "annotations": []
+        },
+        {
+          "flags": 2,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->getArgs([Ljava/lang/String;)[Ljava/lang/String;",
+          "annotations": []
+        },
+        {
+          "flags": 2,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->getStackTrace()Ljava/lang/String;",
+          "annotations": []
+        },
+        {
+          "flags": 2,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->getWebViewPlugin(Ljava/lang/String;)Lcom/tencent/mobileqq/webviewplugin/WebViewPlugin;",
+          "annotations": []
+        },
+        {
+          "flags": 2,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->handleJsRequest(Lcom/tencent/mobileqq/webviewplugin/WebViewPlugin;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)Z",
+          "annotations": []
+        },
+        {
+          "flags": 2,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->handleJsRequestByPlugin(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/tencent/mobileqq/webviewplugin/WebViewPlugin;)Z",
+          "annotations": []
+        },
+        {
+          "flags": 2,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->handleJsbridge(Ljava/lang/String;Lcom/tencent/smtt/sdk/WebView;)Z",
+          "annotations": []
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->canHandleJsRequest(Ljava/lang/String;)Z",
+          "annotations": []
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->getPluginByIndex(I)Lcom/tencent/mobileqq/webviewplugin/WebViewPlugin;",
+          "annotations": []
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->getPluginIndex(Lcom/tencent/mobileqq/webviewplugin/WebViewPlugin;)I",
+          "annotations": []
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->getRuntime()Lcom/tencent/mobileqq/webviewplugin/DefaultPluginRuntime;",
+          "annotations": []
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->handleBeforeLoad(Ljava/util/Map;)Z",
+          "annotations": [
+            {
+              "values": {
+                "value": [
+                  "(",
+                  "Ljava/util/Map<",
+                  "Ljava/lang/String;",
+                  "Ljava/lang/Object;",
+                  ">;)Z"
+                ]
+              },
+              "type": "Ldalvik/annotation/Signature;",
+              "visibility": 2
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->handleError(Ljava/lang/String;II)Z",
+          "annotations": []
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->handleEvent(Ljava/lang/String;I)Ljava/lang/Object;",
+          "annotations": []
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->handleEvent(Ljava/lang/String;ILjava/util/Map;)Z",
+          "annotations": [
+            {
+              "values": {
+                "value": [
+                  "(",
+                  "Ljava/lang/String;",
+                  "I",
+                  "Ljava/util/Map<",
+                  "Ljava/lang/String;",
+                  "Ljava/lang/Object;",
+                  ">;)Z"
+                ]
+              },
+              "type": "Ldalvik/annotation/Signature;",
+              "visibility": 2
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->handleRequest(Ljava/lang/String;)Z",
+          "annotations": []
+        },
+        {
+          "flags": 4,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->initPlugin(Lcom/tencent/mobileqq/webviewplugin/WebViewPlugin;)V",
+          "annotations": []
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->insertPlugin([Lcom/tencent/mobileqq/webviewplugin/PluginInfo;)V",
+          "annotations": []
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/mobileqq/webviewplugin/WebViewPluginEngine;->onDestroy()V",
+          "annotations": []
+        }
+      ],
+      "flags": 1
+    },
+    {
+      "type": "Lcom/tencent/weishi/module/webview/plugin/WebViewPluginEngine;",
+      "parent": "Ljava/lang/Object;",
+      "methods": [
+        {
+          "flags": 65544,
+          "signature": "Lcom/tencent/weishi/module/webview/plugin/WebViewPluginEngine;-><clinit>()V",
+          "annotations": []
+        },
+        {
+          "flags": 65537,
+          "signature": "Lcom/tencent/weishi/module/webview/plugin/WebViewPluginEngine;-><init>(Lcom/tencent/weishi/module/webview/plugin/WebViewRuntime;)V",
+          "annotations": []
+        },
+        {
+          "flags": 18,
+          "signature": "Lcom/tencent/weishi/module/webview/plugin/WebViewPluginEngine;->checkSchema(Ljava/lang/String;Ljava/lang/String;)Z",
+          "annotations": []
+        },
+        {
+          "flags": 17,
+          "signature": "Lcom/tencent/weishi/module/webview/plugin/WebViewPluginEngine;->handleEvent(Lcom/tencent/weishi/module/webview/plugin/WebViewEvent;)V",
+          "annotations": []
+        },
+        {
+          "flags": 17,
+          "signature": "Lcom/tencent/weishi/module/webview/plugin/WebViewPluginEngine;->handleJsRequest(Ljava/lang/String;Ljava/lang/String;)Z",
+          "annotations": []
+        },
+        {
+          "flags": 17,
+          "signature": "Lcom/tencent/weishi/module/webview/plugin/WebViewPluginEngine;->handleRequest(Ljava/lang/String;)Z",
+          "annotations": []
+        },
+        {
+          "flags": 17,
+          "signature": "Lcom/tencent/weishi/module/webview/plugin/WebViewPluginEngine;->onDestroy()V",
+          "annotations": []
+        },
+        {
+          "flags": 17,
+          "signature": "Lcom/tencent/weishi/module/webview/plugin/WebViewPluginEngine;->registerPlugins(Ljava/util/List;)V",
+          "annotations": [
+            {
+              "values": {
+                "value": [
+                  "(",
+                  "Ljava/util/List<",
+                  "+",
+                  "Lcom/tencent/weishi/module/webview/plugin/WebViewPlugin;",
+                  ">;)V"
+                ]
+              },
+              "type": "Ldalvik/annotation/Signature;",
+              "visibility": 2
+            }
+          ]
+        }
+      ],
+      "flags": 17
+    },
+    {
+      "type": "Lcom/tencent/wesee/module/CommonModule;",
+      "parent": "Lcom/tencent/mtt/hippy/modules/nativemodules/HippyNativeModuleBase;",
+      "methods": [
+        {
+          "flags": 65537,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;-><init>(Lcom/tencent/mtt/hippy/HippyEngineContext;)V",
+          "annotations": []
+        },
+        {
+          "flags": 4105,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->a(Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": []
+        },
+        {
+          "flags": 4105,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->b(Ljava/lang/String;Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": []
+        },
+        {
+          "flags": 4105,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->c(Lcom/tencent/wesee/module/CommonModule;Ljava/lang/String;Lcom/tencent/mtt/hippy/modules/Promise;Landroid/content/Context;)V",
+          "annotations": []
+        },
+        {
+          "flags": 2,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->createQRCode(Lcom/tencent/mtt/hippy/modules/Promise;Ljava/lang/String;ILandroid/graphics/Bitmap;)V",
+          "annotations": []
+        },
+        {
+          "flags": 4105,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->d(Lcom/tencent/wesee/module/CommonModule;Ljava/lang/String;ILcom/tencent/mtt/hippy/modules/Promise;Ljava/lang/String;I)V",
+          "annotations": []
+        },
+        {
+          "flags": 4105,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->e(Lcom/tencent/wesee/module/CommonModule;Lcom/tencent/mtt/hippy/common/HippyMap;Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": []
+        },
+        {
+          "flags": 4105,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->f(Ljava/lang/String;ILandroid/graphics/Bitmap;Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": []
+        },
+        {
+          "flags": 2,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->getCurrentFeedId()Ljava/lang/String;",
+          "annotations": []
+        },
+        {
+          "flags": 2,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->handlePermissionResult(Ljava/util/Map;)V",
+          "annotations": [
+            {
+              "values": {
+                "value": [
+                  "(",
+                  "Ljava/util/Map<",
+                  "Ljava/lang/String;",
+                  "Ljava/lang/Object;",
+                  ">;)V"
+                ]
+              },
+              "type": "Ldalvik/annotation/Signature;",
+              "visibility": 2
+            }
+          ]
+        },
+        {
+          "flags": 2,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->pushRealTimeDataInEnvironment(Ljava/util/Map;)V",
+          "annotations": []
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->backAlertContent(Lcom/tencent/mtt/hippy/common/HippyMap;Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": [
+            {
+              "values": {
+                "name": "backAlertContent"
+              },
+              "type": "Lcom/tencent/mtt/hippy/annotation/HippyMethod;",
+              "visibility": 1
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->callback(Lcom/tencent/mtt/hippy/common/HippyMap;Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": [
+            {
+              "values": {
+                "name": "callback"
+              },
+              "type": "Lcom/tencent/mtt/hippy/annotation/HippyMethod;",
+              "visibility": 1
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->checkAppInstalled(Ljava/lang/String;Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": [
+            {
+              "values": {
+                "name": "checkAppInstalled"
+              },
+              "type": "Lcom/tencent/mtt/hippy/annotation/HippyMethod;",
+              "visibility": 1
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->doCallback(Lcom/tencent/mtt/hippy/common/HippyMap;Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": []
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->gestureDisable(Lcom/tencent/mtt/hippy/common/HippyMap;Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": [
+            {
+              "values": {
+                "name": "gestureDisable"
+              },
+              "type": "Lcom/tencent/mtt/hippy/annotation/HippyMethod;",
+              "visibility": 1
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->getDeviceInfo(Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": [
+            {
+              "values": {
+                "name": "getDeviceInfo"
+              },
+              "type": "Lcom/tencent/mtt/hippy/annotation/HippyMethod;",
+              "visibility": 1
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->getEnvironment(Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": [
+            {
+              "values": {
+                "name": "getEnvironment"
+              },
+              "type": "Lcom/tencent/mtt/hippy/annotation/HippyMethod;",
+              "visibility": 1
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->getGUID(Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": [
+            {
+              "values": {
+                "name": "getGUID"
+              },
+              "type": "Lcom/tencent/mtt/hippy/annotation/HippyMethod;",
+              "visibility": 1
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->getHostID(Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": [
+            {
+              "values": {
+                "name": "getHostID"
+              },
+              "type": "Lcom/tencent/mtt/hippy/annotation/HippyMethod;",
+              "visibility": 1
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->getQRCode(Lcom/tencent/mtt/hippy/common/HippyMap;Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": [
+            {
+              "values": {
+                "name": "getQRCode"
+              },
+              "type": "Lcom/tencent/mtt/hippy/annotation/HippyMethod;",
+              "visibility": 1
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->getQua(Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": [
+            {
+              "values": {
+                "name": "getQua"
+              },
+              "type": "Lcom/tencent/mtt/hippy/annotation/HippyMethod;",
+              "visibility": 1
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->getSDKVersion(Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": [
+            {
+              "values": {
+                "name": "getSDKVersion"
+              },
+              "type": "Lcom/tencent/mtt/hippy/annotation/HippyMethod;",
+              "visibility": 1
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->getScreenHeight(Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": [
+            {
+              "values": {
+                "name": "getScreenHeight"
+              },
+              "type": "Lcom/tencent/mtt/hippy/annotation/HippyMethod;",
+              "visibility": 1
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->log(Lcom/tencent/mtt/hippy/common/HippyMap;)V",
+          "annotations": [
+            {
+              "values": {
+                "name": "log"
+              },
+              "type": "Lcom/tencent/mtt/hippy/annotation/HippyMethod;",
+              "visibility": 1
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->notify(ILjava/util/Map;)Ljava/lang/Object;",
+          "annotations": [
+            {
+              "values": {
+                "value": [
+                  "(I",
+                  "Ljava/util/Map<",
+                  "Ljava/lang/String;",
+                  "Ljava/lang/Object;",
+                  ">;)",
+                  "Ljava/lang/Object;"
+                ]
+              },
+              "type": "Ldalvik/annotation/Signature;",
+              "visibility": 2
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->report(Ljava/lang/String;)V",
+          "annotations": [
+            {
+              "values": {
+                "name": "report"
+              },
+              "type": "Lcom/tencent/mtt/hippy/annotation/HippyMethod;",
+              "visibility": 1
+            }
+          ]
+        },
+        {
+          "flags": 129,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->requestPermission(Lcom/tencent/wesee/entity/PermissionResultAction;[Ljava/lang/String;)V",
+          "annotations": []
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->saveImageToPhotoAlbum(Ljava/lang/String;Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": [
+            {
+              "values": {
+                "name": "saveImageToPhotoAlbum"
+              },
+              "type": "Lcom/tencent/mtt/hippy/annotation/HippyMethod;",
+              "visibility": 1
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->setModuleView(Lcom/tencent/wesee/module/uimodule/IHippyViewWrapper;)V",
+          "annotations": []
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->share(Lcom/tencent/mtt/hippy/common/HippyMap;Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": [
+            {
+              "values": {
+                "name": "share"
+              },
+              "type": "Lcom/tencent/mtt/hippy/annotation/HippyMethod;",
+              "visibility": 1
+            }
+          ]
+        },
+        {
+          "flags": 1,
+          "signature": "Lcom/tencent/wesee/module/CommonModule;->viewToImage(Lcom/tencent/mtt/hippy/modules/Promise;)V",
+          "annotations": [
+            {
+              "values": {
+                "name": "viewToImage"
+              },
+              "type": "Lcom/tencent/mtt/hippy/annotation/HippyMethod;",
+              "visibility": 1
+            }
+          ]
+        }
+      ],
+      "flags": 1
+    }
+  ]
+}

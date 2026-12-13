@@ -14,8 +14,14 @@ public class CompactReportTest {
         ]}]}
         """).getAsJsonObject();
         JsonObject compact=CompactReport.project(full),counts=compact.getAsJsonObject("counts");
-        if(counts.get("webviews").getAsInt()!=2||counts.get("bridges").getAsInt()!=2||counts.get("settings").getAsInt()!=2||counts.get("callbacks").getAsInt()!=1)throw new AssertionError(compact);
-        String text=compact.toString();if(!text.contains("\"parameters\":[true]")||!text.contains("\"alternatives\":[\"1\",\"2\"]")||!text.contains("Ltest/Other;"))throw new AssertionError(text);
+        if(counts.get("webviews").getAsInt()!=1||counts.get("bridges").getAsInt()!=2||counts.get("settings").getAsInt()!=2||counts.get("callbacks").getAsInt()!=1)throw new AssertionError(compact);
+        JsonObject view=compact.getAsJsonArray("activities").get(0).getAsJsonObject().getAsJsonArray("webviews").get(0).getAsJsonObject();
+        if(view.get("merged_count").getAsInt()!=2 || !view.get("bridges").equals(JsonParser.parseString("""
+            ["Ltest/Bridge;","Ltest/Other;"]
+            """)))throw new AssertionError(view);
+        var settings=view.getAsJsonArray("settings");
+        if(!settings.get(0).getAsString().endsWith(" = [true]") ||
+           !settings.get(1).getAsString().endsWith(" = [{\"alternatives\":[\"1\",\"2\"]},null]"))throw new AssertionError(settings);
         Path dir=Files.createTempDirectory("compact-report-test");
         long priorNanos=Main.reportWriteNanos,priorFiles=Main.reportWrites,started=System.nanoTime();
         Main.write(dir.resolve("capabilities.json"),full);
@@ -24,19 +30,16 @@ public class CompactReportTest {
         if(Main.reportWrites-priorFiles!=3)throw new AssertionError("Report file count differs");
         if(!JsonParser.parseString(Files.readString(dir.resolve("capabilities.compact.json"))).equals(compact))throw new AssertionError("projection differs");
         String formatted=Files.readString(dir.resolve("capabilities.compact.json"));
-        if(!formatted.contains("\"Ltest/Bridge;\": [\"go()V\"]") ||
-           !formatted.contains("\"counts\": {\"activities\":1,") ||
-           formatted.lines().filter(line->line.contains("\"parameters\":[")).count()!=2)
-            throw new AssertionError("Expected inline counts, signatures and one line per setting");
-        JsonArray input=JsonParser.parseString("""
-          ["Lx/A;","Lx/A;->f()V","Lx/A;->f(I)V","Lx/B;","unknown"]
-          """).getAsJsonArray();
-        if(!CompactReport.byClass(input).equals(JsonParser.parseString("""
-          {"Lx/A;":[null,"f()V","f(I)V"],"Lx/B;":[],"unknown":[]}
-          """)))throw new AssertionError("Overloads or bare signatures lost");
-        if(!formatted.contains("\"Ltest/Client;\": [\"onPageFinished()V\"]"))throw new AssertionError("Callback grouping");
+        if(formatted.indexOf("\"methods\"")<formatted.indexOf("\"activities\"") ||
+           !compact.get("methods").equals(JsonParser.parseString("""
+              {"Ltest/Bridge;":["go()V"],"Ltest/Other;":[]}
+              """)))throw new AssertionError(formatted);
+        if(!compact.get("callback_methods").equals(JsonParser.parseString("""
+            {"unknown":[["Ltest/Client;->onPageFinished()V"]]}
+            """)))throw new AssertionError("Missing implementation should retain member owner");
+        checkVariants();
         JsonObject countOnly=CompactReport.countsOnly(compact);
-        if(!countOnly.get("counts").equals(compact.get("counts"))||countOnly.toString().contains("->"))throw new AssertionError("counts-only leaks methods or changes totals");
+        if(!countOnly.get("counts").equals(compact.get("counts"))||countOnly.has("methods")||countOnly.has("callback_methods")||countOnly.toString().contains("->"))throw new AssertionError("counts-only leaks methods or changes totals");
         if(!JsonParser.parseString(Files.readString(dir.resolve("capabilities.counts.json"))).equals(countOnly))throw new AssertionError("counts projection differs");
         if(!Files.readString(dir.resolve("capabilities.counts.json")).contains("\n  "))throw new AssertionError("counts not formatted");
         JsonArray shuffled=JsonParser.parseString("""
@@ -53,11 +56,41 @@ public class CompactReportTest {
         hostCopy.addProperty("activity","test.Higher");hostCopy.getAsJsonArray("facts").add(hostCopy.getAsJsonArray("facts").get(2).deepCopy());
         JsonObject extra=hostCopy.getAsJsonArray("facts").get(6).getAsJsonObject();extra.addProperty("implementation","test.Extra");
         full.getAsJsonArray("activities").add(hostCopy);
-        JsonArray sortedHosts=CompactReport.project(full).getAsJsonArray("activities");
+        extra.add("members",JsonParser.parseString("""
+            [{"signature":"Ltest/Bridge;->go(I)V"}]
+            """));
+        JsonObject combined=CompactReport.project(full);
+        if(combined.getAsJsonObject("methods").getAsJsonArray("Ltest/Bridge;").size()!=2)
+            throw new AssertionError("Global overloads lost");
+        JsonArray sortedHosts=combined.getAsJsonArray("activities");
+        if(sortedHosts.get(1).getAsJsonObject().getAsJsonObject("counts").get("bridges").getAsInt()!=2)
+            throw new AssertionError("Global union leaked into host totals");
         if(!sortedHosts.get(0).getAsJsonObject().get("signature").getAsString().equals("Ltest/Higher;"))throw new AssertionError("host sort");
         JsonArray sortedViews=sortedHosts.get(1).getAsJsonObject().getAsJsonArray("webviews");
         if(sortedViews.get(0).getAsJsonObject().getAsJsonObject("counts").get("callbacks").getAsInt()!=1)throw new AssertionError("view sort");
         if(CompactReport.project(new JsonObject()).getAsJsonArray("activities").size()!=0)throw new AssertionError();
         System.out.println("CompactReportTest PASS: receiver isolation, deduplication, settings parameters, union, unknown, fallback, counts, atomic export.");
+    }
+    static void checkVariants(){
+        JsonObject result=CompactReport.project(JsonParser.parseString("""
+          {"activities":[
+           {"activity":"a.A","facts":[
+            {"kind":"callback","implementation":"a.Sub","webview":{"type":"a.View","id":"1"},"members":[{"signature":"La/Base;->f()V"}]},
+            {"kind":"callback","implementation":"a.Sub","webview":{"type":"a.View","id":"2"},"members":[{"signature":"La/Base;->f()V"}]},
+            {"kind":"callback","implementation":"a.Other","webview":{"type":"a.View","id":"2"},"members":[]}]},
+           {"activity":"a.B","facts":[
+            {"kind":"callback","implementation":"a.Sub","webview":{"type":"a.View","id":"3"},"members":[{"signature":"La/Sub;->g()V"}]},
+            {"kind":"callback","implementation":"a.Other","webview":{"type":"a.View","id":"3"},"members":[{"signature":"La/Base;->g()V"}]}]}
+          ]}
+          """).getAsJsonObject());
+        if(!result.get("callback_methods").equals(JsonParser.parseString("""
+            {"La/Sub;":[["La/Base;->f()V"],["La/Sub;->g()V"]],"La/Other;":[[],["La/Base;->g()V"]]}
+            """)))throw new AssertionError(result);
+        for(int i=0;i<2;i++){
+            var view=result.getAsJsonArray("activities").get(i).getAsJsonObject().getAsJsonArray("webviews").get(0).getAsJsonObject();
+            if(view.getAsJsonObject("counts").get("callbacks").getAsInt()!=2)throw new AssertionError(view);
+            for(String key:java.util.List.of("La/Sub;","La/Other;"))
+                if(!view.getAsJsonObject("callbacks").get(key).toString().equals("["+i+"]"))throw new AssertionError(view);
+        }
     }
 }

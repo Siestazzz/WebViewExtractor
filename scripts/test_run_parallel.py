@@ -1,8 +1,18 @@
 import pathlib
 import unittest
-from run_parallel import command,validate_limits
+import tempfile
+from run_parallel import command,validate_limits,snapshot_jar
 
 class BenchmarkLimitsTest(unittest.TestCase):
+    def test_snapshot_survives_source_rebuild(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory);source=root/'build.jar';out=root/'run';out.mkdir()
+            source.write_bytes(b'original jar')
+            snapshot=snapshot_jar(source,out)
+            source.write_bytes(b'new build')
+            self.assertEqual(snapshot.read_bytes(),b'original jar')
+            self.assertNotEqual(source.stat().st_ino,snapshot.stat().st_ino)
+
     def test_deadline_order(self):
         for limits in [(180,175,178),(0,175,178),(180,180,180),(-1,175,178)]:
             with self.assertRaises(ValueError):validate_limits(*limits)

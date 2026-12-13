@@ -49,11 +49,11 @@ final class ReflectionProtocols {
   boolean result=reachable(id,new HashSet<>(),0);if(!expired())reachability.put(id,result);return result;
  }
  boolean reachable(String id,Set<String> seen,int depth){
-  if(expired())return false;Method method=index.methods.get(id);if(method!=null&&!plans(method).isEmpty())return true;
+  if(expired())return false;Method method=index.methods.get(id);if(method!=null&&(!plans(method).isEmpty()||index.calls.getOrDefault(id,Set.of()).contains(INVOKE)&&EnumeratedMethodRegistrations.dispatch(method,flow.summary(method),index)))return true;
   if(depth>=8||seen.size()>=128){gap("transport_reachability_budget:"+id);return false;}if(!seen.add(id))return false;
   for(String target:index.calls.getOrDefault(id,Set.of()))if(reachable(target,seen,depth+1))return true;return false;
  }
- boolean carrier(String type){for(Method method:index.byClass.getOrDefault(type,List.of()))if(!plans(method).isEmpty())return true;return false;}
+ boolean carrier(String type){for(Method method:index.byClass.getOrDefault(type,List.of()))if(!plans(method).isEmpty()||index.calls.getOrDefault(CapabilityIndex.key(method),Set.of()).contains(INVOKE)&&EnumeratedMethodRegistrations.dispatch(method,flow.summary(method),index))return true;return false;}
  void discoverFields(){
   if(fieldsDiscovered)return;fieldsDiscovered=true;
   // Every accepted dispatch certificate contains this exact Method.invoke call.
@@ -112,7 +112,9 @@ final class ReflectionProtocols {
    while(!pending.isEmpty()){deadlineCheck.run();int node=pending.remove();if(node==blocked||!seen.add(node))continue;if(node==target)return true;pending.addAll(edges.get(node));}return false;
   }
   boolean dominates(int offset,int target){Integer start=positions.get(offset),end=positions.get(target);return start!=null&&end!=null&&reaches(0,end,-1)&&!reaches(0,end,start);}
-  boolean gates(int annotationOffset,int invokeOffset){
+  boolean gates(int annotationOffset,int invokeOffset){return gates(annotationOffset,invokeOffset,false);}
+  boolean gatesWithinIteration(int annotationOffset,int invokeOffset){return gates(annotationOffset,invokeOffset,true);}
+  private boolean gates(int annotationOffset,int invokeOffset,boolean perIteration){
    Integer annotation=positions.get(annotationOffset),invoke=positions.get(invokeOffset);if(annotation==null||invoke==null||annotation+1>=instructions.size())return false;
    var move=instructions.get(annotation+1);if(!move.getOpcode().name.startsWith("move-result")||!(move instanceof OneRegisterInstruction first))return false;
    Set<Integer> registers=new HashSet<>();registers.add(first.getRegisterA());
@@ -121,7 +123,7 @@ final class ReflectionProtocols {
     if((op.equals("if-eqz")||op.equals("if-nez"))&&instruction instanceof OneRegisterInstruction register&&registers.contains(register.getRegisterA())&&instruction instanceof OffsetInstruction jump){
      Integer target=positions.get(offsets.get(i)+jump.getCodeOffset());int fall=i+1;if(target==null||fall>=instructions.size())return false;
      int positive=op.equals("if-eqz")?fall:target,negative=op.equals("if-eqz")?target:fall;
-     return dominates(offsets.get(i),invokeOffset)&&reaches(positive,invoke,-1)&&!reaches(negative,invoke,i)&&!reaches(negative,invoke,-1);
+     return dominates(offsets.get(i),invokeOffset)&&reaches(positive,invoke,-1)&&!reaches(negative,invoke,i)&&(perIteration||!reaches(negative,invoke,-1));
     }
     if(op.startsWith("if-")||op.startsWith("goto")||op.startsWith("invoke-")||op.startsWith("return"))return false;
     if(op.startsWith("move")&&instruction instanceof TwoRegisterInstruction register){if(registers.contains(register.getRegisterB()))registers.add(register.getRegisterA());else registers.remove(register.getRegisterA());}

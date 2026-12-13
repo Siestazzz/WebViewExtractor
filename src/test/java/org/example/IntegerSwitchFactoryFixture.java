@@ -29,6 +29,10 @@ final class IntegerSwitchFactoryFixture {
    for(int n=1;n<=13;n++)select(engine,job,h,n);
    if(!select(engine,job,h,14).kind().equals("unknown")||engine.flow.refined!=16||index.diagnostics.stream().noneMatch(v->v.startsWith("summary_refinement_budget:")))throw new AssertionError("Shared16variant fallback changed");
    if(!select(engine,job,h,130).type().equals("switchfactory.Slot130"))throw new AssertionError("Existing specialized context lost at variant limit");
+   V one=IntegerConstants.resolve(IntegerConstants.BOX,List.of(V.literal("number","1")));
+   V nullable=union(one,V.literal("number","0"));
+   if(!IntegerConstants.resolve(IntegerConstants.UNBOX,List.of(nullable)).equals(V.literal("number","1")))throw new AssertionError("Null alternative poisoned normal unboxing result");
+   if(!IntegerConstants.resolve(IntegerConstants.UNBOX,List.of(union(one,V.of("unknown","java.lang.Integer","external")))).equals(UNKNOWN))throw new AssertionError("Unknown unboxing alternative suppressed");
    V zero=IntegerConstants.resolve(IntegerConstants.BOX,List.of(V.literal("number","0")));
    if(!Boolean.FALSE.equals(DexFlow.condition("if-eqz",zero,V.literal("number","0")))||!IntegerConstants.resolve(IntegerConstants.UNBOX,List.of(V.literal("java.lang.String","0"))).equals(UNKNOWN)||!IntegerConstants.resolve(IntegerConstants.UNBOX,List.of(V.literal("number","0"))).equals(UNKNOWN))throw new AssertionError("Boxed zero/string/null conflated");
    for(String mutation:List.of("put","clear","remove","putAll","alias","escape")){

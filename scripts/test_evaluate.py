@@ -44,7 +44,7 @@ class EvaluationTest(unittest.TestCase):
   member=dict(kind='callback',name='onPageFinished',normalized_signature='LClient;->onPageFinished(Landroid/webkit/WebView;Ljava/lang/String;)V')
   self.assertEqual(self.replay([g,member],[f])['metrics']['callback']['matched'],1)
  def test_unsupported_oracle_is_unscorable_even_without_candidate(self):
-  gold=[dict(kind='bridge_method',name='promptTarget',registration_name=None,normalized_signature='LTarget;->go()V'),dict(kind='setting',name='setJavaScriptEnabled',normalized_api='Landroid/webkit/WebSettings;->setJavaScriptEnabled(Z)V',value_kind='runtime_expression',value='remote.flag')]
+  gold=[dict(kind='bridge_method',name='promptTarget',registration_name=None,normalized_signature='LTarget;->go()V')]
   for g in gold:
    category='bridge' if g['kind']=='bridge_method' else 'setting'
    for facts in [[],[dict(kind='callback',members=[])]]:
@@ -53,6 +53,29 @@ class EvaluationTest(unittest.TestCase):
     self.assertEqual(r['metrics'][category]['unscorable'],1)
     self.assertEqual(r['missing'][0]['reason'],'unscorable_oracle')
     self.assertTrue(r['missing'][0]['scoring_limitation'])
+ def test_enum_union_exact_declaring_type(self):
+  api='Landroid/webkit/WebSettings;->setPluginState(Landroid/webkit/WebSettings$PluginState;)V'
+  g=dict(kind='setting',name='setPluginState',normalized_api=api,value_kind='enum',value='android.webkit.WebSettings.PluginState.ON')
+  enum=dict(kind='enum',id='Landroid/webkit/WebSettings$PluginState;->ON:Landroid/webkit/WebSettings$PluginState;')
+  f=dict(kind='setting',api=api,arguments=[{},dict(kind='union',args=[enum])])
+  self.assertEqual(self.replay([g],[f])['metrics']['setting']['matched'],1)
+  enum['id']='Lother/State;->ON:Lother/State;'
+  self.assertEqual(self.replay([g],[f])['metrics']['setting']['matched'],0)
+ def test_dynamic_parameters_require_binding_and_value_operand(self):
+  g=dict(kind='setting',name='setFlag',normalized_api='Landroid/webkit/WebSettings;->setFlag(Z)V',value_kind='runtime_expression')
+  f=dict(kind='setting',api=g['normalized_api'],binding_resolved=True,arguments=[{},dict(kind='unknown')],parameter_sources=[dict(kind='param',id='1')],values=['unknown'])
+  self.assertEqual(self.replay([g],[f])['metrics']['setting']['matched'],1)
+  for bad in [dict(f,binding_resolved=False),dict(f,arguments=[{}]),dict(f,parameter_sources=[])]:
+   self.assertEqual(self.replay([g],[bad])['metrics']['setting']['matched'],0)
+  self.assertEqual(self.replay([dict(g,value=True,value_kind='literal')],[f])['metrics']['setting']['matched'],0)
+  self.assertEqual(self.replay([dict(g,binding_status='unknown')],[f])['metrics']['setting']['matched'],0)
+ def test_fixed_exclusions_deduplicated_and_no_double_count(self):
+  g=dict(kind='setting',name='flag',value_kind='runtime_expression',binding_status='unknown')
+  r=self.replay([g,g,dict(g,name='second',binding_status='explicit',value_kind='literal')],[])
+  bounds=r['recall_bounds']['setting']
+  self.assertEqual(bounds['max_possible'],1)
+  self.assertEqual(bounds['required_for_80'],2)
+  self.assertEqual(r['metrics']['setting']['expected'],2)
  def test_inherited_callback_requires_source_concrete_client(self):
   # Sibling clients inherit the same body, but are distinct installed objects.
   g=dict(kind='callback',name='onPageFinished',implementation='InstalledChild',normalized_signature='LParent;->onPageFinished(Landroid/webkit/WebView;Ljava/lang/String;)V')

@@ -12,9 +12,11 @@ def scoring_limitation(g):
  if g['kind'] in ('bridge','bridge_method','message_handler'):
   registration=g.get('registration_name',g['name'] if g['kind']=='bridge' else None)
   if registration is None:return 'transport_identity_without_native_registration_not_supported'
- if g['kind']=='setting' and g.get('value_kind')=='runtime_expression':
-  return 'runtime_expression_equivalence_not_supported'
  return None
+def enum_values(value):
+ if value.get('kind')=='union':
+  return [item for child in value.get('args',[]) for item in enum_values(child)]
+ return [value]
 def match(g,f):
  constraint=g.get('webview_constraint')
  if constraint is not None:
@@ -29,7 +31,11 @@ def match(g,f):
   if not api:return None
   if f['api']!=api:return False
   raw=str(g.get('value'));val=raw.strip(); vk=g.get('value_kind')
-  if vk=='dynamic':return bool(f.get('arguments'))
+  if vk in ('dynamic','runtime_expression') and g.get('value') is None:
+   # Dynamic expectations still require a receiver bound to a WebView and
+   # an actual value operand. A receiver alone is not an argument value.
+   return f.get('binding_resolved') is True and len(f.get('arguments',[]))>=2 and bool(f.get('parameter_sources'))
+
   # String values (UA, paths, encoding) preserve case and significant whitespace.
   # A string spelling TRUE is not interchangeable with the boolean true.
   if '(Ljava/lang/String;)' in api or raw.startswith('"') and raw.endswith('"'):
@@ -39,7 +45,10 @@ def match(g,f):
   if val.startswith('"') and val.endswith('"'):val=val[1:-1]
   if vk=='enum' or re.fullmatch(r'(?:[A-Za-z_$][\w$]*\.)+[A-Z_]+',val):
    member=val.split('.')[-1]
-   return any('->'+member+':' in arg.get('id','') for arg in f.get('arguments',[]))
+   parameter=re.search(r'\((L[^;]+;)\)',api)
+   if not parameter:return False
+   expected=parameter[1]+'->'+member+':'+parameter[1]
+   return any(arg.get('id')==expected for value in f.get('arguments',[])[1:] for arg in enum_values(value))
   if val.lower() in ('true','false') or re.fullmatch(r'-?\d+',val) or str(g.get('value','')).startswith('"'):
    return val.lower() in [str(v).lower() for v in f.get('values',[])]
   if vk=='literal':return val.lower() in [str(v).lower() for v in f.get('values',[])]
@@ -84,6 +93,7 @@ for g in truth:
  else:unique[key]=g
 submetrics=collections.defaultdict(lambda:dict(expected=0,matched=0))
 unknown_surfaces=[];unconfirmed_oracle=[]
+fixed_exclusions=collections.defaultdict(collections.Counter)
 for g in unique.values():
  if g['kind']=='activity_binding' or g.get('activity') is None:continue
  if g.get('apk_sha256')!=r.get('apk_sha256'):raise SystemExit('APK hash mismatch; cannot compare')
@@ -96,7 +106,9 @@ for g in unique.values():
  submetrics[grain]['expected']+=1
  limitation=scoring_limitation(g)
  candidates=actual.get(g['activity'],[]);outcomes=[match(g,f) for f in candidates];matches=[f for f,m in zip(candidates,outcomes) if m is True]
- if unknown or limitation:matches=[]
+ if unknown or limitation:
+  matches=[]
+  fixed_exclusions[category][limitation or 'unknown_binding_status']+=1
  submetrics[grain]['matched']+=int(bool(matches))
  if matches:
   s['matched']+=1;s['explicit_matched']+=int(any(f.get('binding_status')=='explicit' for f in matches))
@@ -106,7 +118,11 @@ for g in unique.values():
 for s in submetrics.values():s['recall']=s['matched']/s['expected'] if s['expected'] else None
 for s in stats.values():s['recall']=s['matched']/s['expected'] if s['expected'] else None;s['explicit_recall']=s['explicit_matched']/s['expected'] if s['expected'] else None
 out=dict(oracle_sha256=hashlib.sha256(pathlib.Path(a.oracle).read_bytes()).hexdigest(),report_sha256=hashlib.sha256(pathlib.Path(a.report).read_bytes()).hexdigest(),unassigned_oracle_facts=sum(g.get('activity') is None for g in truth),oracle_file=a.oracle,apk_sha256=r.get('apk_sha256'),report_status=r['status'],metrics=stats,missing=failures,emitted_activities=len(actual),acceptance='unproven',note='Candidate-inclusive fact recall is measured; independent output ownership review and full oracle scope are still required.')
-out['scoring_version']=7
+# This upper bound covers only unconditional exclusions. Other rows may also be impossible.
+out['recall_bounds']={category:dict(fixed_exclusions=dict(fixed_exclusions[category]),
+ max_possible=s['expected']-sum(fixed_exclusions[category].values()),
+ required_for_80=(4*s['expected']+4)//5) for category,s in stats.items()}
+out['scoring_version']=8
 out['scorer_sha256']=hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
 scored=[g for g in unique.values() if g.get('activity') and g['kind']!='activity_binding' and g.get('positive_acceptance') is not False]
 constrained=sum(g.get('webview_constraint') is not None for g in scored)

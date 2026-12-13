@@ -5,12 +5,12 @@ import static org.example.DexFlow.*;
 
 /** Manifest Application entry and a read-only reachable static-object snapshot. */
 final class ApplicationBootstrap {
- record State(Map<String,V> heap,Map<String,Map<String,V>> maps,Map<String,Map<String,V>> arrays,Map<String,Set<V>> contents,Map<String,Long> lengths,Set<String> constructed,List<Map<String,Object>> facts,List<String> diagnostics,Set<String> constantMaps) {
-  static State empty(){return new State(Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Set.of(),List.of(),List.of(),Set.of());}
+ record State(FieldHeap.Snapshot heap,Map<String,Map<String,V>> maps,Map<String,Map<String,V>> arrays,Map<String,Set<V>> contents,Map<String,Long> lengths,Set<String> constructed,List<Map<String,Object>> facts,List<String> diagnostics,Set<String> constantMaps) {
+  static State empty(){return new State(FieldHeap.Snapshot.EMPTY,Map.of(),Map.of(),Map.of(),Map.of(),Set.of(),List.of(),List.of(),Set.of());}
   int entryCount(){return heap.size()+maps.values().stream().mapToInt(Map::size).sum()+arrays.values().stream().mapToInt(Map::size).sum()+contents.values().stream().mapToInt(Set::size).sum();}
   void install(CapabilityEngine.Host host){
    if(heap.isEmpty()&&maps.isEmpty()&&arrays.isEmpty()&&contents.isEmpty())return;
-   host.heap.putAll(heap);maps.forEach((key,value)->host.maps.put(key,new HashMap<>(value)));arrays.forEach((key,value)->host.arrays.put(key,new HashMap<>(value)));contents.forEach((key,value)->host.contents.put(key,new LinkedHashSet<>(value)));host.arrayLengths.putAll(lengths);host.constructed.addAll(constructed);host.constantMapSnapshots.addAll(constantMaps);
+   host.heap.installSnapshot(heap);maps.forEach((key,value)->host.maps.put(key,new HashMap<>(value)));arrays.forEach((key,value)->host.arrays.put(key,new HashMap<>(value)));contents.forEach((key,value)->host.contents.put(key,new LinkedHashSet<>(value)));host.arrayLengths.putAll(lengths);host.constructed.addAll(constructed);host.constantMapSnapshots.addAll(constantMaps);
 
   }
  }
@@ -22,7 +22,10 @@ final class ApplicationBootstrap {
   if((declaration.getAccessFlags()&1)==0||(declaration.getAccessFlags()&(0x200|0x400))!=0)return diagnosed("application_bootstrap_class_not_constructible:"+type);
   Method constructor=engine.idx.byClass.getOrDefault(type,List.of()).stream().filter(method->method.getName().equals("<init>")&&method.getParameterTypes().isEmpty()&&(method.getAccessFlags()&1)!=0&&method.getImplementation()!=null).findFirst().orElse(null);
   if(constructor==null)return diagnosed("application_bootstrap_public_noarg_constructor_missing:"+type);
-  V application=V.of("object",type,"application:"+engine.apk.packageName+":"+type);long finish=Math.min(engine.deadline,bootstrapStart+1_000_000_000L);
+  // A shared startup snapshot can replace repeated initialization in every host.
+  // Bound its share of the remaining APK budget so small runs still reach hosts.
+  long allowance=Math.min(8_000_000_000L,Math.max(0,engine.deadline-bootstrapStart)/12);
+  V application=V.of("object",type,"application:"+engine.apk.packageName+":"+type);long finish=Math.min(engine.deadline,bootstrapStart+allowance);
   long stop=executionDeadline(bootstrapStart,finish);host.localDeadline=stop;
   // Each exact lifecycle root is completed before the next, preserving attach-before-create.
   for(String shape:List.of("<init>()V","attachBaseContext(Landroid/content/Context;)V","onCreate()V")){
@@ -36,7 +39,7 @@ final class ApplicationBootstrap {
   }
   return snapshot(host,type,bootstrapStart,finish);
  }
- // Keep ten percent (at most 100 ms) of the existing one-second total for copying
+ // Keep ten percent (at most 100 ms) of the startup budget for copying
  // already executed static writes. Traversal exhaustion must not erase those writes.
  static long executionDeadline(long start,long finish){return finish-Math.min(100_000_000L,Math.max(0,finish-start)/10);}
  static State snapshot(CapabilityEngine.Host host,String type,long bootstrapStart,long stop){
@@ -67,8 +70,8 @@ final class ApplicationBootstrap {
   // Certificates are provenance, not a property inferred from the copied entries.
   // Only fully copied reachable maps whose local certificate is still valid qualify.
   Set<String> certificates=new HashSet<>(host.constantMapSnapshots);certificates.retainAll(maps.keySet());
-  return new State(Map.copyOf(heap),Map.copyOf(maps),Map.copyOf(arrays),Map.copyOf(contents),Map.copyOf(lengths),Set.copyOf(constructed),List.copyOf(facts),List.copyOf(diagnostics),Set.copyOf(certificates));
+  return new State(new FieldHeap.Snapshot(heap),Map.copyOf(maps),Map.copyOf(arrays),Map.copyOf(contents),Map.copyOf(lengths),Set.copyOf(constructed),List.copyOf(facts),List.copyOf(diagnostics),Set.copyOf(certificates));
  }
  static void collect(V value,Set<String> objects,Set<V> seen,CapabilityEngine.Host host){var queue=new ArrayDeque<V>();queue.add(value);while(!queue.isEmpty()){if(System.nanoTime()>=host.localDeadline||seen.size()>=12000){host.gaps.add("application_bootstrap_static_closure_budget");return;}V item=queue.remove();if(!seen.add(item))continue;if(Set.of("object","view","host","field_object").contains(item.kind()))objects.add(item.id());queue.addAll(item.args());}}
- static State diagnosed(String diagnostic){return new State(Map.of(),Map.of(),Map.of(),Map.of(),Map.of(),Set.of(),List.of(),List.of(diagnostic),Set.of());}
+ static State diagnosed(String diagnostic){return new State(FieldHeap.Snapshot.EMPTY,Map.of(),Map.of(),Map.of(),Map.of(),Set.of(),List.of(),List.of(diagnostic),Set.of());}
 }

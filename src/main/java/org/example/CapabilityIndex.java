@@ -13,9 +13,54 @@ final class CapabilityIndex {
     final Map<String,List<String>> platformParents=new HashMap<>();
     String platformSource="unavailable";
     final Map<String,Method> methods=new LinkedHashMap<>();
+    // dexlib definitions decode their strings on access. Keep only references to
+    // already indexed keys. Build before publishing the index to worker threads.
+    private final IdentityHashMap<MethodReference,String> methodIds=new IdentityHashMap<>();
+    String methodId(MethodReference method){
+        String id=methodIds.get(method);
+        return id!=null?id:key(method);
+    }
     final Map<String,Set<String>> callers=new HashMap<>(), calls=new HashMap<>();
     final Map<String,List<Method>> byClass=new HashMap<>();
     final Map<String,List<Method>> byShape=new HashMap<>();
+    // Constructor order checks use a fixed APK call graph. Never cache a host's
+    // deadline fallback, field contents or proof result in this shared index.
+    record MutationQuery(String method,String field){}
+    final Set<MutationQuery> mutationFree=java.util.concurrent.ConcurrentHashMap.newKeySet();
+    final Map<String,List<String>> mutationOverrides=new java.util.concurrent.ConcurrentHashMap<>();
+    // These templates depend only on the completed APK index and base summaries.
+    // Receiver fields and concrete argument bindings stay in each host's heap.
+    record ReceiverRelevance(boolean relevant,Set<String> diagnostics){}
+    final Map<String,ReceiverRelevance> receiverRelevance=new java.util.concurrent.ConcurrentHashMap<>();
+    final Map<String,Boolean> callbackCarrierTypes=new java.util.concurrent.ConcurrentHashMap<>();
+    final Set<String> pureCaptureConstructors=java.util.concurrent.ConcurrentHashMap.newKeySet();
+    final Map<String,StaticReflection.Reach> staticReflectionReachable=new java.util.concurrent.ConcurrentHashMap<>();
+    final Set<String> staticReflectionPotential=new HashSet<>();
+    boolean staticReflectionPotentialReady;
+    private volatile Map<String,Set<String>> hierarchyChildren;
+    private final Map<String,Set<String>> mutationDescendants=new java.util.concurrent.ConcurrentHashMap<>();
+    private Set<String> mutationDescendants(String owner){
+        Map<String,Set<String>> children=hierarchyChildren;
+        if(children==null)synchronized(this){
+            children=hierarchyChildren;
+            if(children==null)hierarchyChildren=children=HierarchyReachability.children(classes,platformParents);
+        }
+        final Map<String,Set<String>> graph=children;
+        return mutationDescendants.computeIfAbsent(owner,k->Set.copyOf(HierarchyReachability.descendants(graph,Set.of(k))));
+    }
+    List<String> mutationOverrides(Method method,String id){
+        if((method.getAccessFlags()&(8|16|2))!=0)return List.of();
+        return mutationOverrides.computeIfAbsent(id,unused->{
+            String owner=cls(method.getDefiningClass());
+            Set<String> descendants=mutationDescendants(owner);
+            List<String> targets=new ArrayList<>();
+            for(Method candidate:byShape.getOrDefault(shape(method),List.of())){
+                String type=cls(candidate.getDefiningClass());
+                if(!type.equals(owner)&&descendants.contains(type))targets.add(methodId(candidate));
+            }
+            return List.copyOf(targets);
+        });
+    }
     final Set<String> relevant=new HashSet<>(), seeds=new HashSet<>();
     final Set<String> classLiterals=new HashSet<>(), finalFields=new HashSet<>();
     final Map<String,Set<String>> referencedFields=new HashMap<>(), allocations=new HashMap<>(),fieldWriters=new HashMap<>();
@@ -57,15 +102,19 @@ final class CapabilityIndex {
     final Map<String,Set<String>> callbackEntries=new HashMap<>();
     record CustomCallback(String field,String contract,Set<String> dispatchedShapes){}
     final Map<String,CustomCallback> customCallbacks=new HashMap<>();
-    final Map<String,Boolean> subtypeCache=new java.util.concurrent.ConcurrentHashMap<>();
+    final Map<String,Set<String>> ancestorTypes=new java.util.concurrent.ConcurrentHashMap<>();
     final List<String> diagnostics=Collections.synchronizedList(new ArrayList<>());
     long instructions;
+    final Map<String,Double> discoverySeconds=new LinkedHashMap<>();
+    final Map<String,Double> indexStageSeconds=new LinkedHashMap<>();
+    final Map<String,Long> discoveryDecodedMethods=new LinkedHashMap<>();
     static String cls(String desc){return Util.className(desc);}
     static String key(MethodReference m){return m.getDefiningClass()+"->"+shape(m);}
     static String shape(MethodReference m){return m.getName()+"("+String.join("",m.getParameterTypes())+")"+m.getReturnType();}
     static String field(FieldReference f){return f.getDefiningClass()+"->"+f.getName()+":"+f.getType();}
     static String display(MethodReference m){return cls(m.getDefiningClass())+"."+m.getName()+"("+String.join(",",m.getParameterTypes().stream().map(Object::toString).toList())+"):"+m.getReturnType();}
     void read(Path apk,long deadline) throws Exception {
+        long stageStart=System.nanoTime();
         try{
             Path platforms=SootReader.androidJars();
             if(platforms!=null){
@@ -78,15 +127,19 @@ final class CapabilityIndex {
             }
             if(platformParents.isEmpty())diagnostics.add("platform_hierarchy_unavailable");
         }catch(java.io.IOException ex){diagnostics.add("platform_hierarchy_failed:"+ex.getClass().getSimpleName());}
+        indexStageSeconds.put("platform_hierarchy",(System.nanoTime()-stageStart)/1e9);stageStart=System.nanoTime();
         var container=DexFileFactory.loadDexContainer(apk.toFile(),Opcodes.getDefault());
         for(String name:container.getDexEntryNames())for(ClassDef c:container.getEntry(name).getDexFile().getClasses()){
             classes.put(cls(c.getType()),c);
             for(Field field:c.getFields())if((field.getAccessFlags()&16)!=0)finalFields.add(field(field));
             for(Method m:c.getMethods()){
-                methods.put(key(m),m); byClass.computeIfAbsent(cls(m.getDefiningClass()),k->new ArrayList<>()).add(m);
-                byShape.computeIfAbsent(shape(m),k->new ArrayList<>()).add(m);
+                String signature=shape(m),id=m.getDefiningClass()+"->"+signature;
+                methodIds.put(m,id);
+                methods.put(id,m); byClass.computeIfAbsent(cls(m.getDefiningClass()),k->new ArrayList<>()).add(m);
+                byShape.computeIfAbsent(signature,k->new ArrayList<>()).add(m);
             }
         }
+        indexStageSeconds.put("dex_symbols",(System.nanoTime()-stageStart)/1e9);stageStart=System.nanoTime();
         for(ClassDef c:classes.values())if((c.getAccessFlags()&0x200)!=0){
             String type=cls(c.getType());Set<String> shapes=new HashSet<>();for(Method m:c.getMethods())shapes.add(shape(m));
             if(type.startsWith("kotlin.")&&shapes.contains("getValue()Ljava/lang/Object;")&&shapes.contains("isInitialized()Z"))lazyContracts.add(type);
@@ -103,10 +156,15 @@ final class CapabilityIndex {
             if(f.getType().equals("Ljava/lang/Class;"))classValueCarriers.add(cls(c.getType()));
         }
         for(Method m:methods.values())if(m.getName().equals("invoke")&&m.getParameterTypes().isEmpty()&&(webview(cls(m.getReturnType()))||function0Type(cls(m.getDefiningClass()))))bindingObjects.add(cls(m.getDefiningClass()));
+        indexStageSeconds.put("carrier_types",(System.nanoTime()-stageStart)/1e9);stageStart=System.nanoTime();
+        // These classifications depend only on the fully loaded hierarchy during this
+        // pass. Keep the cache local: later discovery adds custom callback contracts.
+        Map<String,Integer> referenceKinds=new HashMap<>();
+        Map<String,Boolean> clientReferences=new HashMap<>();
         for(Method m:methods.values()){
             if(System.nanoTime()>deadline)throw new IllegalStateException("index_deadline");
             if(m.getImplementation()==null)continue;
-            String id=key(m); Set<String> refs=new HashSet<>(), fields=new HashSet<>();boolean sourceClientCallback=standardClientReference(m);
+            String id=key(m); Set<String> refs=new HashSet<>(), fields=new HashSet<>();boolean sourceClientCallback=clientReferences.computeIfAbsent(id,k->standardClientReference(m));
             try {for(Instruction i:m.getImplementation().getInstructions()){
                 instructions++;
                 if(i instanceof ReferenceInstruction rr){
@@ -115,10 +173,12 @@ final class CapabilityIndex {
                     if(i.getOpcode()==Opcode.NEW_INSTANCE&&rr.getReference() instanceof TypeReference tr)allocations.computeIfAbsent(id,k->new HashSet<>()).add(cls(tr.getType()));
                 }
                 if(i instanceof ReferenceInstruction r&&r.getReference() instanceof MethodReference target && i.getOpcode().name.startsWith("invoke-")){
-                    refs.add(key(target));
-                    if(kind(target)!=null)seeds.add(id);
-                    if(fragmentFactory(key(target))||pagerInstall(key(target))||FragmentTransactions.operation(key(target)))componentProtocols.add(id);
-                    if(!i.getOpcode().name.startsWith("invoke-static")&&!i.getOpcode().name.startsWith("invoke-super")&&!i.getOpcode().name.startsWith("invoke-direct")&&(standardClientReference(target)||sourceClientCallback&&shape(m).equals(shape(target))))clientDelegations.add(id);
+                    String targetId=key(target);refs.add(targetId);
+                    int classification=referenceKinds.computeIfAbsent(targetId,k->
+                        (kind(target)!=null?1:0)|(fragmentFactory(k)||pagerInstall(k)||FragmentTransactions.operation(k)?2:0));
+                    if((classification&1)!=0)seeds.add(id);
+                    if((classification&2)!=0)componentProtocols.add(id);
+                    if(!i.getOpcode().name.startsWith("invoke-static")&&!i.getOpcode().name.startsWith("invoke-super")&&!i.getOpcode().name.startsWith("invoke-direct")&&(clientReferences.computeIfAbsent(targetId,k->standardClientReference(target))||sourceClientCallback&&shape(m).equals(shape(target))))clientDelegations.add(id);
                 }
             }}catch(RuntimeException ex){diagnostics.add("method_index_failed:"+id+":"+ex.getClass().getSimpleName());}
             calls.put(id,refs);referencedFields.put(id,fields);
@@ -127,14 +187,35 @@ final class CapabilityIndex {
             }
             for(String ref:refs)callers.computeIfAbsent(ref,k->new HashSet<>()).add(id);
         }
+        referenceKinds.clear();clientReferences.clear();
+        indexStageSeconds.put("instruction_references",(System.nanoTime()-stageStart)/1e9);stageStart=System.nanoTime();
         // Resolve inherited calls to their actual implementation before reverse closure.
-        for(var e:new ArrayList<>(calls.entrySet()))for(String ref:new ArrayList<>(e.getValue())){
-            Method m=resolve(ref);if(m!=null){String target=key(m);e.getValue().add(target);callers.computeIfAbsent(target,k->new HashSet<>()).add(e.getKey());}
+        List<String> inherited=new ArrayList<>();
+        for(var e:calls.entrySet()){
+            inherited.clear();
+            for(String ref:e.getValue()){
+                if(methods.containsKey(ref))continue; // Exact edges already indexed above.
+                Method m=resolve(ref);
+                if(m!=null)inherited.add(key(m));
+            }
+            for(String target:inherited)if(e.getValue().add(target))
+                callers.computeIfAbsent(target,k->new HashSet<>()).add(e.getKey());
         }
-        discoverAroundClosures(deadline);
-        discoverKeyedRegistries(deadline);
-        discoverCustomCallbacks(deadline);
-        discoverMessageRegistries(deadline);
+        indexStageSeconds.put("inherited_calls",(System.nanoTime()-stageStart)/1e9);stageStart=System.nanoTime();
+        DexFlow discoveryFlow=new DexFlow(this,deadline);
+        long discoveryStart=System.nanoTime(),decodedBefore=discoveryFlow.decoded;
+        discoverAroundClosures(deadline,discoveryFlow);
+        recordDiscovery("around_closures",discoveryStart,decodedBefore,discoveryFlow);
+        discoveryStart=System.nanoTime();decodedBefore=discoveryFlow.decoded;
+        discoverKeyedRegistries(deadline,discoveryFlow);
+        recordDiscovery("keyed_registries",discoveryStart,decodedBefore,discoveryFlow);
+        discoveryStart=System.nanoTime();decodedBefore=discoveryFlow.decoded;
+        discoverCustomCallbacks(deadline,discoveryFlow);
+        recordDiscovery("custom_callbacks",discoveryStart,decodedBefore,discoveryFlow);
+        discoveryStart=System.nanoTime();decodedBefore=discoveryFlow.decoded;
+        discoverMessageRegistries(deadline,discoveryFlow);
+        recordDiscovery("message_registries",discoveryStart,decodedBefore,discoveryFlow);
+        indexStageSeconds.put("discovery",(System.nanoTime()-stageStart)/1e9);stageStart=System.nanoTime();
         for(var e:calls.entrySet())for(String ref:e.getValue())if(messageRegistries.containsKey(ref))seeds.add(e.getKey());
         // Abstract/interface dispatch candidates participate in reverse relevance, not just exact keys.
         for(Method implementation:methods.values()){
@@ -146,6 +227,7 @@ final class CapabilityIndex {
                     for(String caller:callers.getOrDefault(key(declaration),Set.of()))callers.computeIfAbsent(key(implementation),k->new HashSet<>()).add(caller);
             }
         }
+        indexStageSeconds.put("abstract_dispatch",(System.nanoTime()-stageStart)/1e9);stageStart=System.nanoTime();
         Map<String,Integer> seedDistance=new HashMap<>();ArrayDeque<String> local=new ArrayDeque<>(seeds);for(String seed:seeds)seedDistance.put(seed,0);
         while(!local.isEmpty()){String id=local.remove();int distance=seedDistance.get(id);if(distance>=3)continue;for(String caller:callers.getOrDefault(id,Set.of()))if(!seedDistance.containsKey(caller)){seedDistance.put(caller,distance+1);local.add(caller);}}
         Set<String> carriers=new HashSet<>();for(String seed:seeds){Method m=methods.get(seed);if(m!=null)carriers.add(cls(m.getDefiningClass()));}
@@ -156,6 +238,7 @@ final class CapabilityIndex {
             for(Method declaration:byShape.getOrDefault(shape(implementation),List.of()))if((!component(owner)||declaration.getImplementation()==null)&&!declaration.getDefiningClass().equals(implementation.getDefiningClass())&&subtype(owner,cls(declaration.getDefiningClass())))
                 for(String caller:callers.getOrDefault(key(declaration),Set.of()))callers.computeIfAbsent(key(implementation),k->new HashSet<>()).add(caller);
         }
+        indexStageSeconds.put("seed_neighborhood",(System.nanoTime()-stageStart)/1e9);stageStart=System.nanoTime();
         var queue=new ArrayDeque<>(seeds); relevant.addAll(seeds);
         for(String protocol:componentProtocols)if(!frameworkComponentImplementation(CapabilityEngine.owner(protocol))&&relevant.add(protocol))queue.add(protocol);
         while(!queue.isEmpty()) {
@@ -209,11 +292,26 @@ final class CapabilityIndex {
                 if(callback||component(owner)||scheduled(owner)&&(cm.getName().equals("run")||cm.getName().equals("call")))for(Method init:byClass.getOrDefault(owner,List.of()))if(init.getName().equals("<init>")&&relevant.add(key(init)))queue.add(key(init));
             }
         }
+        indexStageSeconds.put("relevance_closure",(System.nanoTime()-stageStart)/1e9);stageStart=System.nanoTime();
         for(String type:classes.keySet())if(aroundClosure(type)){Method run=resolve(CapabilityEngine.desc(type)+"->run([Ljava/lang/Object;)Ljava/lang/Object;");if(run!=null&&relevant.contains(key(run)))bindingObjects.add(type);}
+        var reflectionQueue=new ArrayDeque<String>();
+        for(String api:StaticReflection.APIS)for(String caller:callers.getOrDefault(api,Set.of()))if(staticReflectionPotential.add(caller))reflectionQueue.add(caller);
+        while(!reflectionQueue.isEmpty()){
+            if(System.nanoTime()>=deadline)throw new IllegalStateException("reflection_index_deadline");
+            String callee=reflectionQueue.remove();Method method=methods.get(callee);
+            if(method==null||method.getImplementation()==null||frameworkComponentImplementation(cls(method.getDefiningClass())))continue;
+            for(String caller:callers.getOrDefault(callee,Set.of()))if(staticReflectionPotential.add(caller))reflectionQueue.add(caller);
+        }
+        staticReflectionPotentialReady=true;
+        indexStageSeconds.put("reflection_negative_index",(System.nanoTime()-stageStart)/1e9);
     }
     // AspectJ keeps these runtime member names even when class names are obfuscated.
     // Discover contracts structurally inside the runtime namespace, never app host names.
-    void discoverAroundClosures(long deadline){
+    void recordDiscovery(String stage,long start,long decodedBefore,DexFlow flow){
+        discoverySeconds.put(stage,(System.nanoTime()-start)/1e9);
+        discoveryDecodedMethods.put(stage,(long)flow.decoded-decodedBefore);
+    }
+    void discoverAroundClosures(long deadline,DexFlow flow){
         for(String type:classes.keySet())if(type.startsWith("org.aspectj.runtime.internal.")){
             Method run=resolve(CapabilityEngine.desc(type)+"->run([Ljava/lang/Object;)Ljava/lang/Object;");
             Method link=byClass.getOrDefault(type,List.of()).stream().filter(m->m.getName().equals("linkClosureAndJoinPoint")&&(m.getParameterTypes().equals(List.of("I"))||m.getParameterTypes().isEmpty())).findFirst().orElse(null);
@@ -228,7 +326,6 @@ final class CapabilityIndex {
                 for(Method declaration:byShape.getOrDefault(shape(method),List.of()))if(joinPoint(cls(declaration.getDefiningClass())))proceedArgumentMethods.add(key(declaration));
             }
         }
-        DexFlow flow=new DexFlow(this,deadline);
         for(Method caller:methods.values()){
             if(System.nanoTime()>deadline)throw new IllegalStateException("aspectj_index_deadline");
             if(calls.getOrDefault(key(caller),Set.of()).stream().noneMatch(this::closureLink))continue;
@@ -246,8 +343,8 @@ final class CapabilityIndex {
     boolean closureLink(String id){return (id.contains("->linkClosureAndJoinPoint(I)")||id.contains("->linkClosureAndJoinPoint()"))&&aroundClosure(CapabilityEngine.owner(id));}
     boolean closureProceedArguments(String id){Method method=resolve(id);return proceedArgumentMethods.contains(id)||method!=null&&proceedArgumentMethods.contains(key(method));}
     boolean closureProceed(String id){return joinPoint(CapabilityEngine.owner(id))&&id.endsWith("->proceed()Ljava/lang/Object;");}
-    void discoverCustomCallbacks(long deadline){
-        DexFlow flow=new DexFlow(this,deadline);Map<String,CustomCallback> candidates=new HashMap<>();Set<String> fields=new HashSet<>();
+    void discoverCustomCallbacks(long deadline,DexFlow flow){
+        Map<String,CustomCallback> candidates=new HashMap<>();Set<String> fields=new HashSet<>();
         for(Method setter:methods.values()){
             String owner=cls(setter.getDefiningClass());
             if(!webview(owner)||(setter.getAccessFlags()&8)!=0||setter.getImplementation()==null||setter.getName().startsWith("<")||setter.getParameterTypes().size()!=1)continue;
@@ -274,11 +371,10 @@ final class CapabilityIndex {
             for(String caller:callers.getOrDefault(entry.getKey(),Set.of()))seeds.add(caller);
         }
     }
-    void discoverKeyedRegistries(long deadline){
+    void discoverKeyedRegistries(long deadline,DexFlow flow){
         // Recognize Class-keyed registries by the actual Map field and parameter stores.
         // No registration method is a global capability seed.
         Map<String,Set<String>> readers=new HashMap<>(),writers=new HashMap<>();
-        DexFlow flow=new DexFlow(this,deadline);
         for(Method method:methods.values()){
             if(System.nanoTime()>deadline)throw new IllegalStateException("registry_index_deadline");
             if(method.getImplementation()==null||(method.getAccessFlags()&8)!=0||method.getParameterTypes().isEmpty()||!method.getParameterTypes().get(0).equals("Ljava/lang/Class;"))continue;
@@ -308,8 +404,11 @@ final class CapabilityIndex {
         if(value.kind().equals("param"))return value.id().equals("1");
         return value.kind().startsWith("return")&&value.id().equals("Ljava/lang/Class;->getName()Ljava/lang/String;")&&value.args().size()==1&&value.args().get(0).kind().equals("param")&&value.args().get(0).id().equals("1");
     }
-    void discoverMessageRegistries(long deadline){
+    void discoverMessageRegistries(long deadline,DexFlow flow){
         // Registries must share a Map with a JS or installed-client transport call chain.
+        // Registry discovery revisits transport methods through several structural
+        // views. Share one summary cache for the whole pass so a method body is
+        // decoded once instead of once per transport and reflection role.
         Set<String> transportFields=new HashSet<>(),transportCalls=new HashSet<>();Map<String,Set<List<String>>> namespaceFields=new HashMap<>();
         for(Method m:methods.values())if(m.getAnnotations().stream().anyMatch(a->a.getType().endsWith("/JavascriptInterface;"))||clientTransport(m)){
             bindingObjects.add(cls(m.getDefiningClass()));
@@ -339,7 +438,7 @@ final class CapabilityIndex {
             Set<List<String>> shapes=new HashSet<>();boolean annotationGate=false;
             for(String id:seen){Method dispatch=methods.get(id);if(dispatch==null)continue;
                 if(!calls.getOrDefault(id,Set.of()).stream().anyMatch(c->c.startsWith("Ljava/lang/Class;->getMethod(")||c.startsWith("Ljava/lang/reflect/Method;->getAnnotation(")||c.startsWith("Ljava/lang/reflect/Method;->isAnnotationPresent(")))continue;
-                var summary=new DexFlow(this,deadline).summary(dispatch);
+                var summary=flow.summary(dispatch);
                 for(var call:summary.calls()){
                     if((call.method().contains("->getAnnotation(")||call.method().contains("->isAnnotationPresent("))&&call.args().stream().anyMatch(v->v.kind().equals("class")&&"android.webkit.JavascriptInterface".equals(v.type())))annotationGate=true;
                     if(call.method().startsWith("Ljava/lang/Class;->getMethod(")&&call.args().size()==3){var array=call.args().get(2);TreeMap<Integer,String> params=new TreeMap<>();
@@ -353,14 +452,14 @@ final class CapabilityIndex {
             if(invokes&&annotationGate&&!shapes.isEmpty())for(String id:seen)for(String field:referencedFields.getOrDefault(id,Set.of()))namespaceFields.computeIfAbsent(field,k->new HashSet<>()).addAll(shapes);
             if(invokes)for(String id:seen)if(calls.getOrDefault(id,Set.of()).stream().anyMatch(c->c.startsWith("Ljava/lang/Class;->getMethod("))){
                 Method resolver=methods.get(id);if(resolver==null)continue;
-                for(DexFlow.Call c:new DexFlow(this,deadline).summary(resolver).calls())if(c.method().endsWith("->getClass()Ljava/lang/Class;")&&!c.args().isEmpty()){
+                for(DexFlow.Call c:flow.summary(resolver).calls())if(c.method().endsWith("->getClass()Ljava/lang/Class;")&&!c.args().isEmpty()){
                     var v=c.args().get(0);if(v.kind().equals("field")){reflectionFields.computeIfAbsent(key(m),k->new HashSet<>()).add(v.id());bindingObjects.add(CapabilityEngine.owner(v.id()));}
                 }
             }
         }
         for(Method m:methods.values()){
             if(webview(cls(m.getDefiningClass()))&&m.getParameterTypes().equals(List.of("Ljava/lang/Object;","Ljava/lang/String;"))&&calls.getOrDefault(key(m),Set.of()).stream().anyMatch(c->c.contains("->put(Ljava/lang/Object;Ljava/lang/Object;)"))){
-                var summary=new DexFlow(this,deadline).summary(m);
+                var summary=flow.summary(m);
                 for(var call:summary.calls())if(call.method().contains("->put(Ljava/lang/Object;Ljava/lang/Object;)")&&call.args().size()==3){var receiver=call.args().get(0);var name=call.args().get(1);var value=call.args().get(2);
                     if(receiver.kind().equals("field")&&namespaceFields.containsKey(receiver.id())&&DexFlow.alternatives(name).stream().anyMatch(v->v.kind().equals("param")&&v.id().equals("2"))&&value.kind().equals("param")&&value.id().equals("1")){
                         messageRegistries.put(key(m),receiver.id());namespaceRegistries.put(key(m),namespaceFields.get(receiver.id()));
@@ -372,7 +471,7 @@ final class CapabilityIndex {
             if(hc==null||(hc.getAccessFlags()&0x600)==0)continue;
             if(!byClass.getOrDefault(handler,List.of()).stream().anyMatch(hm->!hm.getParameterTypes().isEmpty()&&hm.getParameterTypes().get(0).equals("Ljava/lang/String;")))continue;
             if(!calls.getOrDefault(key(m),Set.of()).stream().anyMatch(c->c.contains("->put(Ljava/lang/Object;Ljava/lang/Object;)")))continue;
-            DexFlow.Summary summary=new DexFlow(this,deadline).summary(m);
+            DexFlow.Summary summary=flow.summary(m);
             for(DexFlow.Call call:summary.calls())if(call.method().contains("->put(Ljava/lang/Object;Ljava/lang/Object;)")&&call.args().size()==3){
                 var receiver=call.args().get(0);var name=call.args().get(1);var value=call.args().get(2);
                 if(receiver.kind().equals("field")&&transportFields.contains(receiver.id())&&name.kind().equals("param")&&name.id().equals("1")&&value.kind().equals("param")&&value.id().equals("2")){
@@ -395,14 +494,20 @@ final class CapabilityIndex {
         return subtypeCandidates.computeIfAbsent(base,k->classes.keySet().stream().filter(t->subtype(t,base)).sorted().toList());
     }
     boolean subtype(String type,String base){
-        if(type==null)return false;
-        String cache=type+"|"+base;Boolean found=subtypeCache.get(cache);if(found!=null)return found;
-        var q=new ArrayDeque<String>();q.add(type);var seen=new HashSet<String>();boolean result=false;
-        while(!q.isEmpty()){
-            String t=q.remove();if(!seen.add(t))continue;if(t.equals(base)){result=true;break;}
-            ClassDef c=classes.get(t);if(c!=null){if(cls(c.getSuperclass())!=null)q.add(cls(c.getSuperclass()));for(String iface:c.getInterfaces())q.add(cls(iface));}else q.addAll(platformParents.getOrDefault(t,List.of()));
+        if(type==null||base==null)return false;
+        return ancestorTypes.computeIfAbsent(type,this::collectAncestors).contains(base);
+    }
+    private Set<String> collectAncestors(String type){
+        var queue=new ArrayDeque<String>();queue.add(type);var seen=new HashSet<String>();
+        while(!queue.isEmpty()){
+            String current=queue.remove();if(!seen.add(current))continue;
+            ClassDef declaration=classes.get(current);
+            if(declaration!=null){
+                String parent=cls(declaration.getSuperclass());if(parent!=null)queue.add(parent);
+                for(String iface:declaration.getInterfaces())queue.add(cls(iface));
+            }else queue.addAll(platformParents.getOrDefault(current,List.of()));
         }
-        subtypeCache.put(cache,result);return result;
+        return Set.copyOf(seen);
     }
     // Public client contracts require both the client family and the complete DEX shape.
     final SdkClientContracts clientContracts=new SdkClientContracts(this);
@@ -582,7 +687,13 @@ final class CapabilityIndex {
             type=cls(c.getSuperclass());
         }return null;
     }
+    private final Map<String,List<Method>> contractMethodTemplates=new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String,List<Method>> hierarchyMethodTemplates=new java.util.concurrent.ConcurrentHashMap<>();
     List<Method> contractMethods(String type){
+        if(type==null)return List.of();
+        return contractMethodTemplates.computeIfAbsent(type,this::collectContractMethods);
+    }
+    private List<Method> collectContractMethods(String type){
         Map<String,Method> result=new LinkedHashMap<>();Set<String> seen=new HashSet<>();ArrayDeque<String> queue=new ArrayDeque<>();if(type!=null)queue.add(type);
         while(!queue.isEmpty()){
             String current=queue.remove();if(current.equals("java.lang.Object")||!seen.add(current))continue;
@@ -592,11 +703,15 @@ final class CapabilityIndex {
         }return List.copyOf(result.values());
     }
     List<Method> hierarchyMethods(String type){
+        if(type==null)return List.of();
+        return hierarchyMethodTemplates.computeIfAbsent(type,this::collectHierarchyMethods);
+    }
+    private List<Method> collectHierarchyMethods(String type){
         LinkedHashMap<String,Method> result=new LinkedHashMap<>();var seen=new HashSet<String>();
         while(type!=null&&seen.add(type)){
             if(type.equals("android.app.Activity")||type.equals("android.view.View")||Cfg.WEBVIEWS.contains(type))break;
             for(Method m:byClass.getOrDefault(type,List.of()))result.putIfAbsent(shape(m),m);
             ClassDef c=classes.get(type);type=c==null?null:cls(c.getSuperclass());
-        }return new ArrayList<>(result.values());
+        }return List.copyOf(result.values());
     }
 }

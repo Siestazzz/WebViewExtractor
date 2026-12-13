@@ -11,7 +11,11 @@ final class StaticReflection {
  static final Set<String> APIS=Set.of(LOOKUP,INVOKE);
  enum Reach { YES,NO,BUDGET }
  static boolean reachable(Method method,CapabilityEngine engine,CapabilityEngine.Host host){
+  if(System.nanoTime()>=Math.min(engine.deadline,host.localDeadline)){host.gaps.add("static_reflection_reachability_deadline");return false;}
   String root=CapabilityIndex.key(method);Reach cached=engine.staticReflectionReachable.get(root);if(cached!=null){if(cached==Reach.BUDGET)host.gaps.add("static_reflection_reachability_budget:"+root);return cached==Reach.YES;}
+  // The reverse index is an overapproximation of this exact forward query.
+  // Absence proves NO; presence still requires the original bounded traversal.
+  if(engine.idx.staticReflectionPotentialReady&&!engine.idx.staticReflectionPotential.contains(root)){engine.staticReflectionReachable.put(root,Reach.NO);return false;}
   engine.staticReflectionGraphQueries++;
   var pending=new ArrayDeque<String>();var seen=new HashSet<String>();pending.add(root);
   while(!pending.isEmpty()){

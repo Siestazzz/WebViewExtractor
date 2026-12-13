@@ -18,6 +18,9 @@ final class ParallelActivityFixture {
         return selected;
     }
     static void run()throws Exception {
+        check(ParallelActivityScheduler.Lane.streakLimit(1,3)==1,"Large exploratory queue must bound productive turns");
+        check(ParallelActivityScheduler.Lane.streakLimit(2,4)==2,"Intermediate queue ratio lost");
+        check(ParallelActivityScheduler.Lane.streakLimit(4,4)==3,"Equal queues lost productive preference");
         String helper="Lparallel/Helper;",bridge="Lparallel/Bridge;",guard="Lparallel/Guard;";
         var configure=method(helper,"configure",List.of(W,bridge,"Ljava/lang/String;"),9,3,List.of(invoke(Opcode.INVOKE_VIRTUAL,W,"addJavascriptInterface",List.of("Ljava/lang/Object;","Ljava/lang/String;"),"V",0,1,2),end()),false);
         var never=method(helper,"neverCalled",List.of(W,bridge),9,2,List.of(invoke(Opcode.INVOKE_VIRTUAL,W,"addJavascriptInterface",List.of("Ljava/lang/Object;","Ljava/lang/String;"),"V",0,1),end()),false);
@@ -30,11 +33,39 @@ final class ParallelActivityFixture {
             code.add(end());classes.add(clazz(descriptor,"Landroid/app/Activity;",method(descriptor,"onCreate",List.of(),1,4,code,false)));
         }
         roots.add("parallel.Empty");classes.add(clazz("Lparallel/Empty;","Landroid/app/Activity;"));List<ImmutableMethod> helperMethods=new ArrayList<>(List.of(configure,never));for(int i=0;i<4;i++)helperMethods.add(method(helper,"relay"+i,List.of(W,bridge,"Ljava/lang/String;"),9,3,List.of(invoke(Opcode.INVOKE_STATIC,helper,i==3?"configure":"relay"+(i+1),List.of(W,bridge,"Ljava/lang/String;"),"V",0,1,2),end()),false));classes.add(clazz(helper,"Ljava/lang/Object;",helperMethods.toArray(ImmutableMethod[]::new)));classes.add(clazz(guard,"Ljava/lang/Object;",conditional));classes.add(clazz(bridge,"Ljava/lang/Object;",method(bridge,"expose",List.of(),1,1,List.of(end()),true)));
+        var base=method("Lparallel/Base;","change",List.of(),1,1,List.of(end()),false);
+        var childMethod=method("Lparallel/Child;","change",List.of(),1,1,List.of(end()),false);
+        var sibling=method("Lparallel/Other;","change",List.of(),1,1,List.of(end()),false);
+        classes.add(clazz(base.getDefiningClass(),"Ljava/lang/Object;",base));
+        classes.add(clazz(childMethod.getDefiningClass(),base.getDefiningClass(),childMethod));
+        classes.add(clazz(sibling.getDefiningClass(),"Ljava/lang/Object;",sibling));
         Path file=Files.createTempFile("parallel-activities-",".dex"),output=Files.createTempDirectory("parallel-snapshot-");
         long oldWrites=Main.reportWrites,oldNanos=Main.reportWriteNanos;
         try{
             DexFileFactory.writeDexFile(file.toString(),new ImmutableDexFile(Opcodes.getDefault(),classes));long deadline=System.nanoTime()+30_000_000_000L;var idx=new CapabilityIndex();idx.read(file,deadline);var apk=new ApkInventory();apk.activities.addAll(roots);
+            for(var method:idx.methods.values()){
+                List<String> legacy=new ArrayList<>();
+                if((method.getAccessFlags()&(8|16|2))==0)for(var candidate:idx.byShape.getOrDefault(CapabilityIndex.shape(method),List.of())){
+                    String type=CapabilityIndex.cls(candidate.getDefiningClass()),owner=CapabilityIndex.cls(method.getDefiningClass());
+                    if(!type.equals(owner)&&idx.subtype(type,owner))legacy.add(CapabilityIndex.key(candidate));
+                }
+                check(idx.mutationOverrides(method,CapabilityIndex.key(method)).equals(legacy),"Reverse hierarchy changed override order/targets");
+            }
+            var targets=idx.mutationOverrides(base,CapabilityIndex.key(base));
+            check(targets.equals(List.of(CapabilityIndex.key(childMethod))),"Override cache mixed unrelated types");
+            check(targets==idx.mutationOverrides(base,CapabilityIndex.key(base)),"Override list not reused");
+            check(idx.mutationOverrides(sibling,CapabilityIndex.key(sibling)).isEmpty(),"Same shape reused another owner's targets");
+            check(idx.mutationOverrides(configure,CapabilityIndex.key(configure)).isEmpty(),"Static method cannot dispatch");
             var baseline=new CapabilityEngine(idx,apk,deadline);for(String root:roots)baseline.analyzeActivity(root);
+            var rotationLane=new ParallelActivityScheduler.Lane(baseline);
+            var known=baseline.new ActivityState("known");
+            rotationLane.productive.add(known);
+            for(int n=0;n<9;n++)rotationLane.exploratory.add(baseline.new ActivityState("new"+n));
+            for(int turn=0;turn<6;turn++){
+                var next=rotationLane.poll();
+                check((next==known)==(turn%3==0),"Large exploratory queue violated bounded rotation");
+                (next==known?rotationLane.productive:rotationLane.exploratory).add(next);
+            }
             Map<String,Object> expected=semantic(baseline);
             for(int workers:List.of(1,2,8,8))try(var scheduler=new ParallelActivityScheduler(idx,apk,roots,System.nanoTime(),deadline,deadline,workers)){
                 AtomicInteger snapshots=new AtomicInteger();Runnable checkpoint=()->{
@@ -91,7 +122,7 @@ final class ParallelActivityFixture {
         }
         long partialDeadline=System.nanoTime()+200_000_000L;
         try(var scheduler=new ParallelActivityScheduler(idx,apk,roots,System.nanoTime(),partialDeadline,partialDeadline,2)){
-            scheduler.barrier(List.of(()->{var lane=scheduler.lanes.get(0);var state=lane.engine.beginActivity(roots.get(0));lane.engine.advanceActivity(state,100_000_000L,9);state.initialPass=true;lane.pending.add(state);scheduler.attempted.incrementAndGet();return null;},()->{var lane=scheduler.lanes.get(1);var state=lane.engine.beginActivity(roots.get(1));lane.engine.advanceActivity(state,100_000_000L,1);state.initialPass=true;lane.pending.add(state);scheduler.attempted.incrementAndGet();return null;}));
+            scheduler.barrier(List.of(()->{var lane=scheduler.lanes.get(0);var state=lane.engine.beginActivity(roots.get(0));lane.engine.advanceActivity(state,100_000_000L,9);state.initialPass=true;lane.offer(state);scheduler.attempted.incrementAndGet();return null;},()->{var lane=scheduler.lanes.get(1);var state=lane.engine.beginActivity(roots.get(1));lane.engine.advanceActivity(state,100_000_000L,1);state.initialPass=true;lane.offer(state);scheduler.attempted.incrementAndGet();return null;}));
             var before=semantic(scheduler.aggregate);check(!((List<?>)before.get("activities")).isEmpty()&&scheduler.pending(),"Partial timeout fixture failed to retain a real capability and pending work");
             int jobs=scheduler.aggregate.states.values().stream().mapToInt(state->state.jobs).sum();
             long remaining=partialDeadline-System.nanoTime();if(remaining>0)TimeUnit.NANOSECONDS.sleep(remaining);

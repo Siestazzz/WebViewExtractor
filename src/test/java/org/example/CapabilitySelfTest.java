@@ -24,7 +24,39 @@ public final class CapabilitySelfTest {
  static Instruction str(int reg,String text){return new ImmutableInstruction21c(Opcode.CONST_STRING,reg,new ImmutableStringReference(text));}
  static Instruction end(){return new ImmutableInstruction10x(Opcode.RETURN_VOID);}
  static void check(boolean ok,String text){if(!ok)throw new AssertionError(text);}
+ static void testSymbolicSetting(){
+  var caller=method(A,"configure",List.of(),1,1,List.of(end()),false);
+  var self=DexFlow.V.of("param","test.AppActivity","0");
+  String first=A+"->source()Ltest/Source;",second="Ltest/Source;->text()Ljava/lang/String;";
+  var source=DexFlow.expr("return","test.Source",first,List.of(self));
+  var text=DexFlow.expr("return","java.lang.String",second,List.of(source));
+  check(CapabilityEngine.thisGetterChain(caller,text).equals(List.of(first,second)),"Getter order lost");
+  check(CapabilityEngine.thisGetterChain(method(A,"staticMethod",List.of(A),9,1,List.of(end()),false),text).isEmpty(),"Static parameter confused with this");
+  check(CapabilityEngine.thisGetterChain(caller,DexFlow.union(text,self)).isEmpty(),"Union cannot certify a single expression");
+  check(CapabilityEngine.thisGetterChain(caller,DexFlow.expr("return","test.Source",first,List.of(DexFlow.V.of("param","test.AppActivity","1")))).isEmpty(),"Other receiver confused with this");
+ }
+ static void strippedLayoutIds(){
+  var inventory=new ApkInventory();
+  var root=inventory.visitor("layout.xml").child(null,"FrameLayout");
+  var first=root.child(null,"test.CustomWebView");
+  first.attr("http://schemas.android.com/apk/res/android","",0x010100d0,1,123);
+  var other=root.child(null,"test.OtherWebView");
+  other.attr(null,"id",0x7f010001,1,999);
+  other.attr(null,"",-1,1,998);
+  var children=inventory.layoutRoots.get("layout.xml").get(0).children;
+  check(Integer.valueOf(123).equals(children.get(0).id),"Stripped Android ID lost");
+  check(children.get(1).id==null,"Unrelated attribute became Android ID");
+  other.attr(null,"id",-1,1,456);
+  check(Integer.valueOf(456).equals(children.get(1).id),"Textual fallback ID lost");
+ }
  public static void main(String[] args)throws Exception {
+  testSymbolicSetting();
+  strippedLayoutIds();
+  FieldWriterPriorityFixture.run();
+  ParameterizedConstructorFixture.run();
+  CollectionCopyFixture.run();
+  EnumeratedMethodRegistrationFixture.run();
+  EnumeratedMethodEmissionFixture.run();
   FragmentContractEquivalenceFixture.run();
   HierarchyReachabilityFixture.run();
   PhaseRetentionFixture.run();
@@ -167,6 +199,8 @@ public final class CapabilitySelfTest {
    FragmentLayoutFixture.run();
    SuperReturnFixture.run();
    CallbackArgumentFixture.run();
+  CustomStateCallbackFixture.run();
+  PrivateActivityRootFixture.run();
         AsyncRegistrationFixture.run();
         NearCallbackFixture.run();
         ContractInitializerFixture.run();

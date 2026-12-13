@@ -1,0 +1,540 @@
+{
+  "scope": "The 22 misses in ADAPTIVE2_METADATA.csv, reviewed independently of current recall. No oracle/scorer edits or new credit.",
+  "metadata_sha256": "ad26cc8f9bf61750ea4d2cc6a26e20bcac3177628eafeb05dfcf143bc86a7a84",
+  "rows": [
+    {
+      "ordinal": 14,
+      "package": "com.dragon.read",
+      "activity": "com.dragon.read.hybrid.webview.WebViewActivity",
+      "category": "bridges",
+      "metadata_capability": "Lcom/dragon/read/hybrid/bridge/methods/alertdialog/a;->call(Lcom/bytedance/sdk/bridge/model/IBridgeContext;Ljava/lang/String;Lcom/dragon/read/hybrid/bridge/methods/alertdialog/ShowAlertDialogParams;)V [BridgeMethod:showAlert]",
+      "classification": "benchmark_signature_error",
+      "assessment": "实际为 call(IBridgeContext,JSONObject)，不是 Metadata 中的三个参数；修正签名仍须证明指定宿主绑定。",
+      "source_evidence": [
+        {
+          "file": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/fanqiexiaoshuo-1/sources/com/dragon/read/hybrid/bridge/methods/alertdialog/a.java",
+          "sha256": "a9c086a399deea7d57fb13bacf46316c2b89bd80f45375cd9c56e090b0c283a4",
+          "line": 113,
+          "text": "public void call(@BridgeContext IBridgeContext iBridgeContext, @BridgeParam(\"__all_params__\") JSONObject jSONObject) {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/com.dragon.read.json",
+      "dex_evidence_sha256": "d9b3b5e4b0d299df39b2b08c90d50ca671b10e612a470bd7f73c4b800059e52d",
+      "apk_sha256": "0273a075d7835d7d0d3367f06b717266aefbb7a428975b1cf7e6874c6b557b9f"
+    },
+    {
+      "ordinal": 15,
+      "package": "com.dragon.read",
+      "activity": "com.dragon.read.hybrid.webview.WebViewActivity",
+      "category": "bridges",
+      "metadata_capability": "Lcom/dragon/read/hybrid/bridge/methods/getshelfbooksid/c;->call(Lcom/bytedance/sdk/bridge/model/IBridgeContext;)V [BridgeMethod:getShelfBooksIdAndType]",
+      "classification": "endpoint_exists_binding_unresolved",
+      "assessment": "BridgeMethod 注解与方法存在；尚不能证明 WebViewActivity 上实际注册该业务处理器。",
+      "source_evidence": [
+        {
+          "file": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/fanqiexiaoshuo-1/sources/com/dragon/read/hybrid/bridge/methods/getshelfbooksid/c.java",
+          "sha256": "a668424356082ac853b588919968f4937a1b26c8ef9e3b5224c223ea71e8f436",
+          "line": 39,
+          "text": "public final void call(@BridgeContext final IBridgeContext context) {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/com.dragon.read.json",
+      "dex_evidence_sha256": "d9b3b5e4b0d299df39b2b08c90d50ca671b10e612a470bd7f73c4b800059e52d",
+      "apk_sha256": "0273a075d7835d7d0d3367f06b717266aefbb7a428975b1cf7e6874c6b557b9f"
+    },
+    {
+      "ordinal": 17,
+      "package": "com.freereels.app",
+      "activity": "com.dramawave.feature.web.WebPageActivity",
+      "category": "bridges",
+      "metadata_capability": "com.dramawave.shared.web.JsBridge.execute()",
+      "classification": "benchmark_signature_error",
+      "assessment": "execute 的参数为三个 String，() 不能作为无参精确签名计分。",
+      "source_evidence": [
+        {
+          "file": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/FreeReels_2.3.11/sources/com/dramawave/shared/web/JsBridge.java",
+          "sha256": "06d99626ff9168310e2d515434de2789051bbfc4285a06cc6d9efff06de4f877",
+          "line": 176,
+          "text": "public final void execute(@Nullable final String str, @Nullable final String str2, @Nullable final String str3) {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/com.freereels.app.json",
+      "dex_evidence_sha256": "2aff2c4026c10167d57e5c45a3298a52069bb490e65c19296c8f78d2620a7193",
+      "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080"
+    },
+    {
+      "ordinal": 18,
+      "package": "com.freereels.app",
+      "activity": "com.dramawave.feature.web.WebPageActivity",
+      "category": "bridges",
+      "metadata_capability": "com.dramawave.shared.web.JsBridge.openBrowser()",
+      "classification": "benchmark_signature_error",
+      "assessment": "openBrowser 的参数为一个 String。",
+      "source_evidence": [
+        {
+          "file": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/FreeReels_2.3.11/sources/com/dramawave/shared/web/JsBridge.java",
+          "sha256": "06d99626ff9168310e2d515434de2789051bbfc4285a06cc6d9efff06de4f877",
+          "line": 195,
+          "text": "public final void openBrowser(@NotNull String url) {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/com.freereels.app.json",
+      "dex_evidence_sha256": "2aff2c4026c10167d57e5c45a3298a52069bb490e65c19296c8f78d2620a7193",
+      "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080"
+    },
+    {
+      "ordinal": 19,
+      "package": "com.freereels.app",
+      "activity": "com.dramawave.feature.web.WebPageActivity",
+      "category": "bridges",
+      "metadata_capability": "com.dramawave.shared.web.JsBridge.openWebview()",
+      "classification": "benchmark_signature_error",
+      "assessment": "openWebview 的参数为一个 String。",
+      "source_evidence": [
+        {
+          "file": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/FreeReels_2.3.11/sources/com/dramawave/shared/web/JsBridge.java",
+          "sha256": "06d99626ff9168310e2d515434de2789051bbfc4285a06cc6d9efff06de4f877",
+          "line": 252,
+          "text": "public final void openWebview(@Nullable String str) {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/com.freereels.app.json",
+      "dex_evidence_sha256": "2aff2c4026c10167d57e5c45a3298a52069bb490e65c19296c8f78d2620a7193",
+      "apk_sha256": "8c022d3feec4e3699d27230d46c2e65cd8e32a1b8c2e223ab47d204a2b6bf080"
+    },
+    {
+      "ordinal": 23,
+      "package": "com.news.app.global",
+      "activity": "com.opera.android.NewsMainActivity",
+      "category": "bridges",
+      "metadata_capability": "Ls2b;->getClientInfo()Ljava/lang/String;",
+      "classification": "endpoint_exists_binding_unresolved",
+      "assessment": "当前 APK 有带 JavascriptInterface 的 getClientInfo；其他宿主命中不能证明 NewsMainActivity 归属。",
+      "source_evidence": [
+        {
+          "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/breaking-news-1-origin/sources/defpackage/s2b.java",
+          "sha256": "1eca866786abe53eb3d1cbbbf5be5656875e5a0c5bf382f5a08cba64a40d8c3f",
+          "line": 21,
+          "text": "public String getClientInfo() {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/com.news.app.global.json",
+      "dex_evidence_sha256": "dd1ecc27cfc196396074fa8e117000aacd2a129e10193377ca9145c07fdb8a6a",
+      "apk_sha256": "2f815b97847ec9121ed301f1ed048e042f16c1926083ff8e19cd5c13f1f36dac"
+    },
+    {
+      "ordinal": 24,
+      "package": "com.news.app.global",
+      "activity": "com.opera.android.NewsMainActivity",
+      "category": "bridges",
+      "metadata_capability": "Lto6;->getBasicInfo()Ljava/lang/String;",
+      "classification": "endpoint_exists_binding_unresolved",
+      "assessment": "当前 APK 有带 JavascriptInterface 的 getBasicInfo；指定宿主的组件安装与对象绑定仍未闭合。",
+      "source_evidence": [
+        {
+          "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/breaking-news-1-origin/sources/defpackage/to6.java",
+          "sha256": "637179370a38f3ea28bb45f5a2fe8bebe732e1fe7a1b3c21573ed17bb4d6670a",
+          "line": 95,
+          "text": "public String getBasicInfo() {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/com.news.app.global.json",
+      "dex_evidence_sha256": "dd1ecc27cfc196396074fa8e117000aacd2a129e10193377ca9145c07fdb8a6a",
+      "apk_sha256": "2f815b97847ec9121ed301f1ed048e042f16c1926083ff8e19cd5c13f1f36dac"
+    },
+    {
+      "ordinal": 26,
+      "package": "com.sohu.sohuvideo",
+      "activity": "com.sohu.sohuvideo.ui.WebViewActivity",
+      "category": "callbacks",
+      "metadata_capability": "Lcom/sohu/sohuvideo/ui/fragment/WebViewFragment$BaseWebChromeClient;->onShowFileChooser(Landroid/webkit/WebView;Landroid/webkit/ValueCallback;Landroid/webkit/WebChromeClient$FileChooserParams;)Z",
+      "classification": "benchmark_owner_error",
+      "assessment": "当前 APK 没有 Metadata 指定的 BaseWebChromeClient 类；实际声明是 ProgressVideoEnabledWebChromeClient。",
+      "source_evidence": [
+        {
+          "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/sohuvideo-1-origin/sources/com/sohu/sohuvideo/ui/fragment/WebViewFragment.java",
+          "sha256": "23f055ce35c16b76a592873ec048c0127dda9058ce3687b1ded8a51c46767e56",
+          "line": 708,
+          "text": "public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> valueCallback, WebChromeClient.FileChooserParams fileChooserParams) {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/com.sohu.sohuvideo.json",
+      "dex_evidence_sha256": "51b1797fcf5f1073e57fd70b9be1b26b54ab6a6d9bcb0f0ef5cf9fb45c516140",
+      "apk_sha256": "07780de1d6d08e62da19fc2a98eaa4f53796cf7d3f02d8c0bebb02f3b3aa07a2"
+    },
+    {
+      "ordinal": 33,
+      "package": "com.ss.android.article.video",
+      "activity": "com.bytedance.bdturing.comonui.CommonWebActivity",
+      "category": "bridges",
+      "metadata_capability": "Lcom/bytedance/bdturing/methods/JsBridgeModule;->a(Ljava/lang/String;)",
+      "classification": "direction_scope_mismatch",
+      "assessment": "JsBridgeModule.a(String) 调用 evaluateJavascript，是 native 到 JS 的发送端；不能计为 JS 可调用导出方法。",
+      "source_evidence": [
+        {
+          "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/xigua-1/sources/com/bytedance/bdturing/methods/JsBridgeModule.java",
+          "sha256": "c4a1f6e09bdc0ee8bd966e7e6daa038d82d4702f8e80e7a6bc402d919c627efb",
+          "line": 128,
+          "text": "public void a(final String str) {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/com.ss.android.article.video.json",
+      "dex_evidence_sha256": "336a760869a8deeef3f16bc2fbb4b717306ccfaab33fd61eb4556371d8ab3fd8",
+      "apk_sha256": "6f95637b1730e39d493f67d398ab8b81d2ebe9ec41e66eccbee6d0a816fc532e"
+    },
+    {
+      "ordinal": 34,
+      "package": "com.ss.android.article.video",
+      "activity": "com.bytedance.bdturing.comonui.CommonWebActivity",
+      "category": "bridges",
+      "metadata_capability": "Lcom/bytedance/bdturing/methods/JsCallParser;->d(ILorg/json/JSONObject;)",
+      "classification": "direction_scope_mismatch",
+      "assessment": "JsCallParser.d 构造响应并调用 JsBridgeModule.a；属于返回结果链。",
+      "source_evidence": [
+        {
+          "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/xigua-1/sources/com/bytedance/bdturing/methods/JsCallParser.java",
+          "sha256": "5cddaa57aafe1b4b83dee07cd534cac354a7ab620b6150a0c5fe4beb3a4b3afe",
+          "line": 34,
+          "text": "public void d(int i, JSONObject jSONObject) {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/com.ss.android.article.video.json",
+      "dex_evidence_sha256": "336a760869a8deeef3f16bc2fbb4b717306ccfaab33fd61eb4556371d8ab3fd8",
+      "apk_sha256": "6f95637b1730e39d493f67d398ab8b81d2ebe9ec41e66eccbee6d0a816fc532e"
+    },
+    {
+      "ordinal": 35,
+      "package": "com.ss.android.article.video",
+      "activity": "com.bytedance.bdturing.comonui.CommonWebActivity",
+      "category": "bridges",
+      "metadata_capability": "Lcom/bytedance/bdturing/methods/VerifyDialogHandler;->a(Lcom/bytedance/bdturing/methods/JsCallParser;)",
+      "classification": "dispatcher_scoring_scope",
+      "assessment": "a(JsCallParser) 是实际消息分派器，通过 AndroidJsInterface.callMethodParams 进入；不是独立 JavascriptInterface。需要分派能力模型和宿主绑定证据。",
+      "source_evidence": [
+        {
+          "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/xigua-1/sources/com/bytedance/bdturing/methods/VerifyDialogHandler.java",
+          "sha256": "25fc34bc646b0dc35fef7e9d7b064ece417a001f356614a33bff6608cc95b1e1",
+          "line": 98,
+          "text": "public void a(final JsCallParser jsCallParser) {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/com.ss.android.article.video.json",
+      "dex_evidence_sha256": "336a760869a8deeef3f16bc2fbb4b717306ccfaab33fd61eb4556371d8ab3fd8",
+      "apk_sha256": "6f95637b1730e39d493f67d398ab8b81d2ebe9ec41e66eccbee6d0a816fc532e"
+    },
+    {
+      "ordinal": 36,
+      "package": "com.ss.android.article.video",
+      "activity": "com.bytedance.bdturing.comonui.CommonWebActivity",
+      "category": "bridges",
+      "metadata_capability": "Lcom/bytedance/bdturing/methods/VerifyDialogHandler;->d(Lcom/bytedance/bdturing/methods/JsCallParser;) [bytedcert.getSdkInfo]",
+      "classification": "dispatcher_scoring_scope",
+      "assessment": "bytedcert.getSdkInfo 分支调用 d(JsCallParser)，当前方法体为空；可以描述注册候选，不能伪称为有行为的直接 JS 导出。",
+      "source_evidence": [
+        {
+          "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/xigua-1/sources/com/bytedance/bdturing/methods/VerifyDialogHandler.java",
+          "sha256": "25fc34bc646b0dc35fef7e9d7b064ece417a001f356614a33bff6608cc95b1e1",
+          "line": 379,
+          "text": "public void d(JsCallParser jsCallParser) {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/com.ss.android.article.video.json",
+      "dex_evidence_sha256": "336a760869a8deeef3f16bc2fbb4b717306ccfaab33fd61eb4556371d8ab3fd8",
+      "apk_sha256": "6f95637b1730e39d493f67d398ab8b81d2ebe9ec41e66eccbee6d0a816fc532e"
+    },
+    {
+      "ordinal": 37,
+      "package": "com.ss.android.article.video",
+      "activity": "com.bytedance.bdturing.comonui.CommonWebActivity",
+      "category": "bridges",
+      "metadata_capability": "Lcom/bytedance/bdturing/methods/VerifyDialogHandler;->g(Lcom/bytedance/bdturing/methods/JsCallParser;) [bytedcert.network.request]",
+      "classification": "dispatcher_scoring_scope",
+      "assessment": "bytedcert.network.request 分支调用私有 g；命名消息处理器与直接 JS 导出应使用不同评分契约。",
+      "source_evidence": [
+        {
+          "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/xigua-1/sources/com/bytedance/bdturing/methods/VerifyDialogHandler.java",
+          "sha256": "25fc34bc646b0dc35fef7e9d7b064ece417a001f356614a33bff6608cc95b1e1",
+          "line": 35,
+          "text": "private void g(final JsCallParser jsCallParser) {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/com.ss.android.article.video.json",
+      "dex_evidence_sha256": "336a760869a8deeef3f16bc2fbb4b717306ccfaab33fd61eb4556371d8ab3fd8",
+      "apk_sha256": "6f95637b1730e39d493f67d398ab8b81d2ebe9ec41e66eccbee6d0a816fc532e"
+    },
+    {
+      "ordinal": 38,
+      "package": "com.ss.android.article.video",
+      "activity": "com.bytedance.bdturing.comonui.CommonWebActivity",
+      "category": "bridges",
+      "metadata_capability": "Lcom/bytedance/bdturing/methods/VerifyDialogHandler;->o(Lcom/bytedance/bdturing/methods/JsCallParser;Ljava/lang/String;)",
+      "classification": "direction_scope_mismatch",
+      "assessment": "静态 o 解析响应字符串并调用 JsCallParser.d；不是独立入站端点。",
+      "source_evidence": [
+        {
+          "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/xigua-1/sources/com/bytedance/bdturing/methods/VerifyDialogHandler.java",
+          "sha256": "25fc34bc646b0dc35fef7e9d7b064ece417a001f356614a33bff6608cc95b1e1",
+          "line": 391,
+          "text": "public static void o(JsCallParser jsCallParser, String str) {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/com.ss.android.article.video.json",
+      "dex_evidence_sha256": "336a760869a8deeef3f16bc2fbb4b717306ccfaab33fd61eb4556371d8ab3fd8",
+      "apk_sha256": "6f95637b1730e39d493f67d398ab8b81d2ebe9ec41e66eccbee6d0a816fc532e"
+    },
+    {
+      "ordinal": 52,
+      "package": "com.tencent.weishi",
+      "activity": "com.tencent.oscar.module.webview.WebviewBaseActivity",
+      "category": "bridges",
+      "metadata_capability": "CommonModule.getDeviceInfo(Promise)",
+      "classification": "framework_ownership_unresolved",
+      "assessment": "CommonModule.getDeviceInfo 属于 HippyMethod/Promise；尚无指定 WebView 宿主的跨框架绑定证明。",
+      "source_evidence": [
+        {
+          "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/txws-1-origin/sources/com/tencent/wesee/module/CommonModule.java",
+          "sha256": "d6cb1f7f5a26d0c91c354e354204abc9cb23a1a013edac9b9a9d39986e9e6d4a",
+          "line": 293,
+          "text": "public void getDeviceInfo(Promise promise) {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/com.tencent.weishi.json",
+      "dex_evidence_sha256": "50d0f893543f00990967763aa690bf1ae7d0b97abbae155e1250472144c3304e",
+      "apk_sha256": "199a194170a2fcb7e3d9261b77deaaa1d803289fc627c9f75bc68af8652a70d5"
+    },
+    {
+      "ordinal": 53,
+      "package": "com.tencent.weishi",
+      "activity": "com.tencent.oscar.module.webview.WebviewBaseActivity",
+      "category": "bridges",
+      "metadata_capability": "WebViewPluginEngine.handleJsbridge(String,WebView)",
+      "classification": "framework_ownership_unresolved",
+      "assessment": "同名引擎存在两个不同包；实际 handleJsbridge 是 mobileqq 引擎的私有 helper，参数为腾讯 WebView。不能按简单类名归属到另一引擎。",
+      "source_evidence": [
+        {
+          "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/txws-1-origin/sources/com/tencent/mobileqq/webviewplugin/WebViewPluginEngine.java",
+          "sha256": "5b213c182d3c12223abf39b6377e7102517a594e149f6624402ad1ad5e6aafab",
+          "line": 126,
+          "text": "private boolean handleJsbridge(String str, @NonNull WebView webView) {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/com.tencent.weishi.json",
+      "dex_evidence_sha256": "50d0f893543f00990967763aa690bf1ae7d0b97abbae155e1250472144c3304e",
+      "apk_sha256": "199a194170a2fcb7e3d9261b77deaaa1d803289fc627c9f75bc68af8652a70d5"
+    },
+    {
+      "ordinal": 55,
+      "package": "ctrip.android.view",
+      "activity": "ctrip.android.view.h5v2.view.H5Container",
+      "category": "bridges",
+      "metadata_capability": "H5 plugin bridge set",
+      "classification": "undefined_capability_set",
+      "assessment": "H5 plugin bridge set 未枚举成员、签名或集合边界，无法据此验收；仍保留原分母并明确未解决。",
+      "source_evidence": [],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/ctrip.android.view.json",
+      "dex_evidence_sha256": "43b3c96ec4853e5c85aa3f1286a677dde13dabaf8f6851cb3a1aa446b81c3153",
+      "apk_sha256": "cb4c2a6715a012e53ecb1fc67aac16518f3602215ceed1202ebac185420b1e66"
+    },
+    {
+      "ordinal": 62,
+      "package": "ctrip.android.view",
+      "activity": "ctrip.android.view.h5v2.view.H5Container",
+      "category": "callbacks",
+      "metadata_capability": "Lctrip/android/view/h5v2/view/e;->d()",
+      "classification": "callback_contract_mismatch",
+      "assessment": "d() 是私有辅助方法，未实现平台回调签名。",
+      "source_evidence": [
+        {
+          "file": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/ctrip-1/sources/ctrip/android/view/h5v2/view/e.java",
+          "sha256": "be9d31adb571d3e33cbe11be53c650ef54f728d17a3d3a707324b2e3a5052297",
+          "line": 325,
+          "text": "private Map<String, String> d() {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/ctrip.android.view.json",
+      "dex_evidence_sha256": "43b3c96ec4853e5c85aa3f1286a677dde13dabaf8f6851cb3a1aa446b81c3153",
+      "apk_sha256": "cb4c2a6715a012e53ecb1fc67aac16518f3602215ceed1202ebac185420b1e66"
+    },
+    {
+      "ordinal": 63,
+      "package": "ctrip.android.view",
+      "activity": "ctrip.android.view.h5v2.view.H5Container",
+      "category": "callbacks",
+      "metadata_capability": "Lctrip/android/view/h5v2/view/e;->f()",
+      "classification": "callback_contract_mismatch",
+      "assessment": "f() 是私有初始化辅助方法，未实现平台回调签名。",
+      "source_evidence": [
+        {
+          "file": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/ctrip-1/sources/ctrip/android/view/h5v2/view/e.java",
+          "sha256": "be9d31adb571d3e33cbe11be53c650ef54f728d17a3d3a707324b2e3a5052297",
+          "line": 356,
+          "text": "private void f() {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/ctrip.android.view.json",
+      "dex_evidence_sha256": "43b3c96ec4853e5c85aa3f1286a677dde13dabaf8f6851cb3a1aa446b81c3153",
+      "apk_sha256": "cb4c2a6715a012e53ecb1fc67aac16518f3602215ceed1202ebac185420b1e66"
+    },
+    {
+      "ordinal": 64,
+      "package": "ctrip.android.view",
+      "activity": "ctrip.android.view.h5v2.view.H5Container",
+      "category": "callbacks",
+      "metadata_capability": "Lctrip/android/view/h5v2/view/e;->n(Landroid/webkit/WebView;Ljava/lang/String;)",
+      "classification": "callback_contract_mismatch",
+      "assessment": "n(WebView,String) 是 shouldInterceptRequest 调用的辅助函数，不能当作另一个平台回调。",
+      "source_evidence": [
+        {
+          "file": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/ctrip-1/sources/ctrip/android/view/h5v2/view/e.java",
+          "sha256": "be9d31adb571d3e33cbe11be53c650ef54f728d17a3d3a707324b2e3a5052297",
+          "line": 654,
+          "text": "public WebResourceResponse n(WebView webView, String str) {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/ctrip.android.view.json",
+      "dex_evidence_sha256": "43b3c96ec4853e5c85aa3f1286a677dde13dabaf8f6851cb3a1aa446b81c3153",
+      "apk_sha256": "cb4c2a6715a012e53ecb1fc67aac16518f3602215ceed1202ebac185420b1e66"
+    },
+    {
+      "ordinal": 65,
+      "package": "ctrip.android.view",
+      "activity": "ctrip.android.view.h5v2.view.H5Container",
+      "category": "callbacks",
+      "metadata_capability": "Lctrip/android/view/h5v2/view/e;->o(Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;)",
+      "classification": "callback_contract_mismatch",
+      "assessment": "o(String,Map,String) 是请求处理辅助函数，不能当作独立平台回调。",
+      "source_evidence": [
+        {
+          "file": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/ctrip-1/sources/ctrip/android/view/h5v2/view/e.java",
+          "sha256": "be9d31adb571d3e33cbe11be53c650ef54f728d17a3d3a707324b2e3a5052297",
+          "line": 761,
+          "text": "public WebResourceResponse o(String str, Map<String, String> map, String str2) {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/ctrip.android.view.json",
+      "dex_evidence_sha256": "43b3c96ec4853e5c85aa3f1286a677dde13dabaf8f6851cb3a1aa446b81c3153",
+      "apk_sha256": "cb4c2a6715a012e53ecb1fc67aac16518f3602215ceed1202ebac185420b1e66"
+    },
+    {
+      "ordinal": 66,
+      "package": "ctrip.android.view",
+      "activity": "ctrip.android.view.h5v2.view.H5Container",
+      "category": "callbacks",
+      "metadata_capability": "Lctrip/android/view/h5v2/view/e;->p(Landroid/webkit/WebResourceResponse;)",
+      "classification": "callback_contract_mismatch",
+      "assessment": "p(WebResourceResponse) 是私有响应转换辅助函数，未实现平台回调签名。",
+      "source_evidence": [
+        {
+          "file": "/HDD/d3008/WebViewBench/WebViewBench-predecompiled/ctrip-1/sources/ctrip/android/view/h5v2/view/e.java",
+          "sha256": "be9d31adb571d3e33cbe11be53c650ef54f728d17a3d3a707324b2e3a5052297",
+          "line": 602,
+          "text": "private WebResourceResponse p(WebResourceResponse webResourceResponse) {"
+        }
+      ],
+      "acceptance": "not_claimed",
+      "original_denominator_preserved": true,
+      "dex_evidence": "docs/validation/metadata-api-index/review-22-dex/ctrip.android.view.json",
+      "dex_evidence_sha256": "43b3c96ec4853e5c85aa3f1286a677dde13dabaf8f6851cb3a1aa446b81c3153",
+      "apk_sha256": "cb4c2a6715a012e53ecb1fc67aac16518f3602215ceed1202ebac185420b1e66"
+    }
+  ],
+  "sol_cross_check": {
+    "record": "docs/validation/xigua/turing-full-surface-source-inventory.json",
+    "record_sha256": "a5a3201b616a84f4f918b1a32bb552760be743a95e3600ee1e54e8454593580f",
+    "reviewer": "GPT-6.1 Sol",
+    "apk_sha256": "6f95637b1730e39d493f67d398ab8b81d2ebe9ec41e66eccbee6d0a816fc532e",
+    "source_files": [
+      {
+        "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/xigua-1/sources/com/bytedance/bdturing/TuringVerifyWebView.java",
+        "matches_recorded_sha256": true
+      },
+      {
+        "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/xigua-1/sources/com/bytedance/bdturing/VerifyWebView.java",
+        "matches_recorded_sha256": true
+      },
+      {
+        "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/xigua-1/sources/com/bytedance/bdturing/methods/JsBridgeModule.java",
+        "matches_recorded_sha256": true
+      },
+      {
+        "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/xigua-1/sources/com/bytedance/bdturing/livedetect/TuringBaseLiveDetectActivity.java",
+        "matches_recorded_sha256": true
+      },
+      {
+        "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/xigua-1/sources/com/bytedance/bdturing/comonui/CommonWebActivity.java",
+        "matches_recorded_sha256": true
+      },
+      {
+        "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/xigua-1/sources/com/bytedance/bdturing/twiceverify/TwiceVerifyWebActivityV2.java",
+        "matches_recorded_sha256": true
+      },
+      {
+        "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/xigua-1/sources/com/bytedance/bdturing/BdTuringVerifyActivity.java",
+        "matches_recorded_sha256": true
+      },
+      {
+        "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/xigua-1/sources/com/bytedance/bdturing/BdTuringWebLiveActivity.java",
+        "matches_recorded_sha256": true
+      },
+      {
+        "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/xigua-1/sources/com/bytedance/bdturing/comonui/VerifyConfirmDialogActivity.java",
+        "matches_recorded_sha256": true
+      },
+      {
+        "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/xigua-1/sources/com/bytedance/bdturing/twiceverify/TwiceVerifyWebActivity.java",
+        "matches_recorded_sha256": true
+      },
+      {
+        "file": "/home/d3008/phy/workspace/WebViewGPT/webview-extractor/test/decompiled/xigua-1/sources/com/bytedance/bdturing/BdTuringQaSmsVerifyActivity.java",
+        "matches_recorded_sha256": true
+      }
+    ]
+  },
+  "limitations": [
+    "Source and APK establish declarations and direction; three ordinary endpoints still lack target-host binding proof.",
+    "Dispatcher/helper capabilities require an explicit scoring scope; they are neither silently discarded nor counted as direct exports.",
+    "Hippy ownership and the unnamed Ctrip plugin set remain unresolved."
+  ]
+}

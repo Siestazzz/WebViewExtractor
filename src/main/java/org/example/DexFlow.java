@@ -23,7 +23,7 @@ final class DexFlow {
     final Map<String,List<Refinement>> refinements=new HashMap<>();
     final Set<String> refinable=new HashSet<>(), checkedRefinement=new HashSet<>(), reportedRefinementBudget=new HashSet<>();
     final long deadline;
-    final Map<String,List<V>> baseGuardProbes=new HashMap<>();
+    final Map<String,List<V>> baseGuardProbes=new java.util.concurrent.ConcurrentHashMap<>();
     final Set<String> numericGuardOnly=new HashSet<>(),largeClassFactories=new HashSet<>(),largeSwitchFactories=new HashSet<>();
     int decoded,refined;
     DexFlow(CapabilityIndex i,long deadline){idx=i;this.deadline=deadline;}
@@ -37,21 +37,48 @@ final class DexFlow {
     }
     static List<V> alternatives(V v){return v.kind.equals("union")?v.args:List.of(v);}
     static V expr(String kind,String type,String id,List<V> args){
-        if(args.stream().anyMatch(v->depth(v)>6))return V.of("unknown",type,"expression_depth");
+        for(V v:args)if(depth(v)>6)return V.of("unknown",type,"expression_depth");
         return new V(kind,type,id,null,List.copyOf(args));
     }
-    static int depth(V v){return v.args.isEmpty()?0:1+v.args.stream().mapToInt(DexFlow::depth).max().orElse(0);}
-    Summary summary(Method m){
-        String key=CapabilityIndex.key(m);Summary old=cache.get(key);if(old!=null)return old;
-        synchronized(this){
-            old=cache.get(key);if(old!=null)return old;
-            Set<V> probes=new LinkedHashSet<>();
-            Summary result=decode(m,v->{probes.add(v);return v;});baseGuardProbes.put(key,List.copyOf(probes));decoded++;cache.put(key,result);return result;
-        }
+    static boolean collectionCopy(String id){
+        return Set.of("Ljava/util/ArrayList;","Ljava/util/LinkedList;","Ljava/util/HashSet;","Ljava/util/LinkedHashSet;","Ljava/util/Vector;").stream()
+            .anyMatch(owner->id.equals(owner+"-><init>(Ljava/util/Collection;)V"));
     }
-    synchronized Summary summary(Method m,java.util.function.UnaryOperator<V> resolver){
+    static int depth(V v){
+        int max=0;
+        for(V child:v.args)max=Math.max(max,1+depth(child));
+        return max;
+    }
+    private final Map<String,Map<V,List<Call>>> allocationConstructors=new java.util.concurrent.ConcurrentHashMap<>();
+    List<Call> constructors(Method method,V allocation){
+        String id=idx.methodId(method);
+        Map<V,List<Call>> byAllocation=allocationConstructors.computeIfAbsent(id,unused->{
+            Map<V,List<Call>> entries=new HashMap<>();
+            for(Call call:summary(method).calls())if(call.method().contains("-><init>(")&&!call.args().isEmpty())
+                entries.computeIfAbsent(call.args().get(0),key->new ArrayList<>()).add(call);
+            entries.replaceAll((key,value)->List.copyOf(value));
+            return Map.copyOf(entries);
+        });
+        return byAllocation.getOrDefault(allocation,List.of());
+    }
+    Summary summary(Method m){
+        String key=idx.methodId(m);Summary old=cache.get(key);if(old!=null)return old;
+        // Base decoding never resolves calls recursively. Publish probes before the
+        // summary, and keep the contextual resolver out of the cache's mapping function.
+        return cache.computeIfAbsent(key,id->{
+            Set<V> probes=new LinkedHashSet<>();
+            Summary result=decode(m,v->{probes.add(v);return v;});
+            baseGuardProbes.put(id,List.copyOf(probes));
+            synchronized(baseGuardProbes){decoded++;}
+            return result;
+        });
+    }
+    Summary summary(Method m,java.util.function.UnaryOperator<V> resolver){
         Summary base=summary(m);if(!base.branched()&&!ManifestProtocols.consumer(idx,m))return base;
-        String key=CapabilityIndex.key(m);
+        return refine(m,resolver,base);
+    }
+    private synchronized Summary refine(Method m,java.util.function.UnaryOperator<V> resolver,Summary base){
+        String key=idx.methodId(m);
         if(checkedRefinement.add(key)){
             int count=0;boolean contextualGuard=false,numericGuard=false;
             for(Instruction instruction:m.getImplementation().getInstructions()){
@@ -76,7 +103,11 @@ final class DexFlow {
         // Ordinary integer/boolean guards need specialization only when this actual
         // context resolves a previously nonconstant operand. Unknown calls reuse base.
         if(numericGuardOnly.contains(key)&&baseGuardProbes.getOrDefault(key,List.of()).stream()
-                .noneMatch(v->number(v)==null&&(number(resolver.apply(v))!=null||knownClass(resolver.apply(v))&&!knownClass(v))))return base;
+                .noneMatch(v->{
+                    if(number(v)!=null)return false;
+                    V resolved=resolver.apply(v);
+                    return number(resolved)!=null||knownClass(resolved)&&!knownClass(v);
+                }))return base;
         List<Refinement> variants=refinements.computeIfAbsent(key,k->new ArrayList<>());
         for(Refinement variant:variants){boolean matches=true;for(int i=0;i<variant.probes.size();i++)if(!Objects.equals(resolver.apply(variant.probes.get(i)),variant.values.get(i))){matches=false;break;}if(matches)return variant.summary;}
         // Retain the conservative summary when specialization would exceed its budget.
@@ -94,7 +125,7 @@ final class DexFlow {
         List<Instruction> ins=new ArrayList<>();List<Integer> offsets=new ArrayList<>();Map<Integer,Integer> positions=new HashMap<>();int off=0;
         for(Instruction i:impl.getInstructions()){positions.put(off,ins.size());offsets.add(off);ins.add(i);off+=i.getCodeUnits();}
         if(ins.isEmpty())return new Summary(List.of(),List.of(),List.of(),false,false);
-        String key=CapabilityIndex.key(m);boolean metadataConsumer=ManifestProtocols.consumer(idx,m);Map<Integer,V> init=new HashMap<>();int words=(m.getAccessFlags()&8)==0?1:0;
+        String key=idx.methodId(m);boolean metadataConsumer=ManifestProtocols.consumer(idx,m);Map<Integer,V> init=new HashMap<>();int words=(m.getAccessFlags()&8)==0?1:0;
         for(CharSequence p:m.getParameterTypes())words+=p.toString().equals("J")||p.toString().equals("D")?2:1;
         int reg=impl.getRegisterCount()-words,index=0;
         if((m.getAccessFlags()&8)==0)init.put(reg++,V.of("param",CapabilityIndex.cls(m.getDefiningClass()),"0"));
@@ -103,7 +134,7 @@ final class DexFlow {
             init.put(reg,V.of("param",CapabilityIndex.cls(p.toString()),String.valueOf(++index)));reg+=p.toString().equals("J")||p.toString().equals("D")?2:1;
         }
         List<Map<Integer,V>> states=new ArrayList<>(Collections.nCopies(ins.size(),null));states.set(0,init);
-        ArrayDeque<Integer> work=new ArrayDeque<>();work.add(0);int[] visits=new int[ins.size()];
+        ArrayDeque<Integer> work=new ArrayDeque<>();work.add(0);boolean[] queued=new boolean[ins.size()];queued[0]=true;int[] visits=new int[ins.size()];
         Map<Integer,Call> calls=new TreeMap<>();Set<Write> writes=new LinkedHashSet<>();V returns=null;boolean branched=false,truncated=false;int steps=0;
         // Exception entries are merged from each protected instruction, rather than assumed unreachable.
         Map<Integer,List<Integer>> handlers=new HashMap<>();
@@ -112,7 +143,7 @@ final class DexFlow {
         }
         while(!work.isEmpty()){
             if(++steps>100000||System.nanoTime()>deadline){truncated=true;break;}
-            int pc=work.remove();if(++visits[pc]>24){truncated=true;continue;}
+            int pc=work.remove();queued[pc]=false;if(++visits[pc]>24){truncated=true;continue;}
             var before=states.get(pc);Map<Integer,V> s=new HashMap<>(before);Instruction in=ins.get(pc);String op=in.getOpcode().name;int at=offsets.get(pc);
             V pending=s.remove(-1);int a=in instanceof OneRegisterInstruction one?one.getRegisterA():-2;
             V output=null;
@@ -152,8 +183,10 @@ final class DexFlow {
                 for(CharSequence type:target.getParameterTypes()){
                     args.add(cursor<regs.size()?s.getOrDefault(regs.get(cursor),UNKNOWN):UNKNOWN);cursor+=type.toString().equals("J")||type.toString().equals("D")?2:1;
                 }
-                String targetKey=CapabilityIndex.key(target);Call previous=calls.get(at);
+                String targetKey=idx.methodId(target);Call previous=calls.get(at);
                 if(previous!=null){for(int k=0;k<args.size();k++)args.set(k,union(previous.args.get(k),args.get(k)));}
+                if(!stat&&collectionCopy(targetKey)&&args.size()==2)
+                    writes.add(new Write("$contentsAll",args.get(0),args.get(1)));
                 if(!stat&&idx.collection(CapabilityIndex.cls(target.getDefiningClass()))&&args.size()==2){
                     if(target.getName().equals("add"))writes.add(new Write("$contents",args.get(0),args.get(1)));
                     if(target.getName().equals("addAll"))writes.add(new Write("$contentsAll",args.get(0),args.get(1)));
@@ -165,7 +198,7 @@ final class DexFlow {
                 calls.put(at,new Call(targetKey,at,List.copyOf(args),stat,op.startsWith("invoke-super"),op.startsWith("invoke-direct")));
                 if(target.getName().equals("getSettings")&&idx.webview(CapabilityIndex.cls(target.getDefiningClass()))&&!args.isEmpty())s.put(-1,expr("settings",CapabilityIndex.cls(target.getReturnType()),"settings",List.of(args.get(0))));
                 else if(!target.getReturnType().equals("V")){
-                    String resultKind=FragmentTransactions.begin(targetKey)?(op.startsWith("invoke-super")?"return_fragment_transaction_super:":"return_fragment_transaction:")+at:CapabilityIndex.fragmentFactory(targetKey)?"return_fragment_factory:"+at:target.getName().equals("inflate")&&!op.startsWith("invoke-direct")&&!op.startsWith("invoke-super")?"return_inflate:"+at:op.startsWith("invoke-super")?"return_super":op.startsWith("invoke-direct")?"return_direct":"return";
+                    String resultKind=(targetKey.equals(ReflectiveFactories.CLASS_NEW)||targetKey.equals(ReflectiveFactories.CONSTRUCTOR_NEW))?"return_reflective_factory:"+at:FragmentTransactions.begin(targetKey)?(op.startsWith("invoke-super")?"return_fragment_transaction_super:":"return_fragment_transaction:")+at:CapabilityIndex.fragmentFactory(targetKey)?"return_fragment_factory:"+at:target.getName().equals("inflate")&&!op.startsWith("invoke-direct")&&!op.startsWith("invoke-super")?"return_inflate:"+at:op.startsWith("invoke-super")?"return_super":op.startsWith("invoke-direct")?"return_direct":"return";
                     if(metadataConsumer&&ManifestProtocols.pure(idx,targetKey)){
                         V raw=new V((op.startsWith("invoke-super")?"return_manifest_native_super:":"return_manifest_native:")+at,CapabilityIndex.cls(target.getReturnType()),targetKey,null,List.copyOf(args));
                         V resolved=resolver.apply(raw);s.put(-1,resolved.equals(UNKNOWN)?raw:resolved);
@@ -194,8 +227,10 @@ final class DexFlow {
                 }
                 if((selector==null||!matched)&&pc+1<ins.size())next.add(pc+1);
             }else if(in.getOpcode().canContinue()&&pc+1<ins.size())next.add(pc+1);
-            for(int p:next)if(merge(states,p,s))work.add(p);
-            for(int p:handlers.getOrDefault(pc,List.of())){branched=true;if(merge(states,p,before))work.add(p);}
+            // Merge every predecessor, but decode the latest joined state only once
+            // while that instruction is already pending.
+            for(int p:next)if(merge(states,p,s)&&!queued[p]){queued[p]=true;work.add(p);}
+            for(int p:handlers.getOrDefault(pc,List.of())){branched=true;if(merge(states,p,before)&&!queued[p]){queued[p]=true;work.add(p);}}
         }
         return new Summary(List.copyOf(calls.values()),List.copyOf(writes),returns==null?List.of():alternatives(returns),branched,truncated);
     }

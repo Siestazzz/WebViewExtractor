@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fresh parallel APK runs; each child has its own CPU set, heap and watchdog."""
-import argparse,concurrent.futures,hashlib,json,os,pathlib,platform,re,subprocess,time
+import argparse,concurrent.futures,hashlib,json,os,pathlib,platform,re,shutil,subprocess,time
 
 def validate_limits(target,hard,watchdog):
     if not 0 < target <= hard < watchdog:
@@ -8,6 +8,19 @@ def validate_limits(target,hard,watchdog):
 
 def command(jar,apk,directory,assigned,target,hard,watchdog):
     return ['/usr/bin/time','-v','-o',str(directory/'resources.txt'),'timeout','--signal=TERM','--kill-after=2',str(watchdog),'taskset','-c',','.join(map(str,assigned)),'java','-Xmx16g','-XX:ActiveProcessorCount=8','-jar',str(jar),'--apkpath',str(apk),'--out',str(directory),'--target-seconds',str(target),'--hard-seconds',str(hard)]
+
+def snapshot_jar(source, out):
+    with source.open('rb') as stream:
+        expected = hashlib.file_digest(stream, 'sha256').hexdigest()
+    destination = out / 'analyzer.jar'
+    shutil.copyfile(source, destination)
+    with destination.open('rb') as stream:
+        actual = hashlib.file_digest(stream, 'sha256').hexdigest()
+    if actual != expected:
+        destination.unlink()
+        raise ValueError('JAR changed while creating benchmark snapshot; finish building first')
+    destination.chmod(0o444)
+    return destination
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--samples',required=True);p.add_argument('--jar',required=True);p.add_argument('--out',required=True)
@@ -21,8 +34,10 @@ def main():
     if not samples or len({s['package'] for s in samples})!=len(samples):p.error('Need a nonempty sample list with unique packages')
     if len(cpus)<8*len(samples):p.error('Need eight separate logical CPUs per APK for this benchmark')
     out.mkdir(parents=True,exist_ok=True)
+    source_jar=jar;jar=snapshot_jar(source_jar,out)
     env=dict(os.environ,ANDROID_HOME=os.environ.get('ANDROID_HOME','/home/d3008/phy/workspace/languages/Android/Sdk'))
     environment=dict(mode='parallel; not comparable to isolated serial measurements',platform=platform.platform(),jar=str(jar),jar_sha256=hashlib.file_digest(jar.open('rb'),'sha256').hexdigest(),java=subprocess.run(['java','-version'],capture_output=True,text=True).stderr)
+    environment['source_jar']=str(source_jar)
     environment.update(target_seconds=a.target_seconds,hard_seconds=a.hard_seconds,watchdog_seconds=a.watchdog_seconds,watchdog_kill_grace_seconds=2,samples_sha256=hashlib.sha256(pathlib.Path(a.samples).read_bytes()).hexdigest())
     (out/'environment.json').write_text(json.dumps(environment,indent=2)+'\n')
     def run(item):

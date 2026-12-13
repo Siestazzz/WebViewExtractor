@@ -22,7 +22,10 @@ public final class ConstructorCaptureOrderingFixture {
    ctor.add(get(0,2,slot,"slot",OBJ));ctor.add(put(4,2,slot,"slot",OBJ));ctor.add(put(0,2,F,"saved",OBJ));ctor.add(end());
    caller.add(make(0,F));caller.add(call(Opcode.INVOKE_DIRECT,F,"<init>",List.of(OBJ,OBJ),"V",0,9,10));
   }else{
-   ctor.add(put(1,0,F,"saved",OBJ));ctor.add(end());
+   if(mode.equals("tail"))ctor.add(call(Opcode.INVOKE_STATIC,HELPER,"touch",List.of(),"V"));
+   ctor.add(put(1,0,F,"saved",OBJ));
+   if(mode.equals("early"))ctor.add(call(Opcode.INVOKE_STATIC,HELPER,"touch",List.of(),"V"));
+   ctor.add(end());
    caller.add(get(1,8,H,"root",OBJ));
    if(mode.equals("indirect"))caller.add(call(Opcode.INVOKE_STATIC,HELPER,"forward",List.of(H,OBJ),"V",8,10));
    if(mode.equals("override"))caller.add(call(Opcode.INVOKE_VIRTUAL,HELPER,"mutate",List.of(H,OBJ),"V",11,8,10));
@@ -41,6 +44,14 @@ public final class ConstructorCaptureOrderingFixture {
  static void check(String mode)throws Exception{
   Path dex=Files.createTempFile("constructor-order-",".dex");try{
    DexFileFactory.writeDexFile(dex.toString(),build(mode));long deadline=System.nanoTime()+30_000_000_000L;var index=new CapabilityIndex();index.read(dex,deadline);var engine=new CapabilityEngine(index,new ApkInventory(),deadline);var host=engine.new Host("ordering.Test");var method=index.resolve(H+"->build("+H+OBJ+OBJ+SUB+")"+F);
+   String writer=HELPER+"->write("+H+OBJ+")V",field=H+"->root:"+OBJ;
+   if(!ConstructorCaptures.mutationPossible(writer,field,engine,host))throw new AssertionError("Writer accepted as immutable");
+   if(ConstructorCaptures.mutationPossible(writer,H+"->other:"+OBJ,engine,host))throw new AssertionError("Independent field rejected");
+   var fresh=engine.new Host("ordering.Second");
+   if(ConstructorCaptures.mutationPossible(writer,H+"->other:"+OBJ,engine,fresh))throw new AssertionError("Reusable proof lost");
+   if(!ConstructorCaptures.mutationPossible(writer,field,engine,fresh))throw new AssertionError("Cached field identity mixed");
+   fresh.localDeadline=0;
+   if(!ConstructorCaptures.mutationPossible(writer,H+"->other:"+OBJ,engine,fresh))throw new AssertionError("Deadline bypassed");
    V holder=V.of("object","ordering.Holder","holder"),old=V.of("object","ordering.Old","old"),next=V.of("object","ordering.Next","next"),helper=V.of("object","ordering.SubHelper","helper");
    // Model the actual allocation-time heap. The register load occurred before
    // the preceding helper changed Holder.root; the constructor must not reread it.
@@ -51,10 +62,11 @@ public final class ConstructorCaptureOrderingFixture {
    V saved=engine.eval(expr("field","java.lang.Object",F+"->saved:"+OBJ,List.of(instance)),job,host,0,new HashSet<>());
    System.out.println(mode+" saved="+saved+" gaps="+host.gaps);
    if(!saved.equals(old)&&!saved.kind().equals("unknown"))throw new AssertionError(mode+" retained later/unproved object: "+saved);
-   if(mode.equals("plain")&&!saved.equals(old))throw new AssertionError("Unmodified direct field capture lost precision");
+   if((mode.equals("plain")||mode.equals("tail"))&&!saved.equals(old))throw new AssertionError("Unmodified direct field capture lost precision");
+   if(mode.equals("early")&&!saved.kind().equals("unknown"))throw new AssertionError("Call after capture incorrectly ignored");
    if(saved.kind().equals("unknown")&&host.gaps.stream().noneMatch(g->g.contains("constructor_capture")))throw new AssertionError("Unknown ordering has no diagnostic");
   }finally{Files.deleteIfExists(dex);}
  }
- static void run()throws Exception{for(String mode:List.of("plain","body","super","indirect","inherited","override"))check(mode);}
+ static void run()throws Exception{for(String mode:List.of("plain","tail","early","body","super","indirect","inherited","override"))check(mode);}
  public static void main(String[]args)throws Exception{if(args.length==0)run();else check(args[0]);}
 }

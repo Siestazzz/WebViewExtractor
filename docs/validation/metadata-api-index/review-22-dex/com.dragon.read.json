@@ -1,0 +1,124 @@
+{
+  "classes": [
+    {
+      "flags": 1,
+      "methods": [
+        {
+          "annotations": [],
+          "signature": "Lcom/dragon/read/hybrid/bridge/methods/alertdialog/a;-><clinit>()V",
+          "flags": 65544
+        },
+        {
+          "annotations": [],
+          "signature": "Lcom/dragon/read/hybrid/bridge/methods/alertdialog/a;-><init>()V",
+          "flags": 65537
+        },
+        {
+          "annotations": [],
+          "signature": "Lcom/dragon/read/hybrid/bridge/methods/alertdialog/a;->a(Lcom/dragon/read/hybrid/bridge/methods/alertdialog/a;)Lcom/bytedance/sdk/bridge/model/IBridgeContext;",
+          "flags": 4104
+        },
+        {
+          "annotations": [],
+          "signature": "Lcom/dragon/read/hybrid/bridge/methods/alertdialog/a;->b(Lcom/dragon/read/hybrid/bridge/methods/alertdialog/ShowAlertDialogParams;Lcom/bytedance/sdk/bridge/model/IBridgeContext;)V",
+          "flags": 1
+        },
+        {
+          "annotations": [
+            {
+              "visibility": 1,
+              "type": "Lcom/bytedance/sdk/bridge/annotation/BridgeMethod;",
+              "values": {
+                "privilege": "protected",
+                "sync": "ASYNC",
+                "value": "showAlert"
+              }
+            }
+          ],
+          "signature": "Lcom/dragon/read/hybrid/bridge/methods/alertdialog/a;->call(Lcom/bytedance/sdk/bridge/model/IBridgeContext;Lorg/json/JSONObject;)V",
+          "flags": 1
+        }
+      ],
+      "parent": "Ljava/lang/Object;",
+      "type": "Lcom/dragon/read/hybrid/bridge/methods/alertdialog/a;"
+    },
+    {
+      "flags": 17,
+      "methods": [
+        {
+          "annotations": [],
+          "signature": "Lcom/dragon/read/hybrid/bridge/methods/getshelfbooksid/c;-><clinit>()V",
+          "flags": 65544
+        },
+        {
+          "annotations": [],
+          "signature": "Lcom/dragon/read/hybrid/bridge/methods/getshelfbooksid/c;-><init>()V",
+          "flags": 65537
+        },
+        {
+          "annotations": [],
+          "signature": "Lcom/dragon/read/hybrid/bridge/methods/getshelfbooksid/c;->a(Lcom/bytedance/sdk/bridge/model/IBridgeContext;Lcom/dragon/read/hybrid/bridge/methods/getshelfbooksid/BookShelfIdListResult;)V",
+          "flags": 4105
+        },
+        {
+          "annotations": [],
+          "signature": "Lcom/dragon/read/hybrid/bridge/methods/getshelfbooksid/c;->b(Lcom/dragon/read/hybrid/bridge/methods/getshelfbooksid/c;)Lio/reactivex/SingleSource;",
+          "flags": 4105
+        },
+        {
+          "annotations": [],
+          "signature": "Lcom/dragon/read/hybrid/bridge/methods/getshelfbooksid/c;->c(Lcom/dragon/read/hybrid/bridge/methods/getshelfbooksid/c;)Lio/reactivex/SingleSource;",
+          "flags": 26
+        },
+        {
+          "annotations": [],
+          "signature": "Lcom/dragon/read/hybrid/bridge/methods/getshelfbooksid/c;->d(Lcom/bytedance/sdk/bridge/model/IBridgeContext;Lcom/dragon/read/hybrid/bridge/methods/getshelfbooksid/BookShelfIdListResult;)V",
+          "flags": 26
+        },
+        {
+          "annotations": [
+            {
+              "visibility": 1,
+              "type": "Lcom/bytedance/sdk/bridge/annotation/BridgeMethod;",
+              "values": {
+                "privilege": "protected",
+                "sync": "ASYNC",
+                "value": "getShelfBooksIdAndType"
+              }
+            }
+          ],
+          "signature": "Lcom/dragon/read/hybrid/bridge/methods/getshelfbooksid/c;->call(Lcom/bytedance/sdk/bridge/model/IBridgeContext;)V",
+          "flags": 17
+        },
+        {
+          "annotations": [
+            {
+              "visibility": 2,
+              "type": "Ldalvik/annotation/Signature;",
+              "values": {
+                "value": [
+                  "(",
+                  "Ljava/lang/String;",
+                  ")",
+                  "Ljava/util/List<",
+                  "Lcom/dragon/read/hybrid/bridge/methods/getshelfbooksid/BookShelfIdListResult$BookIdAndType;",
+                  ">;"
+                ]
+              }
+            }
+          ],
+          "signature": "Lcom/dragon/read/hybrid/bridge/methods/getshelfbooksid/c;->e(Ljava/lang/String;)Ljava/util/List;",
+          "flags": 17
+        }
+      ],
+      "parent": "Ljava/lang/Object;",
+      "type": "Lcom/dragon/read/hybrid/bridge/methods/getshelfbooksid/c;"
+    }
+  ],
+  "requested": [
+    "Lcom/dragon/read/hybrid/bridge/methods/getshelfbooksid/c;",
+    "Lcom/dragon/read/hybrid/bridge/methods/alertdialog/a;"
+  ],
+  "apk": "test/apks/fanqiexiaoshuo-patched.apk",
+  "apk_sha256": "0273a075d7835d7d0d3367f06b717266aefbb7a428975b1cf7e6874c6b557b9f"
+}

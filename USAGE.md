@@ -40,14 +40,15 @@ java -Xmx16g -XX:ActiveProcessorCount=8 \
 ## 输出与统计
 
 - `capabilities.counts.json`：Activity → WebView 数量版，仅保留类签名、各层统计及覆盖元数据，不含具体函数。
-- `capabilities.compact.json`：带缩进/换行的 Activity → WebView → Bridge/回调/Settings 列表。前两层为类签名，能力为完整方法签名，Settings 额外保留参数。compact v3 在每个 WebView 内按类名分组，每个类一行，例如 `"bridges":{"Lexample/Bridge;":["go()V","go(I)V"]}`。回调同格式。空对象表示没有条目，空方法数组表示仅识别到类，同类中同时存在裸类与方法时以 null 表示裸类。统计按原始签名数计算。每条设置占一行。数量版仍为 v2，旧脚本可调用 scripts/compact_layout.py 的 flatten(report) 原地还原 v2。
+- `capabilities.compact.json` 使用 v7。每个 Activity 内按 WebView 完整类名合并，`unknown` 单独成组。`bridges` 列出类名，`methods` 仅保存全报告的 Bridge 方法并集。具体绑定请查 `capabilities.json`。
+- `callbacks` 的键为实际实现类，值为该组引用的回调集合编号。例如 `"Ldemo/Client;":[0,2]` 表示只读取 `callback_methods["Ldemo/Client;"]` 的第 0 和第 2 项。每项是完整签名数组，继承方法保留声明类。空数组表示仅识别到实现类。编号只在本报告和该实现类内有效。统计仍按组内去重后的签名和未解析类计数。
 - `capabilities.json`：完整事实、注册名、实现、成员、对象来源、证据、候选状态、未归属入口、覆盖和诊断。
 
 能力版和数量版的 Activity、WebView 列表均按 Bridge 数降序、回调数降序、Settings 数降序排序；三项相同按签名升序。同签名同数量的对象保持输入顺序。
 
-每层 `counts` 都有统计。Bridge 数量是展示的暴露方法条目数（无法解析方法时回退为实现类），不是注册名或 Bridge 实例数量。Settings 按签名和参数去重，回调按签名去重；去重在每个 WebView 内进行，上层求和。候选与第一阶段待复核事实也计入。
+每层 `counts` 按合并后的组统计。Bridge 与回调按组内完整签名去重，缺少方法时以类名回退。Settings 按签名与参数去重。上层汇总各组，候选也计入。`original_counts` 保留合并前统计，`merged_count` 是该类合并的原始条目数。全局索引的长度不能用来推算某一组的方法数。
 
-Settings 的布尔值为 JSON 布尔值，其他已知常量保留分析器的字符串表示；`null` 表示无法解析，不证明运行时参数为 Java null。分支值保留为 `alternatives`。两个相同类签名的 WebView 条目可能对应不同符号对象，也可能是同一运行时对象的别名。详见 [精简格式说明](docs/validation/COMPACT_REPORT.md)。
+Settings 每项为一行字符串，例如 `"Lexample/Settings;->setFlag(Z)V = [true]"`。按第一个 ` = ` 拆开，右边是 JSON 参数数组。布尔值保留布尔类型，其他常量保留字符串表示，`null` 表示未解析，分支候选值保留为 `alternatives`。
 
 ## 怎样判断是否分析完整
 

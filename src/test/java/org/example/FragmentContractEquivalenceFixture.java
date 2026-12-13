@@ -12,9 +12,18 @@ final class FragmentContractEquivalenceFixture {
       for(String result:List.of("V","I",d+"FragmentTransaction;","Ljava/lang/Object;"))signatures.add(d+owner+";->"+name+"("+args+")"+result);
   }
   for(String s:signatures){
-   if(FragmentTransactions.commit(s)!=BeforeOptimization.commit(s)||FragmentTransactions.remove(s)!=BeforeOptimization.remove(s)||FragmentTransactions.fluent(s)!=BeforeOptimization.fluent(s)||FragmentTransactions.operation(s)!=BeforeOptimization.operation(s))throw new AssertionError("Contract changed: "+s);
+   // Every old public contract remains recognized. Minified framework members
+   // intentionally add conservative matches and are checked separately below.
+   if(BeforeOptimization.commit(s)&&!FragmentTransactions.commit(s)||BeforeOptimization.remove(s)&&!FragmentTransactions.remove(s)||BeforeOptimization.fluent(s)&&!FragmentTransactions.fluent(s)||BeforeOptimization.operation(s)&&!FragmentTransactions.operation(s))throw new AssertionError("Contract regressed: "+s);
   }
-  System.out.println("FragmentContractEquivalenceFixture PASS: "+signatures.size()+" full signatures");
+  String d="Landroidx/fragment/app/";
+  if(!FragmentTransactions.begin(d+"FragmentManager;->d()"+d+"FragmentTransaction;")||
+     !FragmentTransactions.operation(d+"FragmentTransaction;->n(I"+d+"Fragment;Ljava/lang/String;)V")||
+     !FragmentTransactions.commit(d+"FragmentTransaction;->e()I"))throw new AssertionError("Minified AndroidX transaction not recognized");
+  if(FragmentTransactions.begin(d+"FragmentManager;->d()Ljava/lang/Object;")||
+     FragmentTransactions.operation(d+"FragmentTransaction;->n(ILjava/lang/Object;)V")||
+     FragmentTransactions.commit("Lunrelated/FragmentTransaction;->e()I"))throw new AssertionError("Structural match escaped framework boundary");
+  System.out.println("FragmentContractEquivalenceFixture PASS: "+signatures.size()+" old signatures plus minified AndroidX contracts");
  }
 static final class BeforeOptimization {
  static final Set<String> PREFIXES=Set.of("android.app","androidx.fragment.app","android.support.v4.app");

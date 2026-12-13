@@ -4,6 +4,28 @@ Current default output is pretty-printed with two-space indentation and a traili
 
 `capabilities.compact.json` is now exported beside `capabilities.json` at every checkpoint and supervisor finalization. Both files are individually atomically replaced; they are not a transactional pair. Analysis is unchanged by this projection. Full evidence and diagnostic messages remain in the detailed report.
 
+## Current compact schema v7
+
+Each WebView type group maps callback implementation descriptors to zero-based
+indices in `callback_methods[implementation]`. Each index selects one observed
+set of full member signatures. The declaring class remains part of each
+signature, including inherited methods. An empty set represents an unresolved
+class entry. Combine only the referenced sets, deduplicating signatures within
+the group. Indices are local to the report and implementation. The global
+`methods` table now contains only Bridge methods. Counts-only exports omit both
+tables. Detailed reports retain receiver identities and evidence.
+
+The exporter builds both tables from the current analysis results in memory.
+It needs no prior reports. The v7 check in `scripts/check_compact.py` compares
+each implementation and member set against the detailed facts for that
+Activity and WebView type. This checks export fidelity, not analysis recall.
+
+## Historical compact schema v6
+
+Each Activity groups receivers by full WebView type. Each group records the number of original entries in `merged_count`. The report and each Activity retain `original_counts`. The two capability lists contain class names, and the final `methods` object stores the report-wide union of method descriptors for each class. A method in the index may apply only to another group. Use the detailed report for individual bindings. Each setting is one string with the signature and a JSON argument array separated by ` = `. See [USAGE](../../USAGE.md) for counting rules.
+
+## Historical format and measurements
+
 Structure: metadata/counts/activities → signature/counts/webviews → signature/counts/bridges/settings/callbacks. Activity and WebView signatures use DEX class descriptors. Bridge and callback entries use member descriptors, falling back to the implementation descriptor if members cannot be resolved. `unknown` explicitly represents an unavailable implementation.
 
 Settings entries contain `signature` and ordered `parameters`. Booleans use JSON booleans; other known literals retain the analyzer's string representation (floating-point encoded bits are not reinterpreted). Unknown expressions are JSON null, not a proven Java null. A branch union is `{ "alternatives": [...] }` within its original argument position. This preserves multi-argument positions rather than flattening the analyzer's `values` list. Settings are observed configurations, not final runtime values.
