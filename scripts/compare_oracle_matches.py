@@ -2,7 +2,11 @@
 """Compare per-fact outcomes using the existing CLI scorer's exact match function."""
 import argparse,ast,hashlib,json,pathlib,re,collections
 p=argparse.ArgumentParser();p.add_argument('--before',required=True);p.add_argument('--after',required=True);p.add_argument('--oracle',required=True);p.add_argument('--out',required=True);a=p.parse_args()
-source=pathlib.Path(__file__).with_name('evaluate.py').read_text();tree=ast.parse(source);function=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='match');scope={'re':re};exec(compile(ast.Module(body=[function],type_ignores=[]),'evaluate.py:match','exec'),scope);match=scope['match']
+source=pathlib.Path(__file__).with_name('evaluate.py').read_text();tree=ast.parse(source);
+functions=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ('enum_values','match')]
+scope={'re':re}
+exec(compile(ast.Module(body=functions,type_ignores=[]),'evaluate.py:match','exec'),scope)
+match=scope['match']
 before=json.loads(pathlib.Path(a.before).read_text());after=json.loads(pathlib.Path(a.after).read_text());assert before['apk_sha256']==after['apk_sha256']
 b={x['activity']:x['facts'] for x in before['activities']};n={x['activity']:x['facts'] for x in after['activities']};seen=set();rows=[];counts=collections.Counter()
 keys=('activity','webview','kind','registration_name','name','normalized_signature','normalized_api','implementation','value','value_kind','binding_status','webview_constraint','positive_acceptance')

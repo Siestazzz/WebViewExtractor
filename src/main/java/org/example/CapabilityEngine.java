@@ -10,6 +10,16 @@ final class CapabilityEngine {
     final CapabilityIndex idx;
     final DexFlow flow;
     final AsyncRegistrations async;
+    final JimpleCalls sootCalls;
+    private V mergeValues(V a,V b){
+        return sootCalls==null?DexFlow.union(a,b):JimpleCalls.join(a,b);
+    }
+    Method virtualTarget(String type,Method method){
+        return sootCalls==null?idx.resolve(desc(type)+"->"+CapabilityIndex.shape(method)):sootCalls.virtual(idx,type,method);
+    }
+    V parameter(Job job,int slot){
+        return sootCalls==null?job.args.get(slot):sootCalls.parameter(idx,job,slot);
+    }
     final ReflectionProtocols reflection;
     final ApkInventory apk;
     final long deadline;
@@ -29,7 +39,7 @@ final class CapabilityEngine {
     int activeEvaluations, evaluationSteps, evaluationStepLimit=12000;
     static final Set<String> CALLBACKS=Set.of("onPageStarted","onPageFinished","onPageCommitVisible","onLoadResource","shouldOverrideUrlLoading","shouldInterceptRequest","onTooManyRedirects","onReceivedError","onReceivedHttpError","onFormResubmission","doUpdateVisitedHistory","onReceivedSslError","onReceivedClientCertRequest","onReceivedHttpAuthRequest","shouldOverrideKeyEvent","onUnhandledKeyEvent","onScaleChanged","onReceivedLoginRequest","onRenderProcessGone","onSafeBrowsingHit","onProgressChanged","onReceivedTitle","onReceivedIcon","onReceivedTouchIconUrl","onShowCustomView","onHideCustomView","onCreateWindow","onRequestFocus","onCloseWindow","onJsAlert","onJsConfirm","onJsPrompt","onJsBeforeUnload","onExceededDatabaseQuota","onReachedMaxAppCacheSize","onGeolocationPermissionsShowPrompt","onGeolocationPermissionsHidePrompt","onPermissionRequest","onPermissionRequestCanceled","onJsTimeout","onConsoleMessage","getDefaultVideoPoster","getVideoLoadingProgressView","getVisitedHistory","onShowFileChooser","openFileChooser");
     CapabilityEngine(CapabilityIndex idx,ApkInventory apk,long deadline){this(idx,apk,deadline,new DexFlow(idx,deadline));}
-    CapabilityEngine(CapabilityIndex idx,ApkInventory apk,long deadline,DexFlow sharedFlow){this.idx=idx;this.apk=apk;this.deadline=deadline;flow=sharedFlow;staticReflectionReachable=idx.staticReflectionReachable;async=new AsyncRegistrations(idx);reflection=new ReflectionProtocols(idx,flow,()->currentHost==null?deadline:Math.min(deadline,currentHost.localDeadline));}
+    CapabilityEngine(CapabilityIndex idx,ApkInventory apk,long deadline,DexFlow sharedFlow){this.idx=idx;sootCalls=idx.jimple==null?null:idx.jimple.interprocedural;this.apk=apk;this.deadline=deadline;flow=sharedFlow;staticReflectionReachable=idx.staticReflectionReachable;async=new AsyncRegistrations(idx);reflection=new ReflectionProtocols(idx,flow,()->currentHost==null?deadline:Math.min(deadline,currentHost.localDeadline));}
     record Job(Method method,List<V> args,List<String> path,boolean candidate){}
     record DeferredField(String field,V receiver){}
     record XmlConsumer(Job job,Set<V> observed){}
@@ -258,7 +268,7 @@ final class CapabilityEngine {
                     if(kind==null&&!lifecycle&&!relevant&&!registryWrite&&!fieldSetter&&target!=null&&!call.isStatic()&&!call.args().isEmpty()){
                         V hint=dispatchHint(call.args().get(0),job,h,0);
                         for(V receiver:alternatives(hint)){
-                            Method concrete=call.isDirect()||call.isSuper()?target:receiver.type()==null?null:idx.resolve(desc(receiver.type())+"->"+CapabilityIndex.shape(target));
+                            Method concrete=call.isDirect()||call.isSuper()?target:receiver.type()==null?null:virtualTarget(receiver.type(),target);
                             if(concrete!=null&&relevantOnReceiver(concrete,receiver,h)){receiverRelevant=true;break;}
                         }
                     }
@@ -301,7 +311,7 @@ final class CapabilityEngine {
                             int dispatched=0;
                             for(V receiver:alternatives(args.get(0))){
                                 if(receiver.kind().equals("literal")&&"0".equals(receiver.literal()))continue;
-                                Method concrete=receiver.type()==null?null:idx.resolve(desc(receiver.type())+"->"+CapabilityIndex.shape(target));
+                                Method concrete=receiver.type()==null?null:virtualTarget(receiver.type(),target);
                                 if(concrete==null||concrete.getImplementation()==null){h.gaps.add("unresolved_receiver_dispatch:"+call.method());continue;}
                                 if(!idx.relevant.contains(idx.methodId(concrete))&&!(h.activeClientContext!=null&&(idx.clientDelegationReachable(concrete)||reflection.reachable(concrete)))&&!reflection.writer(concrete)&&!idx.keyedRegistryWrites.contains(idx.methodId(concrete))&&!objectFieldSetter(concrete)&&!relevantOnReceiver(concrete,receiver,h)&&!argumentRelevant&&!carriesJoinPoint)continue;
                                 if(dispatched++>=64){h.gaps.add("dispatch_budget:"+call.method());break;}
@@ -553,7 +563,7 @@ final class CapabilityEngine {
                 enqueue(h,actual,bound,extend(job.path,"api_override:"+call.method()),job.candidate||conditional||args.get(0).kind().equals("union"));
             }else{
                 Job observed=new Job(job.method,job.args,job.path,job.candidate||!known||args.get(0).kind().equals("union"));
-                if(nullable){bound=new ArrayList<>(bound);bound.set(0,union(receiver,V.literal("number","0")));}
+                if(nullable){bound=new ArrayList<>(bound);bound.set(0,mergeValues(receiver,V.literal("number","0")));}
                 emit(h,observed,call,bound,kind,conditional);
                 if(override)followApiOverride(h,observed,call,bound,conditional);
             }
@@ -639,18 +649,18 @@ final class CapabilityEngine {
             if(parent.kind().equals("unknown")){h.gaps.add("unresolved_inflate_parent");continue;}
             Long flag=args.size()>3?number(args.get(3)):Long.valueOf(1L);
             if(flag==null)h.gaps.add("dynamic_inflate_attachment");
-            if(staticView||flag==null||flag!=0){mountLayout(parent,args.get(1),h);attached=union(attached,parent);}
+            if(staticView||flag==null||flag!=0){mountLayout(parent,args.get(1),h);attached=mergeValues(attached,parent);}
         }
         V typedRoot=null;
         for(var node:h.layoutScopes.getOrDefault(root.id(),Set.of()))if(node.type.contains(".")){
-            V choice=V.of("view",node.type,root.id());typedRoot=union(typedRoot,choice);
+            V choice=V.of("view",node.type,root.id());typedRoot=mergeValues(typedRoot,choice);
             h.xmlBindings.computeIfAbsent(root.id(),k->new LinkedHashSet<>()).add(Map.of("lookup_root",root.id(),"layout",node.source==null?"synthetic":node.source,"concrete_type",node.type));
             if(idx.component(node.type)&&!idx.activity(node.type)&&!Cfg.WEBVIEWS.contains(node.type))seed(h,node.type,choice,extend(job.path,"xml_inflate:"+node.source),true);
         }
         V returned=typedRoot==null?root:typedRoot;
         if(attached!=null){
             if(staticView||args.size()==3||attach!=null&&attach!=0)return attached;
-            if(attach==null)return union(returned,attached);
+            if(attach==null)return mergeValues(returned,attached);
         }
         return returned;
     }
@@ -672,7 +682,7 @@ final class CapabilityEngine {
             // scoped beneath its receiver. Preserve that conditional edge so later addView
             // effects can be replayed through multi-level Activity container wrappers.
             h.layoutChildren.computeIfAbsent(root.id(),k->new LinkedHashSet<>()).add(identity);
-            if(matches.isEmpty()){h.gaps.add("xml_lookup_unresolved_candidate");result=union(result,V.of("view",declared,identity));continue;}
+            if(matches.isEmpty()){h.gaps.add("xml_lookup_unresolved_candidate");result=mergeValues(result,V.of("view",declared,identity));continue;}
             for(var node:matches){
                 String type=node.type.contains(".")?node.type:declared;
                 V view=V.of("view",type,identity);
@@ -680,7 +690,7 @@ final class CapabilityEngine {
                 h.layoutChildren.computeIfAbsent(root.id(),k->new LinkedHashSet<>()).add(identity);
                 h.xmlBindings.computeIfAbsent(identity,k->new LinkedHashSet<>()).add(Map.of(
                     "lookup_root",root.id(),"view_resource_id",value,"layout",node.source==null?"synthetic":node.source,"concrete_type",type));
-                result=union(result,view);
+                result=mergeValues(result,view);
                 if(idx.component(type)&&!idx.activity(type)&&!Cfg.WEBVIEWS.contains(type))seed(h,type,view,extend(job.path,"xml_view:"+value+":"+type),true);
             }
             if(matches.size()>1)h.gaps.add("xml_lookup_alternatives:"+value);
@@ -716,7 +726,7 @@ final class CapabilityEngine {
     V fragmentView(V receiver,Job job,Host h,int depth,Set<String> visiting){
         V result=null;
         for(V actual:alternatives(receiver)){
-            V known=h.fragmentViews.get(actual.id());if(known!=null){result=union(result,known);continue;}
+            V known=h.fragmentViews.get(actual.id());if(known!=null){result=mergeValues(result,known);continue;}
             if(actual.type()==null||!fragment(actual.type())||!actual.kind().equals("object")){h.gaps.add("fragment_receiver_unresolved");continue;}
             Method creator=idx.resolve(desc(actual.type())+"->onCreateView(Landroid/view/LayoutInflater;Landroid/view/ViewGroup;Landroid/os/Bundle;)Landroid/view/View;");
             if(creator==null||creator.getImplementation()==null){h.gaps.add("fragment_view_factory_unresolved:"+actual.type());continue;}
@@ -724,7 +734,7 @@ final class CapabilityEngine {
             List<V> args=List.of(actual,V.of("object","android.view.LayoutInflater","fragment_inflater:"+actual.id()),
                 V.of("unknown","android.view.ViewGroup","fragment_container:"+actual.id()),V.of("unknown","android.os.Bundle","fragment_state:"+actual.id()));
             V root=eval(expr("return","android.view.View",idx.methodId(creator),args),job,h,depth+1,new HashSet<>(visiting));
-            if(!root.kind().equals("unknown")){h.fragmentViews.put(actual.id(),root);result=union(result,root);}
+            if(!root.kind().equals("unknown")){h.fragmentViews.put(actual.id(),root);result=mergeValues(result,root);}
         }
         return result==null?V.of("unknown","android.view.View","fragment_view:"+receiver.id()):result;
     }
@@ -737,7 +747,7 @@ final class CapabilityEngine {
             if(child.type.equals("include")||child.type.equals("fragment")||child.type.equals("merge")){h.gaps.add("layout_child_structural_tag");continue;}
             String identity=root.id()+(child.id==null?"/child:"+position:"/view:"+child.id);
             String type=child.type.contains(".")?child.type:"android.view.View";
-            V value=V.of("view",type,identity);result=union(result,value);
+            V value=V.of("view",type,identity);result=mergeValues(result,value);
             h.layoutScopes.computeIfAbsent(identity,k->new LinkedHashSet<>()).add(child);
             h.xmlBindings.computeIfAbsent(identity,k->new LinkedHashSet<>()).add(Map.of("lookup_root",root.id(),"child_index",position,"layout",child.source==null?"synthetic":child.source,"concrete_type",type));
             if(idx.component(type)&&!idx.activity(type)&&!Cfg.WEBVIEWS.contains(type))seed(h,type,value,extend(job.path,"xml_child:"+position),true);
@@ -758,7 +768,7 @@ final class CapabilityEngine {
         if(depth>6)return UNKNOWN;
         if(value.kind().equals("param")){int i=Integer.parseInt(value.id());return i<job.args.size()?job.args.get(i):UNKNOWN;}
         if(value.kind().equals("cast"))return dispatchHint(value.args().get(0),job,h,depth+1);
-        if(value.kind().equals("field")){V owner=dispatchHint(value.args().get(0),job,h,depth+1);V result=null;for(V receiver:alternatives(owner))result=union(result,h.heap.get(heapKey(value.id(),receiver)));return result==null?UNKNOWN:result;}
+        if(value.kind().equals("field")){V owner=dispatchHint(value.args().get(0),job,h,depth+1);V result=null;for(V receiver:alternatives(owner))result=mergeValues(result,h.heap.get(heapKey(value.id(),receiver)));return result==null?UNKNOWN:result;}
         return value;
     }
     boolean relevantOnReceiver(Method method,V receiver,Host h){
@@ -849,7 +859,7 @@ final class CapabilityEngine {
             if(call.isStatic()||call.isDirect()||call.isSuper()){
                 if(relevantOnArguments(target,bound,nested,h,seen,depth+1))return true;
             }else for(V receiver:alternatives(bound.get(0))){
-                Method actual=receiver.type()==null?null:idx.resolve(desc(receiver.type())+"->"+CapabilityIndex.shape(target));
+                Method actual=receiver.type()==null?null:virtualTarget(receiver.type(),target);
                 if(actual!=null&&relevantOnArguments(actual,specializeReceiver(bound,receiver),nested,h,seen,depth+1))return true;
             }
         }
@@ -875,10 +885,13 @@ final class CapabilityEngine {
         if(h.expanding.contains(type)||!h.components.add(type+"|"+self.id()))return;
         h.expanding.add(type);
         List<Method> hierarchy=idx.hierarchyMethods(type);
-        Set<String> referencedShapes=new HashSet<>();
-        for(Method entry:hierarchy)if(CapabilityIndex.cls(entry.getDefiningClass()).equals(type)||entry.getName().startsWith("on"))
-            for(String call:idx.calls.getOrDefault(idx.methodId(entry),Set.of()))referencedShapes.add(call.substring(call.indexOf("->")+2));
-        Set<String> usedFields=new HashSet<>();ArrayDeque<String> fieldMethods=new ArrayDeque<>();
+        Set<String> referencedShapes=idx.componentReferences.computeIfAbsent(type,key->{
+            Set<String> shapes=new HashSet<>();
+            for(Method entry:hierarchy)if(CapabilityIndex.cls(entry.getDefiningClass()).equals(type)||entry.getName().startsWith("on"))
+                for(String call:idx.calls.getOrDefault(idx.methodId(entry),Set.of()))shapes.add(call.substring(call.indexOf("->")+2));
+            return Set.copyOf(shapes);
+        });
+        ArrayDeque<String> fieldMethods=new ArrayDeque<>();
         for(Method m:hierarchy){
             // A modeled inherited SDK accessor is consumed at its actual call site;
             // seeding its implementation would independently enter the state machine.
@@ -913,6 +926,23 @@ final class CapabilityEngine {
             }
             enqueue(h,m,args,path,candidate);
         }
+        // The ordered roots affect which helpers fit in the traversal budget.
+        // Cache declarations only. Resolve every field against this instance.
+        var key=new CapabilityIndex.ComponentKey(type,List.copyOf(fieldMethods));
+        for(var field:idx.componentFields.computeIfAbsent(key,this::componentFields)){
+            V value=h.heap.get(heapKey(field.id(),self));
+            if(value==null)continue;
+            for(V origin:alternatives(value))if(origin.kind().equals("object")||origin.kind().equals("view"))
+                seed(h,origin.type()==null?field.type():origin.type(),origin,extend(path,field.id()),true);
+        }
+        h.expanding.remove(type);
+    }
+
+    private List<CapabilityIndex.ComponentField> componentFields(CapabilityIndex.ComponentKey key){
+        String type=key.type();
+        var fieldMethods=new ArrayDeque<>(key.roots());
+        Set<String> usedFields=new HashSet<>();
+        List<CapabilityIndex.ComponentField> result=new ArrayList<>();
         Set<String> traversed=new HashSet<>();
         while(!fieldMethods.isEmpty()&&traversed.size()<1000){String id=fieldMethods.remove();if(!traversed.add(id))continue;usedFields.addAll(idx.referencedFields.getOrDefault(id,Set.of()));for(String callee:idx.calls.getOrDefault(id,Set.of()))if(idx.relevant.contains(callee))fieldMethods.add(callee);}
         // Only fields read by eligible entrypoints or their relevant helper chain establish a host edge.
@@ -923,17 +953,13 @@ final class CapabilityEngine {
                 if((f.getAccessFlags()&(8|0x1000))!=0||!usedFields.contains(CapabilityIndex.field(f)))continue;
                 String ft=CapabilityIndex.cls(f.getType());
                 if(ft!=null&&idx.component(ft)&&!idx.activity(ft)&&!Cfg.WEBVIEWS.contains(ft)){
-                    V fv=h.heap.get(heapKey(CapabilityIndex.field(f),self));
-                    // A field declaration is not another allocation. Wait for a real object/view
-                    // origin; actual field dereferences still retain unresolved candidate facts.
-                    if(fv!=null)for(V origin:alternatives(fv))if(origin.kind().equals("object")||origin.kind().equals("view"))
-                        seed(h,origin.type()==null?ft:origin.type(),origin,extend(path,CapabilityIndex.field(f)),true);
+                    result.add(new CapabilityIndex.ComponentField(CapabilityIndex.field(f),ft));
                 }
             }
             current=CapabilityIndex.cls(c.getSuperclass());
             if(current!=null&&(Cfg.WEBVIEWS.contains(current)||current.startsWith("android.")||current.startsWith("androidx.")))break;
         }
-        h.expanding.remove(type);
+        return List.copyOf(result);
     }
     void enqueue(Host h,Method m,List<V> args,List<String> path,boolean candidate){
         if(h.activeManifestEntry!=null&&ManifestProtocols.entry(args)==null){args=new ArrayList<>(args);args.add(clientContext(args)==null?args.size():args.size()-1,h.activeManifestEntry);}
@@ -979,10 +1005,10 @@ final class CapabilityEngine {
         if(depth>6)return UNKNOWN;
         if(value.kind().equals("param")){int i=Integer.parseInt(value.id());return i<job.args.size()?priorityBinding(job.args.get(i),job,h,depth+1):UNKNOWN;}
         if(value.kind().equals("cast")&&!value.args().isEmpty())return priorityBinding(value.args().get(0),job,h,depth+1);
-        if(value.kind().equals("union")){V result=null;for(V choice:alternatives(value))result=union(result,priorityBinding(choice,job,h,depth+1));return result==null?UNKNOWN:result;}
+        if(value.kind().equals("union")){V result=null;for(V choice:alternatives(value))result=mergeValues(result,priorityBinding(choice,job,h,depth+1));return result==null?UNKNOWN:result;}
         if(value.kind().equals("field")&&!value.args().isEmpty()){
             V result=null;for(V receiver:alternatives(priorityBinding(value.args().get(0),job,h,depth+1))){
-                V stored=h.heap.get(heapKey(value.id(),receiver));if(stored!=null)result=union(result,priorityBinding(stored,job,h,depth+1));
+                V stored=h.heap.get(heapKey(value.id(),receiver));if(stored!=null)result=mergeValues(result,priorityBinding(stored,job,h,depth+1));
             }return result==null?UNKNOWN:result;
         }
         if(value.kind().equals("settings")&&!value.args().isEmpty())return priorityBinding(value.args().get(0),job,h,depth+1);
@@ -1089,7 +1115,7 @@ final class CapabilityEngine {
         RefreshOutcome cached=outcomes.get(key);if(cached!=null){seen.addAll(cached.addedSeen());return cached.value();}
         traversal.work++;Set<String> before=new HashSet<>(seen);V result=value;
         if(value.kind().equals("union")){
-            V joined=null;for(V choice:alternatives(value)){refreshDeadline();joined=union(joined,refreshBinding(choice,h,depth+1,new HashSet<>(seen),traversal));}
+            V joined=null;for(V choice:alternatives(value)){refreshDeadline();joined=mergeValues(joined,refreshBinding(choice,h,depth+1,new HashSet<>(seen),traversal));}
             if(joined!=null)result=joined;
         }else if(value.kind().equals("field_object")){
             DeferredField field=h.deferredFields.get(value.id());
@@ -1097,14 +1123,14 @@ final class CapabilityEngine {
                 V receiver=refreshBinding(field.receiver(),h,depth+1,seen,traversal),joined=null;
                 for(V actual:alternatives(receiver)){
                     refreshDeadline();V stored=h.heap.get(heapKey(field.field(),actual));
-                    if(stored!=null&&!stored.equals(value))joined=union(joined,refreshBinding(stored,h,depth+1,new HashSet<>(seen),traversal));
+                    if(stored!=null&&!stored.equals(value))joined=mergeValues(joined,refreshBinding(stored,h,depth+1,new HashSet<>(seen),traversal));
                 }
                 if(joined!=null){h.gaps.add("deferred_field_order_unproven");result=joined;}
             }
         }else if(value.kind().equals("view")){
             V joined=null;for(var binding:h.xmlBindings.getOrDefault(value.id(),Set.of())){
                 refreshDeadline();String concrete=(String)binding.get("concrete_type");
-                if(value.type()==null||idx.subtype(concrete,value.type()))joined=union(joined,V.of("view",concrete,value.id()));
+                if(value.type()==null||idx.subtype(concrete,value.type()))joined=mergeValues(joined,V.of("view",concrete,value.id()));
             }
             if(joined!=null)result=joined;
         }
@@ -1158,7 +1184,7 @@ final class CapabilityEngine {
     }
     V guardValue(V value,Job job,Host h,int depth){
         if(depth>6)return UNKNOWN;
-        if(value.kind().equals("param")){int index=Integer.parseInt(value.id());return index<job.args.size()?job.args.get(index):UNKNOWN;}
+        if(value.kind().equals("param")){int index=Integer.parseInt(value.id());return index<job.args.size()?parameter(job,index):UNKNOWN;}
         if(value.kind().equals("cast"))return guardValue(value.args().get(0),job,h,depth+1);
         if(value.kind().startsWith("return")){
             if(value.id().equals(IntegerConstants.BOX)||value.id().equals(IntegerConstants.UNBOX))return IntegerConstants.resolve(value.id(),value.args().stream().map(v->guardValue(v,job,h,depth+1)).toList());
@@ -1188,7 +1214,7 @@ final class CapabilityEngine {
     V evalInner(V v,Job job,Host h,int depth,Set<String> visiting){
         if(System.nanoTime()>Math.min(deadline,h.localDeadline)){String reason=System.nanoTime()>deadline?"global_deadline":"application_bootstrap_time_budget";h.gaps.add(reason);return V.of("unknown",v.type(),reason);}
         if(depth>14){h.gaps.add("resolve_depth");return V.of("unknown",v.type(),"resolve_depth");}
-        if(v.kind().equals("param")){int i=Integer.parseInt(v.id());if(i>=job.args.size())return V.of("unknown",v.type(),"parameter");V arg=job.args.get(i);return arg.kind().equals("fragment_view")?fragmentView(arg.args().get(0),job,h,depth+1,visiting):refreshBinding(arg,h,0,new HashSet<>());}
+        if(v.kind().equals("param")){int i=Integer.parseInt(v.id());if(i>=job.args.size())return V.of("unknown",v.type(),"parameter");V arg=parameter(job,i);return arg.kind().equals("fragment_view")?fragmentView(arg.args().get(0),job,h,depth+1,visiting):refreshBinding(arg,h,0,new HashSet<>());}
         if(v.kind().equals("fragment_view"))return fragmentView(v.args().get(0),job,h,depth+1,visiting);
         if(v.kind().equals("array_new")){V array=V.of("object",v.type(),v.id()+"|"+allocationContext(job));Long size=number(eval(v.args().get(0),job,h,depth+1,visiting));if(size!=null&&size>=0)h.arrayLengths.put(array.id(),size);return array;}
         if(v.kind().equals("array")){V array=V.of("object",v.type(),v.id()+"|"+allocationContext(job));h.arrayLengths.put(array.id(),(long)v.args().size());for(int i=0;i<v.args().size();i++)applyWrite(h,"$element:"+i,array,eval(v.args().get(i),job,h,depth+1,new HashSet<>(visiting)));return array;}
@@ -1212,13 +1238,13 @@ final class CapabilityEngine {
             }
             return object;
         }
-        if(v.kind().equals("union")){V result=null;for(V x:v.args())result=union(result,eval(x,job,h,depth+1,new HashSet<>(visiting)));return result==null?UNKNOWN:result;}
+        if(v.kind().equals("union")){V result=null;for(V x:v.args())result=mergeValues(result,eval(x,job,h,depth+1,new HashSet<>(visiting)));return result==null?UNKNOWN:result;}
         if(v.kind().equals("int_binary")){
             V left=eval(v.args().get(0),job,h,depth+1,new HashSet<>(visiting)),right=eval(v.args().get(1),job,h,depth+1,new HashSet<>(visiting)),result=null;
             for(V a:alternatives(left))for(V b:alternatives(right)){
                 Long x=number(a),y=number(b);if(x==null||y==null)return V.of("unknown","number","dynamic_int_"+v.id());
                 int value=switch(v.id()){case "xor"->x.intValue()^y.intValue();case "and"->x.intValue()&y.intValue();case "or"->x.intValue()|y.intValue();default->throw new IllegalStateException("unsupported_int_operator");};
-                result=union(result,V.literal("number",String.valueOf(value)));
+                result=mergeValues(result,V.literal("number",String.valueOf(value)));
             }return result==null?UNKNOWN:result;
         }
         if(v.kind().equals("cast")){
@@ -1256,7 +1282,7 @@ final class CapabilityEngine {
                     // An instance read through null throws; it has no normal value
                     // to merge with the values read through concrete receivers.
                     if(alternative.kind().equals("literal")&&"number".equals(alternative.type())&&"0".equals(alternative.literal()))continue;
-                    joined=union(joined,eval(expr("field",v.type(),v.id(),List.of(alternative)),job,h,depth+1,new HashSet<>(visiting)));
+                    joined=mergeValues(joined,eval(expr("field",v.type(),v.id(),List.of(alternative)),job,h,depth+1,new HashSet<>(visiting)));
                 }
                 return joined==null?UNKNOWN:joined;
             }
@@ -1267,22 +1293,21 @@ final class CapabilityEngine {
             if(!visiting.add(hk))return deferredField(h,v.id(),receiver,v.type());
             String owner=owner(v.id());ClassDef c=idx.classes.get(owner);
             if(c!=null){
-                for(Field f:c.getFields())if(CapabilityIndex.field(f).equals(v.id())&&f.getInitialValue()!=null){V initial=encoded(f.getInitialValue());if(!initial.equals(UNKNOWN))return initial;}
+                V initial=idx.initialValue(c,v.id());if(!initial.equals(UNKNOWN))return initial;
                 // Static reads load the declaring class. Instance field declarations do not
                 // establish which constructor ran, or even that the receiver was allocated.
                 // Actual allocation/constructor and XML entry jobs supply instance writes.
-                for(Method m:idx.byClass.getOrDefault(owner,List.of()))if(receiver.kind().equals("static")&&m.getName().equals("<clinit>")){
-                    if(m.getImplementation()==null)continue;
+                if(receiver.kind().equals("static"))for(Method m:idx.initializers(owner)){
                     Summary init=flow.summary(m);List<V> args=new ArrayList<>();if((m.getAccessFlags()&8)==0)args.add(receiver);
                     for(CharSequence t:m.getParameterTypes())args.add(V.of("unknown",CapabilityIndex.cls(t.toString()),"constructor_parameter"));
                     Job nested=new Job(m,args,job.path,true);
-                    for(Write w:init.writes())if(w.field().equals(v.id()))result=union(result,eval(w.value(),nested,h,depth+1,new HashSet<>(visiting)));
+                    for(Write w:init.writes())if(w.field().equals(v.id()))result=mergeValues(result,eval(w.value(),nested,h,depth+1,new HashSet<>(visiting)));
                     if(result!=null&&idx.map(v.type()))StaticMapConstants.populate(v.id(),init,nested,result,this,h);
                 }
             }
             if(receiver.kind().equals("static")&&c!=null){
                 ClassDef declared=idx.classes.get(v.type());
-                if(declared!=null&&(declared.getAccessFlags()&0x600)!=0){V provider=installedProvider(v.id(),job,h,depth,visiting);if(provider!=null)result=union(result,provider);}
+                if(declared!=null&&(declared.getAccessFlags()&0x600)!=0){V provider=installedProvider(v.id(),job,h,depth,visiting);if(provider!=null)result=mergeValues(result,provider);}
             }
             return result!=null?observeTransportMap(v,refreshBinding(result,h,0,new HashSet<>()),h):deferredField(h,v.id(),receiver,v.type());
         }
@@ -1295,7 +1320,7 @@ final class CapabilityEngine {
             V reflectiveFactory=ReflectiveFactories.resolve(v,args,this,job,h,depth,visiting);if(reflectiveFactory!=null)return reflectiveFactory;
             if(v.id().equals("Ljava/lang/Class;->getName()Ljava/lang/String;")&&args.size()==1){
                 V result=null;for(V clazz:alternatives(args.get(0)))
-                    result=union(result,clazz.kind().equals("class")&&clazz.type()!=null?V.literal("java.lang.String",clazz.type()):V.of("unknown","java.lang.String","dynamic_class_name"));
+                    result=mergeValues(result,clazz.kind().equals("class")&&clazz.type()!=null?V.literal("java.lang.String",clazz.type()):V.of("unknown","java.lang.String","dynamic_class_name"));
                 return result==null?UNKNOWN:result;
             }
             if(FragmentTransactions.begin(v.id())&&args.size()==1&&fragmentProtocolReceiver(args.get(0),owner(v.id()))&&frameworkFragmentAccess(v.id(),args,v.kind().equals("return_super")||v.kind().startsWith("return_fragment_transaction_super:")))return V.of("fragment_transaction",v.type(),"fragment_transaction:"+idx.methodId(job.method)+":"+allocationContext(job)+":"+v.kind()+":"+args.get(0).id());
@@ -1303,7 +1328,7 @@ final class CapabilityEngine {
             if(FragmentTransactions.manager(v.id())&&args.size()==1&&(idx.activity(owner(v.id()))||fragment(owner(v.id())))&&fragmentProtocolReceiver(args.get(0),owner(v.id()))&&frameworkFragmentAccess(v.id(),args,v.kind().equals("return_super")))return V.of("fragment_manager",v.type(),"fragment_manager:"+args.get(0).id());
             if(CapabilityIndex.fragmentFactory(v.id()))return instantiateFragment(v,args,job,h,depth,visiting);
             if(name.equals("getArguments")&&fragment(owner(v.id()))&&v.id().endsWith("()Landroid/os/Bundle;")&&args.size()==1&&frameworkViewAccess(v.id(),args)){
-                V result=null;for(V receiver:alternatives(args.get(0)))result=union(result,h.heap.get(heapKey("$fragment_arguments",receiver)));
+                V result=null;for(V receiver:alternatives(args.get(0)))result=mergeValues(result,h.heap.get(heapKey("$fragment_arguments",receiver)));
                 if(result!=null)return result;
             }
             if(idx.closureLink(v.id())&&!args.isEmpty())return linkClosure(h,job,args,v.type(),depth,visiting);
@@ -1314,7 +1339,7 @@ final class CapabilityEngine {
             if((name.equals("getActivity")||name.equals("requireActivity")))return V.of("host",h.activity,"activity:"+h.activity);
             Method lazyFactory=idx.resolve(v.id());
             if(lazyFactory!=null&&owner(v.id()).startsWith("kotlin.")&&(lazyFactory.getAccessFlags()&8)!=0&&idx.lazyType(CapabilityIndex.cls(lazyFactory.getReturnType()))){
-                V initializer=null;for(int parameter:lazyInitializerParameters(lazyFactory))if(parameter<args.size())for(V alternative:alternatives(args.get(parameter)))if(idx.function0Type(alternative.type()))initializer=union(initializer,alternative);
+                V initializer=null;for(int parameter:lazyInitializerParameters(lazyFactory))if(parameter<args.size())for(V alternative:alternatives(args.get(parameter)))if(idx.function0Type(alternative.type()))initializer=mergeValues(initializer,alternative);
                 if(initializer!=null)return expr("lazy",CapabilityIndex.cls(lazyFactory.getReturnType()),"lazy:"+initializer.id(),List.of(initializer));
             }
             if(lazyFactory==null&&name.equals("lazy")&&owner(v.id())!=null&&owner(v.id()).startsWith("kotlin.LazyKt")&&!args.isEmpty())return expr("lazy","kotlin.Lazy","lazy:"+args.get(args.size()-1).id(),List.of(args.get(args.size()-1)));
@@ -1322,7 +1347,7 @@ final class CapabilityEngine {
                 V result=null;for(V lazy:alternatives(args.get(0)))if(lazy.kind().equals("lazy"))for(V initializer:alternatives(lazy.args().get(0)))if(initializer.type()!=null)
                     for(Method invoke:idx.byClass.getOrDefault(initializer.type(),List.of()))if(invoke.getName().equals("invoke")&&invoke.getParameterTypes().isEmpty()&&invoke.getImplementation()!=null){
                         enqueue(h,invoke,List.of(initializer),extend(job.path,"lazy_getValue:"+v.id()),true);
-                        result=union(result,eval(expr("return",CapabilityIndex.cls(invoke.getReturnType()),idx.methodId(invoke),List.of(initializer)),job,h,depth+1,new HashSet<>(visiting)));
+                        result=mergeValues(result,eval(expr("return",CapabilityIndex.cls(invoke.getReturnType()),idx.methodId(invoke),List.of(initializer)),job,h,depth+1,new HashSet<>(visiting)));
                     }
                 if(result!=null)return result;
             }
@@ -1334,7 +1359,7 @@ final class CapabilityEngine {
             if(!args.isEmpty()&&name.equals("get")&&idx.collection(owner(v.id())))return elements(h,args.get(0),v.type());
             Method method=v.kind().equals("return_super")?resolveSuper(job.method,v.id()):idx.resolve(v.id());V result=null;Set<Method> targets=new LinkedHashSet<>();
             if(method!=null){
-                if(!v.kind().equals("return_direct")&&!v.kind().equals("return_super")&&(method.getAccessFlags()&8)==0&&!args.isEmpty())for(V recv:alternatives(args.get(0)))if(recv.type()!=null){Method concrete=idx.resolve(desc(recv.type())+"->"+CapabilityIndex.shape(method));if(concrete!=null&&concrete.getImplementation()!=null)targets.add(concrete);}
+                if(!v.kind().equals("return_direct")&&!v.kind().equals("return_super")&&(method.getAccessFlags()&8)==0&&!args.isEmpty())for(V recv:alternatives(args.get(0)))if(recv.type()!=null){Method concrete=virtualTarget(recv.type(),method);if(concrete!=null&&concrete.getImplementation()!=null)targets.add(concrete);}
                 if(targets.isEmpty()&&method.getImplementation()==null){
                     String returnType=CapabilityIndex.cls(method.getReturnType());
                     boolean factory=idx.collection(returnType)||idx.webview(returnType)||idx.subtype(returnType,"android.webkit.WebViewClient")||idx.subtype(returnType,"android.webkit.WebChromeClient");
@@ -1344,6 +1369,7 @@ final class CapabilityEngine {
                 }
                 if(targets.isEmpty())targets.add(method);
             }
+            if(sootCalls!=null)return sootCalls.returnFlow(this,h,job,v,args,targets,depth,visiting);
             for(Method actual:targets)if(visiting.add(idx.methodId(actual))){
                 Job nested=new Job(actual,args,job.path,true);Summary summary=flow.summary(actual,v0->guardValue(v0,nested,h,0));
                 prepareLayouts(summary,nested,h,depth+1,visiting);
@@ -1351,7 +1377,7 @@ final class CapabilityEngine {
                     V receiver=eval(w.receiver(),nested,h,depth+1,new HashSet<>(visiting));V value=eval(w.value(),nested,h,depth+1,new HashSet<>(visiting));applyWrite(h,w.field(),receiver,value);
                 }
                 ReturnedFieldWrites.capture(summary,nested,this,h,depth,visiting);
-                for(V ret:summary.returns())result=union(result,eval(ret,nested,h,depth+1,new HashSet<>(visiting)));
+                for(V ret:summary.returns())result=mergeValues(result,eval(ret,nested,h,depth+1,new HashSet<>(visiting)));
             }
             return result==null?new V("unknown",v.type(),v.id(),null,List.of()):result;
         }
@@ -1361,14 +1387,14 @@ final class CapabilityEngine {
         if(args.size()<2){h.gaps.add("fragment_factory_arguments");return V.of("unknown",expression.type(),"fragment_factory_arguments");}
         V result=null;
         for(V name:alternatives(args.get(1))){
-            if(!name.kind().equals("literal")||name.literal()==null){h.gaps.add("fragment_factory_dynamic_name:"+expression.id());result=union(result,V.of("unknown",expression.type(),"dynamic_fragment_factory"));continue;}
+            if(!name.kind().equals("literal")||name.literal()==null){h.gaps.add("fragment_factory_dynamic_name:"+expression.id());result=mergeValues(result,V.of("unknown",expression.type(),"dynamic_fragment_factory"));continue;}
             String type=name.literal();ClassDef declaration=idx.classes.get(type);
             if(declaration==null||!idx.subtype(type,owner(expression.id()))||(declaration.getAccessFlags()&1)==0||(declaration.getAccessFlags()&0x600)!=0){
-                h.gaps.add("fragment_factory_type_unresolved:"+type);result=union(result,V.of("unknown",expression.type(),"unresolved_fragment_factory:"+type));continue;
+                h.gaps.add("fragment_factory_type_unresolved:"+type);result=mergeValues(result,V.of("unknown",expression.type(),"unresolved_fragment_factory:"+type));continue;
             }
             Method ctor=idx.resolve(desc(type)+"-><init>()V");
             if(ctor==null||!CapabilityIndex.cls(ctor.getDefiningClass()).equals(type)||(ctor.getAccessFlags()&1)==0){
-                h.gaps.add("fragment_factory_constructor_unresolved:"+type);result=union(result,V.of("unknown",type,"unresolved_fragment_constructor:"+type));continue;
+                h.gaps.add("fragment_factory_constructor_unresolved:"+type);result=mergeValues(result,V.of("unknown",type,"unresolved_fragment_constructor:"+type));continue;
             }
             String identity="fragment_factory:"+expression.id()+"@"+expression.kind()+"|"+allocationContext(job)+"|"+type;
             V created=V.of("object",type,identity);
@@ -1377,7 +1403,7 @@ final class CapabilityEngine {
             // As with existing allocation entry modeling, construction is conditional,
             // not proof of attach. Adapter install supplies a separate evidence path.
             // Lifecycle is activated by an actual installation protocol, not construction.
-            result=union(result,created);
+            result=mergeValues(result,created);
         }
         return result==null?V.of("unknown",expression.type(),"unresolved_fragment_factory"):result;
     }
@@ -1424,7 +1450,7 @@ final class CapabilityEngine {
                         Method target=idx.resolve(registration.method());
                         if(target==null||!idx.methodId(target).equals(writerId)||parameter>=registration.args().size())continue;
                         V candidate=eval(registration.args().get(parameter),context,h,depth+1,new HashSet<>(visiting));
-                        for(V alternative:alternatives(candidate))if(alternative.kind().equals("object"))result=union(result,alternative);
+                        for(V alternative:alternatives(candidate))if(alternative.kind().equals("object"))result=mergeValues(result,alternative);
                     }
                 }
             }
@@ -1445,7 +1471,7 @@ final class CapabilityEngine {
                     V prior=entries.get(identity),next=value.args().get(1);
                     if(prior!=null&&!prior.equals(next))h.gaps.add("map_update_order_unresolved:"+recv.id());
                     if(entries.size()>=256&&!entries.containsKey(identity)){h.gaps.add("map_entry_budget:"+recv.id());entries.put("*",UNKNOWN);continue;}
-                    entries.put(identity,union(prior,next));
+                    entries.put(identity,mergeValues(prior,next));
                 }
             }return;
         }
@@ -1456,14 +1482,14 @@ final class CapabilityEngine {
                     String slot=field.substring(9);if(!slot.matches("[0-9]+"))slot="*";
                     Map<String,V> entries=h.arrays.computeIfAbsent(recv.id(),k->new LinkedHashMap<>());
                     if(entries.size()>=256&&!entries.containsKey(slot)){h.gaps.add("array_element_budget:"+recv.id());entries.put("*",UNKNOWN);}
-                    else {V prior=entries.get(slot);if(prior!=null&&!prior.equals(value))h.gaps.add("array_update_order_unresolved:"+recv.id());entries.put(slot,union(prior,value));}
+                    else {V prior=entries.get(slot);if(prior!=null&&!prior.equals(value))h.gaps.add("array_update_order_unresolved:"+recv.id());entries.put(slot,mergeValues(prior,value));}
                 }
                 Set<V> values=h.contents.computeIfAbsent(recv.id(),k->new LinkedHashSet<>());
                 for(V val:alternatives(value))if(field.equals("$contentsAll"))values.addAll(h.contents.getOrDefault(val.id(),Set.of()));else values.add(val);
                 if(values.size()>256){h.gaps.add("collection_element_budget:"+recv.id());values.clear();values.add(UNKNOWN);}
             }
         }else for(V alternative:alternatives(receiver)){
-            String key=heapKey(field,alternative);V old=h.heap.get(key),next=union(old,value);h.heap.put(key,next);
+            String key=heapKey(field,alternative);V old=h.heap.get(key),next=mergeValues(old,value);h.heap.put(key,next);
             if(!Objects.equals(old,next)&&h.installedFragments.contains(alternative.id())){
                 String revision=key+"|"+next;
                 if(h.fragmentReplays.size()>=12000){h.gaps.add("fragment_field_replay_budget");continue;}
@@ -1479,7 +1505,7 @@ final class CapabilityEngine {
     }
     V linkedJoinPoint(Host h,V receiver){
         V result=null;
-        for(V point:alternatives(receiver))result=union(result,point.kind().equals("aspectj_joinpoint")?point:h.linkedClosures.getOrDefault(point.id(),point));
+        for(V point:alternatives(receiver))result=mergeValues(result,point.kind().equals("aspectj_joinpoint")?point:h.linkedClosures.getOrDefault(point.id(),point));
         return result==null?UNKNOWN:result;
     }
     V linkClosure(Host h,Job job,List<V> args,String type,int depth,Set<String> visiting){
@@ -1490,15 +1516,15 @@ final class CapabilityEngine {
             V points=null;
             for(V array:alternatives(state)){
                 Long length=h.arrayLengths.get(array.id());
-                if(length!=null&&length>0)points=union(points,arrayElement(h,array,V.literal("number",String.valueOf(length-1)),type));
+                if(length!=null&&length>0)points=mergeValues(points,arrayElement(h,array,V.literal("number",String.valueOf(length-1)),type));
             }
             if(points==null)points=V.of("unknown",type,"unresolved_joinpoint:"+closure.id());
             for(V point:alternatives(points)){
                 boolean concrete=point.kind().equals("object")&&idx.joinPoint(point.type());
                 if(!concrete)h.gaps.add("aspectj_joinpoint_alias_unresolved:"+closure.type());
                 V marker=expr("aspectj_joinpoint",type,concrete?point.id():"linked:"+closure.id(),List.of(closure,state));
-                if(concrete){V previous=h.linkedClosures.get(point.id());if(previous!=null&&!previous.equals(marker))h.gaps.add("aspectj_closure_replacement_order_unresolved:"+point.id());h.linkedClosures.put(point.id(),union(previous,marker));}
-                linked=union(linked,marker);
+                if(concrete){V previous=h.linkedClosures.get(point.id());if(previous!=null&&!previous.equals(marker))h.gaps.add("aspectj_closure_replacement_order_unresolved:"+point.id());h.linkedClosures.put(point.id(),mergeValues(previous,marker));}
+                linked=mergeValues(linked,marker);
             }
         }
         if(linked!=null)return linked;
@@ -1508,12 +1534,12 @@ final class CapabilityEngine {
         V result=null;
         for(V recv:alternatives(array))for(V slot:alternatives(index)){
             if(Set.of("unknown","field_object").contains(recv.kind())){
-                result=union(result,V.of("unknown",type,"unresolved_array_receiver:"+recv.id()));continue;
+                result=mergeValues(result,V.of("unknown",type,"unresolved_array_receiver:"+recv.id()));continue;
             }
             Long n=number(slot);
-            if(n==null){h.gaps.add("dynamic_array_index:"+recv.id());result=union(result,elements(h,recv,type));continue;}
+            if(n==null){h.gaps.add("dynamic_array_index:"+recv.id());result=mergeValues(result,elements(h,recv,type));continue;}
             Map<String,V> entries=h.arrays.getOrDefault(recv.id(),Map.of());
-            result=union(result,entries.get(String.valueOf(n)));result=union(result,entries.get("*"));
+            result=mergeValues(result,entries.get(String.valueOf(n)));result=mergeValues(result,entries.get("*"));
         }
         return result==null?V.of("unknown",type,"unresolved_array_element"):result;
     }
@@ -1528,9 +1554,9 @@ final class CapabilityEngine {
             Map<String,V> entries=h.maps.getOrDefault(recv.id(),Map.of());
             for(V choice:alternatives(key)){
                 String identity=mapKey(choice);
-                if(identity==null){h.gaps.add("unresolved_map_lookup_key:"+recv.id());for(var entry:entries.entrySet())result=union(result,transportRegistryValue(h,entry.getValue(),recv,entry.getKey()));}
-                else result=union(result,transportRegistryValue(h,entries.get(identity),recv,identity));
-                result=union(result,transportRegistryValue(h,entries.get("*"),recv,"*"));
+                if(identity==null){h.gaps.add("unresolved_map_lookup_key:"+recv.id());for(var entry:entries.entrySet())result=mergeValues(result,transportRegistryValue(h,entry.getValue(),recv,entry.getKey()));}
+                else result=mergeValues(result,transportRegistryValue(h,entries.get(identity),recv,identity));
+                result=mergeValues(result,transportRegistryValue(h,entries.get("*"),recv,"*"));
             }
         }
         if(result==null){String id="unresolved_map_lookup:"+receiver.id()+":"+key.id();h.lookupSources.putIfAbsent(id,List.of(receiver,key));return V.of("unknown",type,id);}return result;
@@ -1540,9 +1566,9 @@ final class CapabilityEngine {
         V name=key.startsWith("literal:java.lang.String:")?V.literal("java.lang.String",key.substring("literal:java.lang.String:".length())):V.of("unknown","java.lang.String","transport_registry_dynamic_name");
         V marker=expr("transport_map_entry",null,map.id(),List.of(map,name,h.activeClientContext)),result=null;
         for(V alternative:alternatives(value)){
-            if(!Set.of("object","new","view").contains(alternative.kind())){result=union(result,alternative);continue;}
+            if(!Set.of("object","new","view").contains(alternative.kind())){result=mergeValues(result,alternative);continue;}
             List<V> provenance=new ArrayList<>(alternative.args());if(!provenance.contains(marker))provenance.add(marker);
-            result=union(result,new V(alternative.kind(),alternative.type(),alternative.id(),alternative.literal(),List.copyOf(provenance)));
+            result=mergeValues(result,new V(alternative.kind(),alternative.type(),alternative.id(),alternative.literal(),List.copyOf(provenance)));
         }return result;
     }
     V observeTransportMap(V field,V value,Host h){
@@ -1593,7 +1619,7 @@ final class CapabilityEngine {
         V recv=args.isEmpty()?UNKNOWN:args.get(0);
         if(kind.equals("setting")){
             V views=null;
-            for(V alternative:alternatives(recv))views=union(views,alternative.kind().equals("settings")?alternative.args().get(0):alternative);
+            for(V alternative:alternatives(recv))views=mergeValues(views,alternative.kind().equals("settings")?alternative.args().get(0):alternative);
             recv=views==null?UNKNOWN:views;
         }
         if(kind.equals("message_bridge")&&h.bridgeViews.containsKey(recv.id()))recv=h.bridgeViews.get(recv.id());
@@ -1601,7 +1627,7 @@ final class CapabilityEngine {
         boolean nullable=false;V live=null;
         for(V alternative:alternatives(recv)){
             if(!call.isStatic()&&alternative.kind().equals("literal")&&"0".equals(alternative.literal()))nullable=true;
-            else live=union(live,alternative);
+            else live=mergeValues(live,alternative);
         }
         if(live==null)return;recv=live;
         for(V view:alternatives(recv))if((view.kind().equals("object")||view.kind().equals("view"))&&view.type()!=null&&idx.webview(view.type())&&!Cfg.WEBVIEWS.contains(view.type()))seed(h,view.type(),view,job.path,true);
@@ -1633,7 +1659,7 @@ final class CapabilityEngine {
             base.put("registration_name",args.get(2).literal()==null?"unknown":args.get(2).literal());
             for(V obj:alternatives(args.get(1))){
                 if(obj.kind().equals("literal")&&"0".equals(obj.literal()))continue;
-                h.bridgeViews.put(obj.id(),union(h.bridgeViews.get(obj.id()),recv));
+                h.bridgeViews.put(obj.id(),mergeValues(h.bridgeViews.get(obj.id()),recv));
                 var transports=h.nativeBindings.computeIfAbsent(obj.id(),k->new ArrayList<>());
                 for(V view:alternatives(recv)){
                     Map<String,Object> binding=Map.of("registration_name",args.get(2).literal()==null?"unknown":args.get(2).literal(),"webview",Map.of("id",view.id(),"type",view.type()==null?"unknown":view.type()),"site",site,"bridge_object_id",obj.id());

@@ -22,9 +22,11 @@ final class ParallelActivityScheduler implements AutoCloseable {
         int initialIndex;
         Lane(CapabilityEngine engine){this.engine=engine;}
         boolean hasPending(){return !productive.isEmpty()||!exploratory.isEmpty();}
+        static boolean hasEvidence(CapabilityEngine.ActivityState state){
+            return !state.previousFacts.isEmpty()||state.host!=null&&(!state.host.facts.isEmpty()||state.host.queue.prioritySize()>0);
+        }
         void offer(CapabilityEngine.ActivityState state){
-            boolean evidence=!state.previousFacts.isEmpty()||state.host!=null&&(!state.host.facts.isEmpty()||state.host.queue.prioritySize()>0);
-            (evidence?productive:exploratory).add(state);
+            (hasEvidence(state)?productive:exploratory).add(state);
         }
         // Reserve more turns for first evidence when unexplored hosts dominate.
         // Keep the 3:1 ceiling even when the productive queue is very large.
@@ -115,7 +117,12 @@ final class ParallelActivityScheduler implements AutoCloseable {
         long stop=Math.min(deadline,System.nanoTime()+durationNanos);List<Callable<Void>> tasks=new ArrayList<>();
         for(Lane lane:lanes)if(lane.hasPending())tasks.add(()->{
             while(lane.hasPending()&&System.nanoTime()<stop){
-                var state=lane.poll();lane.engine.advanceActivity(state,Math.min(50_000_000L,Math.max(1,stop-System.nanoTime())),100);
+                var state=lane.poll();
+                // Give reached capabilities enough time to replay with the
+                // accumulated heap. Keep rotation and per-host caps unchanged.
+                boolean firstPass=state.phase==0&&Lane.hasEvidence(state);
+                long slice=firstPass?75_000_000L:50_000_000L;
+                lane.engine.advanceActivity(state,Math.min(slice,Math.max(1,stop-System.nanoTime())),firstPass?150:100);
                 if(!state.done)lane.offer(state);
             }return null;
         });

@@ -28,8 +28,8 @@ final class ManifestProtocols {
     }
     static boolean pure(CapabilityIndex index,String api){return PURE.contains(canonicalApi(index,api));}
     static boolean consumer(CapabilityIndex index,Method method){
-        Set<String> calls=index.calls.getOrDefault(CapabilityIndex.key(method),Set.of());
-        return calls.contains(KEYS)&&calls.contains(FOR_NAME)&&calls.contains(NEW_INSTANCE)&&index.referencedFields.getOrDefault(CapabilityIndex.key(method),Set.of()).contains(METADATA);
+        Set<String> calls=index.calls.getOrDefault(index.methodId(method),Set.of());
+        return calls.contains(KEYS)&&calls.contains(FOR_NAME)&&calls.contains(NEW_INSTANCE)&&index.referencedFields.getOrDefault(index.methodId(method),Set.of()).contains(METADATA);
     }
     static V entry(List<V> args){for(V value:args)if(value.kind().equals("manifest_entry_context"))return value;return null;}
     static V typed(ApkInventory.MetadataValue value){

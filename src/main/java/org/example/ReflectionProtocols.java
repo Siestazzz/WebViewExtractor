@@ -22,9 +22,9 @@ final class ReflectionProtocols {
  boolean fieldsDiscovered;final Set<String> fields=new HashSet<>();final Map<String,List<TransportProtocols.Registration>> registrations=new HashMap<>();
  ReflectionProtocols(CapabilityIndex index,DexFlow flow){this(index,flow,()->flow.deadline);}
  ReflectionProtocols(CapabilityIndex index,DexFlow flow,java.util.function.LongSupplier deadline){this.index=index;this.flow=flow;this.deadline=deadline;}
- boolean candidate(Method method){if(method==null)return false;Set<String> calls=index.calls.getOrDefault(CapabilityIndex.key(method),Set.of());return calls.contains(INVOKE)&&calls.stream().anyMatch(LOOKUPS::contains)&&calls.stream().anyMatch(ANNOTATIONS::contains);}
+ boolean candidate(Method method){if(method==null)return false;Set<String> calls=index.calls.getOrDefault(index.methodId(method),Set.of());return calls.contains(INVOKE)&&calls.stream().anyMatch(LOOKUPS::contains)&&calls.stream().anyMatch(ANNOTATIONS::contains);}
  List<Plan> plans(Method method){
-  if(method==null||!candidate(method))return List.of();String id=CapabilityIndex.key(method);var old=cache.get(id);if(old!=null)return old;
+  if(method==null||!candidate(method))return List.of();String id=index.methodId(method);var old=cache.get(id);if(old!=null)return old;
   if(expired())return List.of();
   Summary summary=flow.summary(method);if(summary.truncated()){gap("transport_protocol_summary_incomplete:"+id);return List.of();}Graph graph;try{graph=new Graph(method,this::check);}catch(Expired exhausted){return List.of();}List<Plan> result=new ArrayList<>();
   for(Call invoke:summary.calls()){
@@ -45,7 +45,7 @@ final class ReflectionProtocols {
  boolean safeDominates(Graph graph,int start,int end){try{return graph.dominates(start,end);}catch(Expired exhausted){return false;}}
  boolean safeGate(Graph graph,int annotation,int invoke){try{return graph.gates(annotation,invoke);}catch(Expired exhausted){return false;}}
  boolean reachable(Method method){
-  if(method==null)return false;String id=CapabilityIndex.key(method);var old=reachability.get(id);if(old!=null)return old;
+  if(method==null)return false;String id=index.methodId(method);var old=reachability.get(id);if(old!=null)return old;
   boolean result=reachable(id,new HashSet<>(),0);if(!expired())reachability.put(id,result);return result;
  }
  boolean reachable(String id,Set<String> seen,int depth){
@@ -53,7 +53,7 @@ final class ReflectionProtocols {
   if(depth>=8||seen.size()>=128){gap("transport_reachability_budget:"+id);return false;}if(!seen.add(id))return false;
   for(String target:index.calls.getOrDefault(id,Set.of()))if(reachable(target,seen,depth+1))return true;return false;
  }
- boolean carrier(String type){for(Method method:index.byClass.getOrDefault(type,List.of()))if(!plans(method).isEmpty()||index.calls.getOrDefault(CapabilityIndex.key(method),Set.of()).contains(INVOKE)&&EnumeratedMethodRegistrations.dispatch(method,flow.summary(method),index))return true;return false;}
+ boolean carrier(String type){for(Method method:index.byClass.getOrDefault(type,List.of()))if(!plans(method).isEmpty()||index.calls.getOrDefault(index.methodId(method),Set.of()).contains(INVOKE)&&EnumeratedMethodRegistrations.dispatch(method,flow.summary(method),index))return true;return false;}
  void discoverFields(){
   if(fieldsDiscovered)return;fieldsDiscovered=true;
   // Every accepted dispatch certificate contains this exact Method.invoke call.
@@ -65,25 +65,26 @@ final class ReflectionProtocols {
    discoveryMethodVisits++;
    for(Plan plan:plans(method)){collectMapFields(plan.lookupClass(),0);collectMapFields(plan.invokeReceiver(),0);}
   }
+  if(fields.isEmpty())return;
   for(Method method:index.methods.values()){
    if(expired()){fieldsDiscovered=false;return;}
-   if(method.getImplementation()==null||Collections.disjoint(index.referencedFields.getOrDefault(CapabilityIndex.key(method),Set.of()),fields))continue;boolean put=false;
-   for(String call:index.calls.getOrDefault(CapabilityIndex.key(method),Set.of())){if(expired()){fieldsDiscovered=false;return;}if(call.endsWith("->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")&&index.map(CapabilityEngine.owner(call))){put=true;break;}}
+   if(method.getImplementation()==null||Collections.disjoint(index.referencedFields.getOrDefault(index.methodId(method),Set.of()),fields))continue;boolean put=false;
+   for(String call:index.calls.getOrDefault(index.methodId(method),Set.of())){if(expired()){fieldsDiscovered=false;return;}if(call.endsWith("->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")&&index.map(CapabilityEngine.owner(call))){put=true;break;}}
    if(!put)continue;
-   discoveryMethodVisits++;var forms=TransportProtocols.registrations(index,method,flow.summary(method),fields);if(!forms.isEmpty())registrations.put(CapabilityIndex.key(method),forms);
+   discoveryMethodVisits++;var forms=TransportProtocols.registrations(index,method,flow.summary(method),fields);if(!forms.isEmpty())registrations.put(index.methodId(method),forms);
   }
  }
  void collectMapFields(V value,int depth){if(expired())return;if(depth>12){gap("transport_field_expression_budget");return;}if(value.kind().equals("field")&&index.map(value.type()))fields.add(value.id());for(V child:value.args())collectMapFields(child,depth+1);}
  boolean writer(Method method){
   if(method==null)return false;
   boolean put=false;
-  for(String call:index.calls.getOrDefault(CapabilityIndex.key(method),Set.of())){
+  for(String call:index.calls.getOrDefault(index.methodId(method),Set.of())){
    if(!call.endsWith("->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"))continue;
    if(expired())return false;
    if(index.map(CapabilityEngine.owner(call))){put=true;break;}
   }
   if(!put)return false;
-  discoverFields();return registrations.containsKey(CapabilityIndex.key(method));
+  discoverFields();return registrations.containsKey(index.methodId(method));
  }
  boolean mapField(String field){discoverFields();return fields.contains(field);}
 

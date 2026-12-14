@@ -38,6 +38,7 @@ def main():
     env=dict(os.environ,ANDROID_HOME=os.environ.get('ANDROID_HOME','/home/d3008/phy/workspace/languages/Android/Sdk'))
     environment=dict(mode='parallel; not comparable to isolated serial measurements',platform=platform.platform(),jar=str(jar),jar_sha256=hashlib.file_digest(jar.open('rb'),'sha256').hexdigest(),java=subprocess.run(['java','-version'],capture_output=True,text=True).stderr)
     environment['source_jar']=str(source_jar)
+    environment['webview_flow']=os.environ.get('WEBVIEW_FLOW','dex')
     environment.update(target_seconds=a.target_seconds,hard_seconds=a.hard_seconds,watchdog_seconds=a.watchdog_seconds,watchdog_kill_grace_seconds=2,samples_sha256=hashlib.sha256(pathlib.Path(a.samples).read_bytes()).hexdigest())
     (out/'environment.json').write_text(json.dumps(environment,indent=2)+'\n')
     def run(item):

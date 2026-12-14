@@ -56,3 +56,14 @@ val compactReportTest by tasks.registering(JavaExec::class) {
     mainClass.set("org.example.CompactReportTest")
 }
 tasks.check { dependsOn(compactReportTest) }
+
+val jimpleFlowTest by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("org.example.JimpleFlowFixture")
+    onlyIf("Jimple requires Android SDK platforms") {
+        !System.getenv("ANDROID_HOME").isNullOrBlank() ||
+            !System.getenv("ANDROID_SDK_ROOT").isNullOrBlank() || file("local.properties").isFile
+    }
+}
+tasks.check { dependsOn(jimpleFlowTest) }

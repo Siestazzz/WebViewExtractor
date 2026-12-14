@@ -9,6 +9,25 @@ import org.jf.dexlib2.iface.instruction.*;
 
 /** One DEX pass for structure and call references. Bodies are decoded on demand. */
 final class CapabilityIndex {
+    JimpleFlow jimple;
+    record ComponentKey(String type,List<String> roots) {}
+    record ComponentField(String id,String type) {}
+    final Map<String,Set<String>> componentReferences=new java.util.concurrent.ConcurrentHashMap<>();
+    final Map<ComponentKey,List<ComponentField>> componentFields=new java.util.concurrent.ConcurrentHashMap<>();
+    // Cache declarations only. A static initializer still executes against each host.
+    private final Map<String,DexFlow.V> constants=new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String,List<Method>> initializers=new java.util.concurrent.ConcurrentHashMap<>();
+    DexFlow.V initialValue(ClassDef owner,String id){
+        return constants.computeIfAbsent(id,key->{
+            for(Field f:owner.getFields())if(f.getInitialValue()!=null&&field(f).equals(key))
+                return DexFlow.encoded(f.getInitialValue());
+            return DexFlow.UNKNOWN;
+        });
+    }
+    List<Method> initializers(String owner){
+        return initializers.computeIfAbsent(owner,key->byClass.getOrDefault(key,List.of()).stream()
+                .filter(m->m.getName().equals("<clinit>")&&m.getImplementation()!=null).toList());
+    }
     final Map<String,ClassDef> classes=new LinkedHashMap<>();
     final Map<String,List<String>> platformParents=new HashMap<>();
     String platformSource="unavailable";
@@ -164,7 +183,7 @@ final class CapabilityIndex {
         for(Method m:methods.values()){
             if(System.nanoTime()>deadline)throw new IllegalStateException("index_deadline");
             if(m.getImplementation()==null)continue;
-            String id=key(m); Set<String> refs=new HashSet<>(), fields=new HashSet<>();boolean sourceClientCallback=clientReferences.computeIfAbsent(id,k->standardClientReference(m));
+            String id=methodId(m); Set<String> refs=new HashSet<>(), fields=new HashSet<>();boolean sourceClientCallback=clientReferences.computeIfAbsent(id,k->standardClientReference(m));
             try {for(Instruction i:m.getImplementation().getInstructions()){
                 instructions++;
                 if(i instanceof ReferenceInstruction rr){
@@ -678,8 +697,13 @@ final class CapabilityIndex {
         if((n.equals("addWebMessageListener")||n.equals("addDocumentStartJavaScript"))&&owner!=null&&owner.equals("androidx.webkit.WebViewCompat"))return "message_bridge";
         return null;
     }
+    private final Map<String,Optional<Method>> inheritedTargets=new java.util.concurrent.ConcurrentHashMap<>();
     Method resolve(String id){
         Method exact=methods.get(id);if(exact!=null)return exact;
+        if(!staticReflectionPotentialReady)return inherited(id);
+        return inheritedTargets.computeIfAbsent(id,k->Optional.ofNullable(inherited(k))).orElse(null);
+    }
+    private Method inherited(String id){
         int sep=id.indexOf("->");if(sep<0)return null;String type=cls(id.substring(0,sep)),tail=id.substring(sep+2);var seen=new HashSet<String>();
         while(type!=null&&seen.add(type)){
             ClassDef c=classes.get(type);if(c==null)return null;

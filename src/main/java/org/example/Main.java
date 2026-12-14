@@ -54,7 +54,9 @@ public class Main {
         metrics.put("inventory_seconds",(System.nanoTime()-inventoryStart)/1e9);
         metrics.put("layout_resource_ids",inventory.layoutResources.size());metrics.put("layout_xml_files",inventory.layoutRoots.size());
         write(out.resolve("capabilities.json"),Map.of("schema_version",1,"status","indexing","apk_sha256",hash,"package",inventory.packageName,"version",inventory.version,"activities",List.of(),"unattributed",List.of(),"diagnostics",List.of("index_not_finished")));
+        JimpleFlow jimple=JimpleFlow.start(apk);
         long t=System.nanoTime();CapabilityIndex idx=new CapabilityIndex();idx.read(apk,deadline);
+        if(jimple!=null){jimple.ready();idx.jimple=jimple;}
         metrics.put("platform_hierarchy_source",idx.platformSource);metrics.put("platform_hierarchy_classes",idx.platformParents.size());
         metrics.put("index_seconds",(System.nanoTime()-t)/1e9);metrics.put("classes",idx.classes.size());metrics.put("methods",idx.methods.size());metrics.put("instructions",idx.instructions);metrics.put("seed_methods",idx.seeds.size());metrics.put("relevant_methods",idx.relevant.size());metrics.put("manifest_activities",inventory.activities.size());
         metrics.put("index_stage_seconds",new LinkedHashMap<>(idx.indexStageSeconds));
@@ -70,7 +72,12 @@ public class Main {
         ReportBudget exportBudget=new ReportBudget(deadline);
         long[] checkpoint={System.nanoTime()};
         engine.checkpoint=()->{
-            long now=System.nanoTime();if(now-checkpoint[0]<10_000_000_000L)return;
+            long now=System.nanoTime();
+            // Large reports pause every worker. Bound checkpoint overhead and
+            // avoid writing another snapshot just before the final export.
+            long interval=Math.clamp(exportBudget.maximumExportNanos*12,10_000_000_000L,30_000_000_000L);
+            if(now-checkpoint[0]<interval||exportBudget.analysisNanos(now)<interval/2)return;
+            if(jimple!=null)metrics.put("jimple",jimple.stats());
             updateCoverage(engine,roots,metrics);
             metrics.put("decoded_methods",engine.flow.decoded);metrics.put("refined_summaries",engine.flow.refined);metrics.put("elapsed_seconds",(now-start)/1e9);
             metrics.put("prior_report_write_seconds",reportWriteNanos/1e9);metrics.put("prior_report_writes",reportWrites);
@@ -91,7 +98,9 @@ public class Main {
         metrics.put("productive_streak_policy","1 when exploratory > 2x productive, 2 when exploratory > productive, else 3");
         metrics.put("scheduling_weight_unit","slices_not_elapsed_time");
         metrics.put("initial_slice_max_contexts",8);metrics.put("initial_slice_max_millis",50);
-        metrics.put("deep_slice_max_contexts",100);metrics.put("deep_slice_max_millis",50);
+        metrics.put("deep_slice_max_contexts",150);metrics.put("deep_slice_max_millis",75);
+        metrics.put("deep_slice_default_contexts",100);metrics.put("deep_slice_default_millis",50);
+        metrics.put("deep_slice_boost","first phase with evidence");
         metrics.put("scheduling_stage","initial_pass");
         long initialStart=System.nanoTime();
         scheduler.initialPass(engine.checkpoint);
@@ -108,6 +117,7 @@ public class Main {
         metrics.put("report_reserve_seconds",exportBudget.reserveNanos()/1e9);
         metrics.put("maximum_checkpoint_export_seconds",exportBudget.maximumExportNanos/1e9);
         metrics.put("quiescent_barriers",scheduler.barriers);
+        if(jimple!=null)metrics.put("jimple",jimple.stats());
         updateCoverage(engine,roots,metrics);
         metrics.put("elapsed_seconds",(System.nanoTime()-start)/1e9);metrics.put("decoded_methods",engine.flow.decoded);metrics.put("refined_summaries",engine.flow.refined);
         metrics.put("prior_report_write_seconds",reportWriteNanos/1e9);metrics.put("prior_report_writes",reportWrites);
@@ -133,6 +143,9 @@ public class Main {
     static void write(Path path,Object value)throws IOException{
         long start=System.nanoTime(),priorNanos=reportWriteNanos;
         boolean compactOutput=Set.of("capabilities.compact.json","capabilities.counts.json").contains(path.getFileName().toString());
+        // Serialize the detailed object graph once for both projections.
+        if(path.getFileName().toString().equals("capabilities.json")&&!(value instanceof JsonObject))
+            value=JSON.toJsonTree(value);
         Path temp=path.resolveSibling(path.getFileName()+".tmp");
         try(Writer w=Files.newBufferedWriter(temp)){
             if(path.getFileName().toString().equals("capabilities.compact.json"))
@@ -142,7 +155,7 @@ public class Main {
         }
         try{Files.move(temp,path,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}catch(AtomicMoveNotSupportedException e){Files.move(temp,path,StandardCopyOption.REPLACE_EXISTING);}
         if(path.getFileName().toString().equals("capabilities.json")){
-            JsonObject compact=CompactReport.project(JSON.toJsonTree(value).getAsJsonObject());
+            JsonObject compact=CompactReport.project((JsonObject)value);
             write(path.resolveSibling("capabilities.compact.json"),compact);
             write(path.resolveSibling("capabilities.counts.json"),CompactReport.countsOnly(compact));
         }
