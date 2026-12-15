@@ -17,8 +17,7 @@ final class ParallelActivityFixture {
         for(String key:List.of("activities","unattributed","diagnostics"))selected.put(key,report.get(key));
         return selected;
     }
-    static void run()throws Exception {run(false);}
-    static void run(boolean useJimple)throws Exception {
+    static void run()throws Exception {
         check(ParallelActivityScheduler.Lane.streakLimit(1,3)==1,"Large exploratory queue must bound productive turns");
         check(ParallelActivityScheduler.Lane.streakLimit(2,4)==2,"Intermediate queue ratio lost");
         check(ParallelActivityScheduler.Lane.streakLimit(4,4)==3,"Equal queues lost productive preference");
@@ -68,13 +67,8 @@ final class ParallelActivityFixture {
                 (next==known?rotationLane.productive:rotationLane.exploratory).add(next);
             }
             Map<String,Object> expected=semantic(baseline);
-            if(useJimple){
-                // Serial DEX reference, then real Jimple bodies for all worker counts.
-                idx.jimple=new JimpleFlow(file,JimpleFlow.Mode.HYBRID);
-                idx.jimple.ready();
-                idx.componentReferences.clear();
-                idx.componentFields.clear();
-            }
+            idx.componentReferences.clear();
+            idx.componentFields.clear();
             for(int workers:List.of(1,2,8,8))try(var scheduler=new ParallelActivityScheduler(idx,apk,roots,System.nanoTime(),deadline,deadline,workers)){
                 AtomicInteger snapshots=new AtomicInteger();Runnable checkpoint=()->{
                     check(scheduler.quiescent,"Checkpoint read live worker state");
@@ -98,10 +92,10 @@ final class ParallelActivityFixture {
             }
             sharedRefinement(idx,apk,conditional,deadline);
             quiescenceAndDeadline(idx,apk,roots,output);
-            if(useJimple){
+            {
                 var metrics=idx.jimple.stats();
-                check(metrics.get("accepted")>0&&metrics.get("directContexts")>0
-                    &&metrics.get("errors")==0,"parallel flow silently fell back "+metrics);
+                check(metrics.get("accepted")>0&&metrics.get("refined")>0
+                    &&metrics.get("errors")==0,"parallel Jimple analysis failed "+metrics);
             }
             check(Main.analysisWorkers(Main.options(new String[]{"--analysis-workers","1"}))==1,"Serial CLI override lost");
             check(Main.analysisWorkers(Map.of())==Math.min(8,Runtime.getRuntime().availableProcessors()),"Default worker count exceeds CPU/bound");

@@ -15,6 +15,8 @@ final class StaticMapConstants {
   // or partially interpreted initializer bodies become strong metadata evidence.
   Map<String,V> values=new LinkedHashMap<>();for(Write write:entries){engine.refreshDeadline();V value=constant(write.value());if(value==null){host.gaps.add("static_map_initializer_value_unresolved:"+field);return;}String key=engine.mapKey(value.args().get(0));if(key==null||values.containsKey(key)){host.gaps.add("static_map_initializer_key_unresolved:"+field);return;}values.put(key,value.args().get(1));}
   engine.refreshDeadline();host.maps.put(actual.id(),values);host.heap.put(CapabilityEngine.heapKey(field,roots.get(0).receiver()),actual);host.constantMapSnapshots.add(actual.id());
+  if(engine.idx.jimple.closedReads(engine.flow,field,engine.idx.methodId(job.method())))
+   engine.idx.closedMapIds.add(actual.id());
  }
  static boolean contains(V value,V raw,String field){return value.equals(raw)||value.kind().equals("field")&&value.id().equals(field)||value.args().stream().anyMatch(arg->contains(arg,raw,field));}
  static boolean safeCall(Call call,V raw){

@@ -9,7 +9,16 @@ import org.jf.dexlib2.iface.instruction.*;
 
 /** One DEX pass for structure and call references. Bodies are decoded on demand. */
 final class CapabilityIndex {
-    JimpleFlow jimple;
+    final JimpleFlow jimple=new JimpleFlow();
+    final Map<String,Set<String>> mapReaders=new HashMap<>();
+    final Set<String> closedMapIds=java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private DexFlow discoveryFlow;
+    synchronized DexFlow takeDiscoveryFlow(long deadline){
+        if(discoveryFlow==null||discoveryFlow.deadline!=deadline)return new DexFlow(this,deadline);
+        DexFlow shared=discoveryFlow;
+        discoveryFlow=null;
+        return shared;
+    }
     record ComponentKey(String type,List<String> roots) {}
     record ComponentField(String id,String type) {}
     final Map<String,Set<String>> componentReferences=new java.util.concurrent.ConcurrentHashMap<>();
@@ -133,6 +142,7 @@ final class CapabilityIndex {
     static String field(FieldReference f){return f.getDefiningClass()+"->"+f.getName()+":"+f.getType();}
     static String display(MethodReference m){return cls(m.getDefiningClass())+"."+m.getName()+"("+String.join(",",m.getParameterTypes().stream().map(Object::toString).toList())+"):"+m.getReturnType();}
     void read(Path apk,long deadline) throws Exception {
+        var scene=jimple.start(apk);
         long stageStart=System.nanoTime();
         try{
             Path platforms=SootReader.androidJars();
@@ -187,7 +197,14 @@ final class CapabilityIndex {
             try {for(Instruction i:m.getImplementation().getInstructions()){
                 instructions++;
                 if(i instanceof ReferenceInstruction rr){
-                    if(rr.getReference() instanceof FieldReference f){fields.add(field(f));if(i.getOpcode().name.startsWith("iput")||i.getOpcode().name.startsWith("sput"))fieldWriters.computeIfAbsent(field(f),k->new HashSet<>()).add(id);}
+                    if(rr.getReference() instanceof FieldReference f){
+                        String key=field(f);
+                        fields.add(key);
+                        if(i.getOpcode().name.startsWith("iput")||i.getOpcode().name.startsWith("sput"))
+                            fieldWriters.computeIfAbsent(key,k->new HashSet<>()).add(id);
+                        if(i.getOpcode()==Opcode.SGET_OBJECT&&key.endsWith("Map;")&&finalFields.contains(key))
+                            mapReaders.computeIfAbsent(key,k->new HashSet<>()).add(id);
+                    }
                     if(i.getOpcode()==Opcode.CONST_CLASS&&rr.getReference() instanceof TypeReference tr)classLiterals.add(cls(tr.getType()));
                     if(i.getOpcode()==Opcode.NEW_INSTANCE&&rr.getReference() instanceof TypeReference tr)allocations.computeIfAbsent(id,k->new HashSet<>()).add(cls(tr.getType()));
                 }
@@ -221,7 +238,8 @@ final class CapabilityIndex {
                 callers.computeIfAbsent(target,k->new HashSet<>()).add(e.getKey());
         }
         indexStageSeconds.put("inherited_calls",(System.nanoTime()-stageStart)/1e9);stageStart=System.nanoTime();
-        DexFlow discoveryFlow=new DexFlow(this,deadline);
+        scene.get();
+        discoveryFlow=new DexFlow(this,deadline);
         long discoveryStart=System.nanoTime(),decodedBefore=discoveryFlow.decoded;
         discoverAroundClosures(deadline,discoveryFlow);
         recordDiscovery("around_closures",discoveryStart,decodedBefore,discoveryFlow);

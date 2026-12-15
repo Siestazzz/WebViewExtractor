@@ -12,7 +12,7 @@ import static org.example.DexFlow.*;
 /** Standalone because Soot's scene is process-global. */
 public final class JimpleFlowFixture {
     public static void main(String[] args) throws Exception {
-        var path = Files.createTempFile("flow-parity-", ".dex");
+        var path = Files.createTempFile("jimple-flow-", ".dex");
         try {
             check(DexFlow.number(DexFlow.V.literal(null,"1"))==null,"untyped literal");
             var caller = method(A,"copy",List.of("Ljava/lang/String;"),9,2,List.of(
@@ -53,23 +53,25 @@ public final class JimpleFlowFixture {
             var idx = new CapabilityIndex();
             idx.read(path,deadline);
             var flow = new DexFlow(idx,deadline);
-            var backend = new JimpleFlow(path,JimpleFlow.Mode.HYBRID);
-            backend.ready();
-            idx.jimple = backend;
+            var backend=idx.jimple;
             var result = flow.summary(caller);
             check(result.calls().size()==2 && result.calls().get(0).offset()==2 && result.calls().get(1).offset()==5,"DEX sites");
             check(result.calls().get(1).args().getFirst().kind().equals("param"),"parameter binding");
+            var coldStats = backend.stats();
             check(flow.summary(caller)==result,"summary cache");
+            check(flow.decoded == 1 && coldStats.equals(backend.stats()),"cache hit reran solver");
             check(flow.summary(branch).branched(),"branch retained");
-            check(backend.stats().get("direct")==1 && backend.stats().get("accepted")==2,"Jimple results "+backend.stats());
-            var empty = new DexFlow.Summary(List.of(),List.of(),List.of(),false,false);
-            check(backend.summarize(flow,branch,Set.of(),()->empty)==empty && backend.stats().get("different")==1,"guarded fallback");
-            check(backend.summarize(flow,caller,new java.util.LinkedHashSet<>(),()->{
-                throw new AssertionError("straight-line method unexpectedly decoded twice");
-            }).equals(result),"reload after release");
+            check(backend.stats().get("accepted")>=2,"Jimple results "+backend.stats());
+            check(new DexFlow(idx,deadline).summary(caller).equals(result),"reload after release");
+            var expired = new DexFlow(idx,System.nanoTime()-1);
+            check(expired.summary(branch).truncated(),"expired budget accepted a complete summary");
+            var snapshots = new java.util.LinkedHashMap<String,Summary>();
+            var guarded = new java.util.LinkedHashMap<String,java.util.Map<Integer,Summary>>();
             for(var complex:List.of(branch,loop,select,catching)){
                 var base=flow.summary(complex);
-                check(base.equals(flow.decode(complex)),"base drift "+complex);
+                String key=idx.methodId(complex);
+                snapshots.put(key,base);
+                check(base.branched()&&!base.truncated(),"base drift "+complex);
                 if(complex==catching){
                     check(base.calls().size()==2,"catch edge discarded");
                     continue;
@@ -77,11 +79,12 @@ public final class JimpleFlowFixture {
                 for(int n:List.of(0,7)){
                     java.util.function.UnaryOperator<V> guard=v->v.kind().equals("param")?V.literal("number",Integer.toString(n)):v;
                     var refined=flow.summary(complex,guard);
-                    check(refined.equals(flow.decode(complex,guard)),"guard drift "+complex+" / "+n);
+                    guarded.computeIfAbsent(key,k->new java.util.LinkedHashMap<>()).put(n,refined);
+                    check(refined==flow.summary(complex,guard)&&!refined.truncated(),"guard drift "+complex+" / "+n);
                     check(refined.calls().isEmpty()==(n==0),"infeasible edge "+complex+" / "+n);
                 }
             }
-            check(backend.stats().get("directContexts")==6 && backend.stats().get("contextFallback")==0,"no Jimple context refinement "+backend.stats());
+            check(backend.stats().get("refined")==6 && backend.stats().get("incompleteContexts")==0,"no Jimple context refinement "+backend.stats());
             var engine=new CapabilityEngine(idx,new ApkInventory(),deadline,flow);
             var receiver=V.of("object","test.Child","same-id");
             check(engine.virtualTarget(receiver.type(),echo)==idx.resolve(CapabilityIndex.key(echo)),"inherited target");
@@ -94,7 +97,7 @@ public final class JimpleFlowFixture {
                 check(returned.equals(view),"return flow crossed hosts");
                 var storing=new CapabilityEngine.Job(store,List.of(receiver,returned),List.of(id),false);
                 var write=flow.summary(store).writes().getFirst();
-                check(flow.decode(store).equals(flow.summary(store))&&flow.decode(load).equals(flow.summary(load)),
+                check(write.field().equals(CapabilityIndex.field(field))&&flow.summary(load).returns().getFirst().id().equals(write.field()),
                     "field summaries differ");
                 engine.applyWrite(host,write.field(),engine.eval(write.receiver(),storing,host,0,new java.util.HashSet<>()),
                     engine.eval(write.value(),storing,host,0,new java.util.HashSet<>()));
@@ -132,32 +135,58 @@ public final class JimpleFlowFixture {
             }
             check(soot.equals(UNKNOWN),"alternatives exceeded the widening limit");
             check(backend.stats().get("errors")==0,"unexpected conversion failure");
-            var verify = new JimpleFlow(path,JimpleFlow.Mode.VERIFY);
-            verify.ready();
-            idx.jimple = verify;
-            var verified = new DexFlow(idx,deadline);
-            check(verified.summary(caller).equals(result) && verify.stats().get("direct")==0
-                && verify.stats().get("accepted")==1,"verification mode "+verify.stats());
-            for(var complex:List.of(branch,loop,select)){
-                for(int n:List.of(0,7)){
-                    java.util.function.UnaryOperator<V> guard=v->v.kind().equals("param")?V.literal("number",Integer.toString(n)):v;
-                    var reference=verified.summary(complex,guard);
-                    check(reference.equals(flow.summary(complex,guard)),"cached specialization drift");
-                    check(reference==verified.summary(complex,guard),"context cache miss");
+            check(backend.stats().get("reusedPlans")>=6,"context plans were not reused");
+            var missing=method(A,"missing",List.of(),9,1,List.of(end()),false);
+            check(flow.summary(missing).truncated()&&backend.stats().get("unresolved")==1,
+                "missing Jimple declaration silently analyzed from DEX");
+            // Rebuild the entire scene so neither the graph nor the summary cache is shared.
+            // Reverse both orders to expose accidental dependence on earlier guard values.
+            var freshIndex=new CapabilityIndex();
+            freshIndex.read(path,deadline);
+            var fresh=new DexFlow(freshIndex,deadline);
+            for(String key:snapshots.reversed().keySet()){
+                var method=freshIndex.methods.get(key);
+                check(snapshots.get(key).equals(fresh.summary(method)),"fresh scene base drift "+key);
+                if(!guarded.containsKey(key))continue;
+                for(int n:List.of(7,0)){
+                    var rebuilt=fresh.summary(method,v->v.kind().equals("param")
+                        ?V.literal("number",Integer.toString(n)):v);
+                    check(guarded.get(key).get(n).equals(rebuilt),"fresh scene guard drift "+key+" / "+n);
                 }
             }
-            check(verify.stats().get("refined")==6&&verify.stats().get("directContexts")==0
-                &&verify.stats().get("errors")==0,"verify skipped a specialization "+verify.stats());
-            var fast = new JimpleFlow(path,JimpleFlow.Mode.FAST);
-            fast.ready();
-            idx.jimple = fast;
-            var selective = new DexFlow(idx,deadline);
-            check(selective.summary(caller).equals(result) && selective.summary(branch).equals(flow.summary(branch))
-                && fast.stats().get("skipped")==1 && fast.stats().get("direct")==1,"fast mode "+fast.stats());
-            ParallelActivityFixture.run(true);
+            check(fresh.refined==6,"fresh scene skipped a guard");
+            duplicateDexNames();
+            ParallelActivityFixture.run();
             System.out.println("JimpleFlowFixture PASS "+backend.stats());
         } finally {
             Files.deleteIfExists(path);
+        }
+    }
+    private static void duplicateDexNames() throws Exception {
+        var apk=Files.createTempFile("duplicate-dex-", ".apk");
+        var dex=Files.createTempFile("part-", ".dex");
+        try {
+            var methods=new java.util.ArrayList<ImmutableMethod>();
+            try(var zip=new java.util.zip.ZipOutputStream(Files.newOutputStream(apk))){
+                for(String name:List.of("classes.dex","assets/lib/classes.dex","nested1_classes.dex")){
+                    String owner="Ltest/Part"+methods.size()+";";
+                    var m=method(owner,"run",List.of(),9,0,List.of(end()),false);
+                    methods.add(m);
+                    DexFileFactory.writeDexFile(dex.toString(),new ImmutableDexFile(Opcodes.getDefault(),
+                        List.of(clazz(owner,"Ljava/lang/Object;",m))));
+                    zip.putNextEntry(new java.util.zip.ZipEntry(name));
+                    Files.copy(dex,zip);
+                    zip.closeEntry();
+                }
+            }
+            JimpleFlow.startScene(apk);
+            for(var m:methods){
+                var target=JimpleFlow.resolve(m);
+                check(target!=null&&!target.retrieveActiveBody().getUnits().isEmpty(),"lost "+m);
+            }
+        }finally{
+            Files.deleteIfExists(dex);
+            Files.deleteIfExists(apk);
         }
     }
 }

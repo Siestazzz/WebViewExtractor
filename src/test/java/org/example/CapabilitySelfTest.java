@@ -121,7 +121,13 @@ public final class CapabilitySelfTest {
   var parentCallback=method("Ltest/ParentClient;","onPageFinished",List.of(W,"Ljava/lang/String;"),1,3,List.of(end()),false);
   var parentShadowed=method("Ltest/ParentClient;","onLoadResource",List.of(W,"Ljava/lang/String;"),1,3,List.of(end()),false);
   var shadow=method(C,"onLoadResource",List.of(W,"Ljava/lang/String;"),1,3,List.of(end()),false);
-  var dex=new ImmutableDexFile(Opcodes.getDefault(),List.of(new ImmutableClassDef(A,1,"Landroid/app/Activity;",List.of(),null,Set.of(),List.of(savedBridge),List.of(entry,prepare)),clazz(H,"Ljava/lang/Object;",helper),new ImmutableClassDef(B,1,"Ljava/lang/Object;",List.of(),null,Set.of(),List.of(tagField),List.of(bridge,hidden,tagInit)),clazz(C,"Ltest/ParentClient;",callback,shadow),clazz("Ltest/ParentClient;","Landroid/webkit/WebViewClient;",parentCallback,parentShadowed)));
+  var moves=method(H,"moves",List.of(S),9,3,List.of(new ImmutableInstruction11n(Opcode.CONST_4,0,1),new ImmutableInstruction11n(Opcode.CONST_4,1,0),new ImmutableInstruction12x(Opcode.MOVE,0,1),invoke(Opcode.INVOKE_VIRTUAL,S,"setJavaScriptEnabled",List.of("Z"),"V",2,0),end()),false);
+  var bitwise=method(H,"bitwise",List.of(S),9,2,List.of(new ImmutableInstruction11n(Opcode.CONST_4,0,1),new ImmutableInstruction22b(Opcode.XOR_INT_LIT8,0,0,1),invoke(Opcode.INVOKE_VIRTUAL,S,"setBlockNetworkImage",List.of("Z"),"V",1,0),end()),false);
+  var overwrite=method(H,"overwrite",List.of("I",S),9,3,List.of(new ImmutableInstruction11n(Opcode.CONST_4,0,1),new ImmutableInstruction12x(Opcode.NEG_INT,0,1),invoke(Opcode.INVOKE_VIRTUAL,S,"setJavaScriptEnabled",List.of("Z"),"V",2,0),end()),false);
+  var branch=method(H,"branch",List.of(S,"Z"),9,3,List.of(new ImmutableInstruction11n(Opcode.CONST_4,0,0),new ImmutableInstruction21t(Opcode.IF_EQZ,2,3),new ImmutableInstruction11n(Opcode.CONST_4,0,1),invoke(Opcode.INVOKE_VIRTUAL,S,"setJavaScriptEnabled",List.of("Z"),"V",1,0),end()),false);
+  var loop=method(H,"loop",List.of(),9,1,List.of(new ImmutableInstruction10t(Opcode.GOTO,0)),false);
+  var guarded=method(H,"guardedFactory",List.of(S,"Landroid/content/Context;"),9,3,List.of(new ImmutableInstruction22c(Opcode.INSTANCE_OF,0,2,new ImmutableTypeReference(A)),new ImmutableInstruction21t(Opcode.IF_EQZ,0,5),invoke(Opcode.INVOKE_VIRTUAL,S,"setJavaScriptEnabled",List.of("Z"),"V",1,0),end()),false);
+  var dex=new ImmutableDexFile(Opcodes.getDefault(),List.of(new ImmutableClassDef(A,1,"Landroid/app/Activity;",List.of(),null,Set.of(),List.of(savedBridge),List.of(entry,prepare)),clazz(H,"Ljava/lang/Object;",helper,moves,bitwise,overwrite,branch,loop,guarded),new ImmutableClassDef(B,1,"Ljava/lang/Object;",List.of(),null,Set.of(),List.of(tagField),List.of(bridge,hidden,tagInit)),clazz(C,"Ltest/ParentClient;",callback,shadow),clazz("Ltest/ParentClient;","Landroid/webkit/WebViewClient;",parentCallback,parentShadowed)));
   Path file=Files.createTempFile("wv-regression-",".dex");DexFileFactory.writeDexFile(file.toString(),dex);
   try {
    long deadline=System.nanoTime()+30_000_000_000L;var idx=new CapabilityIndex();idx.read(file,deadline);
@@ -144,9 +150,7 @@ public final class CapabilitySelfTest {
    check(!cf.get("members").toString().contains("ParentClient;->onLoadResource"),"Uncalled ancestor callback counted");
    check(sf.get("value").equals("true"),"Setting value missing");
    // Previous scorer retained stale constants after move; this must resolve false.
-   var moves=method(H,"moves",List.of(),9,3,List.of(new ImmutableInstruction11n(Opcode.CONST_4,0,1),new ImmutableInstruction11n(Opcode.CONST_4,1,0),new ImmutableInstruction12x(Opcode.MOVE,0,1),invoke(Opcode.INVOKE_VIRTUAL,S,"setJavaScriptEnabled",List.of("Z"),"V",2,0),end()),false);
    var flow=new DexFlow(idx,deadline);var summary=flow.summary(moves);check(summary.calls().get(0).args().get(1).literal().equals("0"),"Stale constant survived move");
-   var bitwise=method(H,"bitwise",List.of(),9,2,List.of(new ImmutableInstruction11n(Opcode.CONST_4,0,1),new ImmutableInstruction22b(Opcode.XOR_INT_LIT8,0,0,1),invoke(Opcode.INVOKE_VIRTUAL,S,"setBlockNetworkImage",List.of("Z"),"V",1,0),end()),false);
    var bitValue=flow.summary(bitwise).calls().get(0).args().get(1);var arithmeticHost=engine.new Host("test.AppActivity");var arithmeticJob=new CapabilityEngine.Job(bitwise,List.of(),List.of(),false);
    for(int duplicate=0;duplicate<7000;duplicate++)engine.enqueue(arithmeticHost,bitwise,List.of(),List.of(),false);
    check(arithmeticHost.queue.size()==1&&!arithmeticHost.gaps.contains("queue_budget"),"Duplicate pending contexts exhausted queue budget");
@@ -168,13 +172,10 @@ public final class CapabilitySelfTest {
    check(DexFlow.alternatives(engine.eval(DexFlow.expr("int_binary","number","xor",List.of(choices,DexFlow.V.literal("number","1"))),arithmeticJob,arithmeticHost,0,new HashSet<>())).size()==2,"Conditional bitwise alternatives collapsed");
    engine.eval(DexFlow.UNKNOWN,arithmeticJob,arithmeticHost,15,new HashSet<>());check(arithmeticHost.gaps.contains("resolve_depth"),"Resolution budget exhaustion lacked a diagnostic");
    // Arithmetic writes must invalidate a previous constant.
-   var overwrite=method(H,"overwrite",List.of(),9,3,List.of(new ImmutableInstruction11n(Opcode.CONST_4,0,1),new ImmutableInstruction12x(Opcode.NEG_INT,0,1),invoke(Opcode.INVOKE_VIRTUAL,S,"setJavaScriptEnabled",List.of("Z"),"V",2,0),end()),false);
    check(flow.summary(overwrite).calls().get(0).args().get(1).kind().equals("unknown"),"Arithmetic overwrite retained constant");
    check(idx.kind(new ImmutableMethodReference("Ltest/Unrelated;","setJavaScriptEnabled",List.of("Z"),"V"))==null,"Unrelated method matched by name");
-   var branch=method(H,"branch",List.of("Z"),9,3,List.of(new ImmutableInstruction11n(Opcode.CONST_4,0,0),new ImmutableInstruction21t(Opcode.IF_EQZ,2,3),new ImmutableInstruction11n(Opcode.CONST_4,0,1),invoke(Opcode.INVOKE_VIRTUAL,S,"setJavaScriptEnabled",List.of("Z"),"V",1,0),end()),false);
    var branchSummary=flow.summary(branch);check(branchSummary.branched(),"Branch not recorded");check(DexFlow.alternatives(branchSummary.calls().get(0).args().get(1)).size()==2,"Conditional setting alternatives collapsed");
-   var loop=method(H,"loop",List.of(),9,1,List.of(new ImmutableInstruction10t(Opcode.GOTO,0)),false);check(flow.summary(loop).calls().isEmpty(),"Empty loop should reach stable summary");
-   var guarded=method(H,"guardedFactory",List.of("Landroid/content/Context;"),9,3,List.of(new ImmutableInstruction22c(Opcode.INSTANCE_OF,0,2,new ImmutableTypeReference(A)),new ImmutableInstruction21t(Opcode.IF_EQZ,0,5),invoke(Opcode.INVOKE_VIRTUAL,S,"setJavaScriptEnabled",List.of("Z"),"V",1,0),end()),false);
+check(flow.summary(loop).calls().isEmpty(),"Empty loop should reach stable summary");
    check(flow.summary(guarded,v->v.kind().equals("param")?DexFlow.V.of("host","test.AppActivity","host"):v).calls().size()==1,"Matching Activity factory branch lost");
    check(flow.summary(guarded,v->v.kind().equals("param")?DexFlow.V.of("host","test.UnrelatedActivity","other"):v).calls().isEmpty(),"Unrelated Activity factory branch included");
    int refinements=flow.refined;

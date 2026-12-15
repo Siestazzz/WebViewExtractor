@@ -20,13 +20,17 @@ final class ParallelActivityScheduler implements AutoCloseable {
         final ArrayDeque<CapabilityEngine.ActivityState> productive=new ArrayDeque<>(),exploratory=new ArrayDeque<>();
         int productiveStreak,exploratoryStreak;
         int initialIndex;
+        final Set<String> inheritedWork=new HashSet<>();
+        boolean preferred(CapabilityEngine.ActivityState state){
+            return hasEvidence(state)||inheritedWork.contains(state.activity);
+        }
         Lane(CapabilityEngine engine){this.engine=engine;}
         boolean hasPending(){return !productive.isEmpty()||!exploratory.isEmpty();}
         static boolean hasEvidence(CapabilityEngine.ActivityState state){
             return !state.previousFacts.isEmpty()||state.host!=null&&(!state.host.facts.isEmpty()||state.host.queue.prioritySize()>0);
         }
         void offer(CapabilityEngine.ActivityState state){
-            (hasEvidence(state)?productive:exploratory).add(state);
+            (preferred(state)?productive:exploratory).add(state);
         }
         // Reserve more turns for first evidence when unexplored hosts dominate.
         // Keep the 3:1 ceiling even when the productive queue is very large.
@@ -53,7 +57,8 @@ final class ParallelActivityScheduler implements AutoCloseable {
     ParallelActivityScheduler(CapabilityIndex index,ApkInventory apk,List<String> roots,long start,long deadline,long targetDeadline,int workers){
         if(workers<1||workers>8)throw new IllegalArgumentException("analysis workers must be between 1 and 8");
         this.roots=List.copyOf(roots);this.start=start;this.deadline=deadline;this.targetDeadline=targetDeadline;
-        DexFlow shared=new DexFlow(index,deadline);aggregate=new CapabilityEngine(index,apk,deadline,shared);
+        DexFlow shared=index.takeDiscoveryFlow(deadline);
+        aggregate=new CapabilityEngine(index,apk,deadline,shared);
         ApplicationBootstrap.State bootstrap=aggregate.applicationBootstrap();
         for(int i=0;i<workers;i++){var engine=new CapabilityEngine(index,apk,deadline,shared);engine.bootstrapState=bootstrap;lanes.add(new Lane(engine));}
         for(int i=0;i<roots.size();i++)lanes.get(i%workers).roots.add(roots.get(i));
@@ -89,6 +94,23 @@ final class ParallelActivityScheduler implements AutoCloseable {
             var state=lanes.get(i%lanes.size()).engine.states.get(root);
             if(state!=null)aggregate.states.put(root,state);
         }
+        // At a barrier, promote declared children of a host that reached a
+        // concrete capability. Share only the scheduling hint, never facts,
+        // field values, pending jobs or receivers. Do not propagate hints.
+        for(Lane lane:lanes){
+            var iterator=lane.exploratory.iterator();
+            while(iterator.hasNext()){
+                var child=iterator.next();
+                var definition=aggregate.idx.classes.get(child.activity);
+                if(definition==null||definition.getSuperclass()==null)continue;
+                var parent=aggregate.states.get(CapabilityIndex.cls(definition.getSuperclass()));
+                if(parent==null||parent.previousFacts.isEmpty()&&(parent.host==null||parent.host.facts.isEmpty())
+                    &&(parent.completedReport==null||!(parent.completedReport.get("facts") instanceof Collection<?> facts)||facts.isEmpty()))continue;
+                iterator.remove();
+                lane.inheritedWork.add(child.activity);
+                lane.productive.add(child);
+            }
+        }
         for(Lane lane:lanes){aggregate.boundSites.addAll(lane.engine.boundSites);aggregate.diagnostics.addAll(lane.engine.diagnostics);}
         Collections.sort(aggregate.diagnostics);
     }
@@ -120,7 +142,7 @@ final class ParallelActivityScheduler implements AutoCloseable {
                 var state=lane.poll();
                 // Give reached capabilities enough time to replay with the
                 // accumulated heap. Keep rotation and per-host caps unchanged.
-                boolean firstPass=state.phase==0&&Lane.hasEvidence(state);
+                boolean firstPass=state.phase==0&&lane.preferred(state);
                 long slice=firstPass?75_000_000L:50_000_000L;
                 lane.engine.advanceActivity(state,Math.min(slice,Math.max(1,stop-System.nanoTime())),firstPass?150:100);
                 if(!state.done)lane.offer(state);

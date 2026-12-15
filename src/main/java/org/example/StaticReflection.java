@@ -59,7 +59,8 @@ final class StaticReflection {
     result=union(result,methodValue);
    }
   }else{
-   List<V> arguments=array(args.get(2),engine,host);if(arguments==null)return UNKNOWN;
+   for(V arrayValue:alternatives(args.get(2))){
+   List<V> arguments=array(arrayValue,engine,host);if(arguments==null){result=union(result,UNKNOWN);continue;}
    for(V value:alternatives(args.get(0))){
     Method method=value.kind().equals("reflect_static_method")?engine.idx.resolve(value.id()):null;
     if(method==null||(method.getAccessFlags()&9)!=9||method.getParameterTypes().size()!=arguments.size()){host.gaps.add("static_reflection_invoke_unresolved");result=union(result,UNKNOWN);continue;}
@@ -67,6 +68,7 @@ final class StaticReflection {
     // remain mandatory; setAccessible never expands the public/static contract.
     engine.enqueue(host,method,arguments,engine.extend(job.path(),"static_reflection_invoke:"+CapabilityIndex.key(method)),true);
     result=union(result,UNKNOWN);
+   }
    }
   }
   return result==null?UNKNOWN:result;

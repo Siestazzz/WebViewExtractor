@@ -6,9 +6,8 @@ import org.jf.dexlib2.iface.*;
 import org.jf.dexlib2.iface.reference.*;
 import org.jf.dexlib2.iface.value.*;
 import org.jf.dexlib2.iface.instruction.*;
-import org.jf.dexlib2.iface.instruction.formats.*;
 
-/** Bounded, flow-sensitive symbolic register propagation with explicit unknowns. */
+/** Shared symbolic values and caches for Jimple summaries keyed by DEX method ID. */
 final class DexFlow {
     record V(String kind,String type,String id,String literal,List<V> args) {
         static V of(String k,String t,String id){return new V(k,t,id,null,List.of());}
@@ -68,12 +67,11 @@ final class DexFlow {
     }
     Summary summary(Method m){
         String key=idx.methodId(m);Summary old=cache.get(key);if(old!=null)return old;
-        // Base decoding never resolves calls recursively. Publish probes before the
+        // Base summarization never resolves calls recursively. Publish probes before the
         // summary, and keep the contextual resolver out of the cache's mapping function.
         return cache.computeIfAbsent(key,id->{
             Set<V> probes=new LinkedHashSet<>();
-            java.util.function.UnaryOperator<V> probe=v->{probes.add(v);return v;};
-            Summary result=idx.jimple==null?decode(m,probe):idx.jimple.summarize(this,m,probes,()->decode(m,probe));
+            Summary result=idx.jimple.summarize(this,m,probes);
             baseGuardProbes.put(id,List.copyOf(probes));
             synchronized(baseGuardProbes){decoded++;}
             return result;
@@ -110,6 +108,10 @@ final class DexFlow {
         String key=idx.methodId(m);
         Guard guard=guards.computeIfAbsent(key,k->classify(m,k));
         if(guard==Guard.NONE)return base;
+        if(guard==Guard.SWITCH_FACTORY){
+            Summary selected=idx.jimple.dispatch(this,m,key,resolver);
+            if(selected!=null)return selected;
+        }
         if(guard==Guard.CLASS_FACTORY&&baseGuardProbes.getOrDefault(key,List.of()).stream().noneMatch(v->!knownClass(v)&&knownClass(resolver.apply(v))))return base;
         if(guard==Guard.SWITCH_FACTORY&&baseGuardProbes.getOrDefault(key,List.of()).stream().noneMatch(v->number(v)==null&&number(resolver.apply(v))!=null))return base;
         // Ordinary integer/boolean guards need specialization only when this actual
@@ -140,11 +142,8 @@ final class DexFlow {
             }
             List<V> probes=new ArrayList<>(),values=new ArrayList<>();
             synchronized(baseGuardProbes){refined++;}
-            Summary result=idx.jimple==null
-                ?decode(m,v->{V resolved=resolver.apply(v);probes.add(v);values.add(resolved);return resolved;})
-                :idx.jimple.refine(this,m,probes,values,resolver);
-            // Structural loop limits are deterministic for this guard vector.
-            // Preserve the truncated flag, but never cache a deadline interruption.
+            Summary result=idx.jimple.refine(this,m,probes,values,resolver);
+            if(result==null)return base;
             if(System.nanoTime()>=deadline)return result;
             variants.add(new Refinement(List.copyOf(probes),List.copyOf(values),result));return result;
         }
@@ -153,102 +152,6 @@ final class DexFlow {
         for(int i=0;i<variant.probes.size();i++)
             if(!Objects.equals(resolver.apply(variant.probes.get(i)),variant.values.get(i)))return false;
         return true;
-    }
-    Summary decode(Method m){return decode(m,v->v);}
-    Summary decode(Method m,java.util.function.UnaryOperator<V> resolver){
-        MethodImplementation impl=m.getImplementation();if(impl==null)return new Summary(List.of(),List.of(),List.of(),false,false);
-        List<Instruction> ins=new ArrayList<>();List<Integer> offsets=new ArrayList<>();Map<Integer,Integer> positions=new HashMap<>();int off=0;
-        for(Instruction i:impl.getInstructions()){positions.put(off,ins.size());offsets.add(off);ins.add(i);off+=i.getCodeUnits();}
-        if(ins.isEmpty())return new Summary(List.of(),List.of(),List.of(),false,false);
-        String key=idx.methodId(m);boolean metadataConsumer=ManifestProtocols.consumer(idx,m);Map<Integer,V> init=new HashMap<>();int words=(m.getAccessFlags()&8)==0?1:0;
-        for(CharSequence p:m.getParameterTypes())words+=p.toString().equals("J")||p.toString().equals("D")?2:1;
-        int reg=impl.getRegisterCount()-words,index=0;
-        if((m.getAccessFlags()&8)==0)init.put(reg++,V.of("param",CapabilityIndex.cls(m.getDefiningClass()),"0"));
-        else index=-1;
-        for(CharSequence p:m.getParameterTypes()){
-            init.put(reg,V.of("param",CapabilityIndex.cls(p.toString()),String.valueOf(++index)));reg+=p.toString().equals("J")||p.toString().equals("D")?2:1;
-        }
-        List<Map<Integer,V>> states=new ArrayList<>(Collections.nCopies(ins.size(),null));states.set(0,init);
-        ArrayDeque<Integer> work=new ArrayDeque<>();work.add(0);boolean[] queued=new boolean[ins.size()];queued[0]=true;int[] visits=new int[ins.size()];
-        Map<Integer,Call> calls=new TreeMap<>();Set<Write> writes=new LinkedHashSet<>();V returns=null;boolean branched=false,truncated=false;int steps=0;
-        // Exception entries are merged from each protected instruction, rather than assumed unreachable.
-        Map<Integer,List<Integer>> handlers=new HashMap<>();
-        for(var block:impl.getTryBlocks())for(int j=0;j<ins.size();j++)if(offsets.get(j)>=block.getStartCodeAddress()&&offsets.get(j)<block.getStartCodeAddress()+block.getCodeUnitCount()){
-            for(var h:block.getExceptionHandlers()){Integer pos=positions.get(h.getHandlerCodeAddress());if(pos!=null)handlers.computeIfAbsent(j,k->new ArrayList<>()).add(pos);}
-        }
-        while(!work.isEmpty()){
-            if(++steps>100000||System.nanoTime()>deadline){truncated=true;break;}
-            int pc=work.remove();queued[pc]=false;if(++visits[pc]>24){truncated=true;continue;}
-            var before=states.get(pc);Map<Integer,V> s=new HashMap<>(before);Instruction in=ins.get(pc);String op=in.getOpcode().name;int at=offsets.get(pc);
-            V pending=s.remove(-1);int a=in instanceof OneRegisterInstruction one?one.getRegisterA():-2;
-            V output=null;
-            if(op.startsWith("move-result"))output=pending==null?UNKNOWN:pending;
-            else if(op.startsWith("move-exception"))output=V.of("unknown","java.lang.Throwable","exception");
-            else if(op.startsWith("move")&&in instanceof TwoRegisterInstruction two)output=s.getOrDefault(two.getRegisterB(),UNKNOWN);
-            else if(op.startsWith("const-string")&&in instanceof ReferenceInstruction r&&r.getReference() instanceof StringReference str)output=V.literal("java.lang.String",str.getString());
-            else if(op.equals("const-class")&&in instanceof ReferenceInstruction r&&r.getReference() instanceof TypeReference t)output=V.of("class",CapabilityIndex.cls(t.getType()),t.getType());
-            else if(op.startsWith("const")&&in instanceof WideLiteralInstruction lit)output=V.literal("number",String.valueOf(lit.getWideLiteral()));
-            else if(op.equals("new-instance")&&in instanceof ReferenceInstruction r&&r.getReference() instanceof TypeReference t)output=V.of("new",CapabilityIndex.cls(t.getType()),key+"@"+at);
-            else if(op.equals("new-array")&&in instanceof ReferenceInstruction r&&r.getReference() instanceof TypeReference t)output=expr("array_new",t.getType(),key+"@"+at,List.of(s.getOrDefault(((TwoRegisterInstruction)in).getRegisterB(),UNKNOWN)));
-            else if(op.startsWith("filled-new-array")&&in instanceof ReferenceInstruction r&&r.getReference() instanceof TypeReference t){List<V> values=registers(in).stream().map(n->s.getOrDefault(n,UNKNOWN)).toList();s.put(-1,expr("array",t.getType(),key+"@"+at,values));}
-            else if(op.startsWith("aget")&&in instanceof ThreeRegisterInstruction three)output=expr("array_element",null,"array_element",List.of(s.getOrDefault(three.getRegisterB(),UNKNOWN),s.getOrDefault(three.getRegisterC(),UNKNOWN)));
-            else if(op.startsWith("aput")&&in instanceof ThreeRegisterInstruction three)writes.add(new Write("$element:"+s.getOrDefault(three.getRegisterC(),UNKNOWN).literal(),s.getOrDefault(three.getRegisterB(),UNKNOWN),s.getOrDefault(a,UNKNOWN)));
-            else if(op.equals("instance-of")&&in instanceof TwoRegisterInstruction two&&in instanceof ReferenceInstruction r&&r.getReference() instanceof TypeReference t){
-                V value=resolver.apply(s.getOrDefault(two.getRegisterB(),UNKNOWN));
-                if(value.kind().equals("literal")&&"0".equals(value.literal()))output=V.literal("number","0");
-                else if(Set.of("host","object","new","class").contains(value.kind())&&value.type()!=null)output=V.literal("number",idx.subtype(value.type(),CapabilityIndex.cls(t.getType()))?"1":"0");
-            }
-            else if(op.equals("check-cast")&&in instanceof ReferenceInstruction r&&r.getReference() instanceof TypeReference t)output=expr("cast",CapabilityIndex.cls(t.getType()),"cast",List.of(s.getOrDefault(a,UNKNOWN)));
-            else if(op.startsWith("xor-int")||op.startsWith("and-int")||op.startsWith("or-int")){
-                V left=UNKNOWN,right=UNKNOWN;
-                if(in instanceof ThreeRegisterInstruction three){left=s.getOrDefault(three.getRegisterB(),UNKNOWN);right=s.getOrDefault(three.getRegisterC(),UNKNOWN);}
-                else if(in instanceof TwoRegisterInstruction two){
-                    if(in instanceof NarrowLiteralInstruction literal){left=s.getOrDefault(two.getRegisterB(),UNKNOWN);right=V.literal("number",String.valueOf(literal.getNarrowLiteral()));}
-                    else{left=s.getOrDefault(a,UNKNOWN);right=s.getOrDefault(two.getRegisterB(),UNKNOWN);}
-                }
-                output=expr("int_binary","number",op.substring(0,op.indexOf('-')),List.of(left,right));
-            }
-            else if(in instanceof ReferenceInstruction r&&r.getReference() instanceof FieldReference f){
-                String field=CapabilityIndex.field(f);V receiver=op.startsWith("s")?V.of("static",CapabilityIndex.cls(f.getDefiningClass()),f.getDefiningClass()):in instanceof TwoRegisterInstruction two?s.getOrDefault(two.getRegisterB(),UNKNOWN):UNKNOWN;
-                if(op.contains("get"))output=expr("field",CapabilityIndex.cls(f.getType()),field,List.of(receiver));
-                if(op.contains("put"))writes.add(new Write(field,receiver,s.getOrDefault(a,UNKNOWN)));
-            } else if(op.startsWith("invoke-")&&in instanceof ReferenceInstruction r&&r.getReference() instanceof MethodReference target){
-                boolean stat=op.startsWith("invoke-static");List<Integer> regs=registers(in);List<V> args=new ArrayList<>();int cursor=0;
-                if(!stat&&!regs.isEmpty())args.add(s.getOrDefault(regs.get(cursor++),UNKNOWN));
-                for(CharSequence type:target.getParameterTypes()){
-                    args.add(cursor<regs.size()?s.getOrDefault(regs.get(cursor),UNKNOWN):UNKNOWN);cursor+=type.toString().equals("J")||type.toString().equals("D")?2:1;
-                }
-                V value=invoke(target,op,at,args,calls,writes,metadataConsumer,resolver);
-                if(value!=null)s.put(-1,value);
-            }
-            if(output!=null)s.put(a,output);
-            else if(in.getOpcode().setsRegister())s.put(a,UNKNOWN);
-            if(op.startsWith("return")&&!op.equals("return-void"))returns=union(returns,s.getOrDefault(a,UNKNOWN));
-            List<Integer> next=new ArrayList<>();
-            if(op.startsWith("goto")&&in instanceof OffsetInstruction jump){Integer p=positions.get(at+jump.getCodeOffset());if(p!=null)next.add(p);}
-            else if(op.startsWith("if-")&&in instanceof OffsetInstruction jump){
-                branched=true;V left=resolver.apply(s.getOrDefault(a,UNKNOWN));V right=in instanceof TwoRegisterInstruction two?resolver.apply(s.getOrDefault(two.getRegisterB(),UNKNOWN)):V.literal("number","0");
-                Boolean decision=condition(op,left,right);Integer p=positions.get(at+jump.getCodeOffset());if(!Boolean.FALSE.equals(decision)&&p!=null)next.add(p);if(!Boolean.TRUE.equals(decision)&&pc+1<ins.size())next.add(pc+1);
-            }
-            else if((op.equals("packed-switch")||op.equals("sparse-switch"))&&in instanceof OffsetInstruction jump){
-                branched=true;Long selector=number(resolver.apply(s.getOrDefault(a,UNKNOWN)));
-                // A union/unknown selector keeps every arm. Only an exact int can rule arms out.
-                if(selector!=null&&(selector<Integer.MIN_VALUE||selector>Integer.MAX_VALUE))selector=null;
-                boolean matched=false;Integer payload=positions.get(at+jump.getCodeOffset());
-                if(payload!=null&&ins.get(payload) instanceof SwitchPayload sw)for(var e:sw.getSwitchElements()){
-                    if(selector==null||selector.longValue()==e.getKey()){
-                        Integer p=positions.get(at+e.getOffset());if(p!=null)next.add(p);
-                        if(selector!=null)matched=true;
-                    }
-                }
-                if((selector==null||!matched)&&pc+1<ins.size())next.add(pc+1);
-            }else if(in.getOpcode().canContinue()&&pc+1<ins.size())next.add(pc+1);
-            // Merge every predecessor, but decode the latest joined state only once
-            // while that instruction is already pending.
-            for(int p:next)if(merge(states,p,s)&&!queued[p]){queued[p]=true;work.add(p);}
-            for(int p:handlers.getOrDefault(pc,List.of())){branched=true;if(merge(states,p,before)&&!queued[p]){queued[p]=true;work.add(p);}}
-        }
-        return new Summary(List.copyOf(calls.values()),List.copyOf(writes),returns==null?List.of():alternatives(returns),branched,truncated);
     }
     V invoke(MethodReference target,String op,int at,List<V> args,Map<Integer,Call> calls,
              Set<Write> writes,boolean metadataConsumer,java.util.function.UnaryOperator<V> resolver){
@@ -268,6 +171,10 @@ final class DexFlow {
         calls.put(at,new Call(targetKey,at,List.copyOf(args),stat,op.startsWith("invoke-super"),op.startsWith("invoke-direct")));
         if(target.getName().equals("getSettings")&&idx.webview(CapabilityIndex.cls(target.getDefiningClass()))&&!args.isEmpty())return expr("settings",CapabilityIndex.cls(target.getReturnType()),"settings",List.of(args.get(0)));
         else if(!target.getReturnType().equals("V")){
+            if(!stat&&args.size()==2&&targetKey.endsWith("->get(Ljava/lang/Object;)Ljava/lang/Object;")&&idx.map(CapabilityEngine.owner(targetKey))){
+                V lookup=ClassRegistry.lookup(args.getFirst(),args.get(1));
+                if(lookup!=null)return lookup;
+            }
             String resultKind=(targetKey.equals(ReflectiveFactories.CLASS_NEW)||targetKey.equals(ReflectiveFactories.CONSTRUCTOR_NEW))?"return_reflective_factory:"+at:FragmentTransactions.begin(targetKey)?(op.startsWith("invoke-super")?"return_fragment_transaction_super:":"return_fragment_transaction:")+at:CapabilityIndex.fragmentFactory(targetKey)?"return_fragment_factory:"+at:target.getName().equals("inflate")&&!op.startsWith("invoke-direct")&&!op.startsWith("invoke-super")?"return_inflate:"+at:op.startsWith("invoke-super")?"return_super":op.startsWith("invoke-direct")?"return_direct":"return";
             if(metadataConsumer&&ManifestProtocols.pure(idx,targetKey)){
                 V raw=new V((op.startsWith("invoke-super")?"return_manifest_native_super:":"return_manifest_native:")+at,CapabilityIndex.cls(target.getReturnType()),targetKey,null,List.copyOf(args));
@@ -318,22 +225,6 @@ final class DexFlow {
         if("true".equals(v.literal()))return 1L;if("false".equals(v.literal()))return 0L;
         if(!"number".equals(v.type())&&!"boolean".equals(v.type()))return null;
         try{return Long.valueOf(v.literal());}catch(NumberFormatException ex){return null;}
-    }
-    static boolean merge(List<Map<Integer,V>> states,int p,Map<Integer,V> s){
-        Map<Integer,V> old=states.get(p);if(old==null){states.set(p,new HashMap<>(s));return true;}
-        boolean changed=false;
-        for(var entry:old.entrySet()){
-            V prior=entry.getValue();
-            if(prior==UNKNOWN)continue;
-            V next=union(prior,s.getOrDefault(entry.getKey(),UNKNOWN));
-            if(next!=prior&&!next.equals(prior)){entry.setValue(next);changed=true;}
-        }
-        for(Integer key:s.keySet())if(old.putIfAbsent(key,UNKNOWN)==null)changed=true;
-        return changed;
-    }
-    static List<Integer> registers(Instruction in){
-        if(in instanceof Instruction35c i)return List.of(i.getRegisterC(),i.getRegisterD(),i.getRegisterE(),i.getRegisterF(),i.getRegisterG()).subList(0,i.getRegisterCount());
-        if(in instanceof RegisterRangeInstruction i){List<Integer> r=new ArrayList<>();for(int k=0;k<i.getRegisterCount();k++)r.add(i.getStartRegister()+k);return r;}return List.of();
     }
     static V encoded(EncodedValue e){
         if(e instanceof StringEncodedValue v)return V.literal("java.lang.String",v.getValue());

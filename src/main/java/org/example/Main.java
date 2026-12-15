@@ -54,9 +54,8 @@ public class Main {
         metrics.put("inventory_seconds",(System.nanoTime()-inventoryStart)/1e9);
         metrics.put("layout_resource_ids",inventory.layoutResources.size());metrics.put("layout_xml_files",inventory.layoutRoots.size());
         write(out.resolve("capabilities.json"),Map.of("schema_version",1,"status","indexing","apk_sha256",hash,"package",inventory.packageName,"version",inventory.version,"activities",List.of(),"unattributed",List.of(),"diagnostics",List.of("index_not_finished")));
-        JimpleFlow jimple=JimpleFlow.start(apk);
         long t=System.nanoTime();CapabilityIndex idx=new CapabilityIndex();idx.read(apk,deadline);
-        if(jimple!=null){jimple.ready();idx.jimple=jimple;}
+        JimpleFlow jimple=idx.jimple;
         metrics.put("platform_hierarchy_source",idx.platformSource);metrics.put("platform_hierarchy_classes",idx.platformParents.size());
         metrics.put("index_seconds",(System.nanoTime()-t)/1e9);metrics.put("classes",idx.classes.size());metrics.put("methods",idx.methods.size());metrics.put("instructions",idx.instructions);metrics.put("seed_methods",idx.seeds.size());metrics.put("relevant_methods",idx.relevant.size());metrics.put("manifest_activities",inventory.activities.size());
         metrics.put("index_stage_seconds",new LinkedHashMap<>(idx.indexStageSeconds));
@@ -77,7 +76,7 @@ public class Main {
             // avoid writing another snapshot just before the final export.
             long interval=Math.clamp(exportBudget.maximumExportNanos*12,10_000_000_000L,30_000_000_000L);
             if(now-checkpoint[0]<interval||exportBudget.analysisNanos(now)<interval/2)return;
-            if(jimple!=null)metrics.put("jimple",jimple.stats());
+            metrics.put("jimple",jimple.stats());
             updateCoverage(engine,roots,metrics);
             metrics.put("decoded_methods",engine.flow.decoded);metrics.put("refined_summaries",engine.flow.refined);metrics.put("elapsed_seconds",(now-start)/1e9);
             metrics.put("prior_report_write_seconds",reportWriteNanos/1e9);metrics.put("prior_report_writes",reportWrites);
@@ -117,7 +116,7 @@ public class Main {
         metrics.put("report_reserve_seconds",exportBudget.reserveNanos()/1e9);
         metrics.put("maximum_checkpoint_export_seconds",exportBudget.maximumExportNanos/1e9);
         metrics.put("quiescent_barriers",scheduler.barriers);
-        if(jimple!=null)metrics.put("jimple",jimple.stats());
+        metrics.put("jimple",jimple.stats());
         updateCoverage(engine,roots,metrics);
         metrics.put("elapsed_seconds",(System.nanoTime()-start)/1e9);metrics.put("decoded_methods",engine.flow.decoded);metrics.put("refined_summaries",engine.flow.refined);
         metrics.put("prior_report_write_seconds",reportWriteNanos/1e9);metrics.put("prior_report_writes",reportWrites);

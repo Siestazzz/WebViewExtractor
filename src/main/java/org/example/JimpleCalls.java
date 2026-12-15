@@ -110,9 +110,21 @@ final class JimpleCalls {
                     V value=engine.eval(write.value(),callee,host,depth+1,new HashSet<>(visiting));
                     engine.applyWrite(host,write.field(),receiver,value);
                 }
+            Write lazy=engine.idx.jimple.lazyFields.get(engine.idx.methodId(target));
+            if(lazy!=null&&host.heap.get(CapabilityEngine.heapKey(lazy.field(),lazy.receiver()))==null){
+                V fresh=engine.eval(lazy.value(),callee,host,depth+1,new HashSet<>(visiting));
+                if(fresh.kind().equals("object"))engine.applyWrite(host,lazy.field(),lazy.receiver(),fresh);
+            }
             ReturnedFieldWrites.capture(summary,callee,engine,host,depth,visiting);
-            for(V ret:summary.returns())
-                result=join(result,engine.eval(ret,callee,host,depth+1,new HashSet<>(visiting)));
+            for(V ret:summary.returns()){
+                V resolved=engine.eval(ret,callee,host,depth+1,new HashSet<>(visiting));
+                // Failure of one reflective return does not invalidate a
+                // separately constructed alternative at the caller's join.
+                if(resolved.equals(UNKNOWN)&&ret.kind().startsWith("return_reflective_factory:")
+                    &&summary.returns().size()>1)
+                    resolved=V.of("unknown",ret.type(),"unresolved_reflective_return");
+                result=join(result,resolved);
+            }
             returns.increment();
         }
         return result==null?V.of("unknown",expression.type(),expression.id()):result;

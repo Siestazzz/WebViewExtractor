@@ -12,13 +12,13 @@ final class CapabilityEngine {
     final AsyncRegistrations async;
     final JimpleCalls sootCalls;
     private V mergeValues(V a,V b){
-        return sootCalls==null?DexFlow.union(a,b):JimpleCalls.join(a,b);
+        return JimpleCalls.join(a,b);
     }
     Method virtualTarget(String type,Method method){
-        return sootCalls==null?idx.resolve(desc(type)+"->"+CapabilityIndex.shape(method)):sootCalls.virtual(idx,type,method);
+        return sootCalls.virtual(idx,type,method);
     }
     V parameter(Job job,int slot){
-        return sootCalls==null?job.args.get(slot):sootCalls.parameter(idx,job,slot);
+        return sootCalls.parameter(idx,job,slot);
     }
     final ReflectionProtocols reflection;
     final ApkInventory apk;
@@ -39,13 +39,15 @@ final class CapabilityEngine {
     int activeEvaluations, evaluationSteps, evaluationStepLimit=12000;
     static final Set<String> CALLBACKS=Set.of("onPageStarted","onPageFinished","onPageCommitVisible","onLoadResource","shouldOverrideUrlLoading","shouldInterceptRequest","onTooManyRedirects","onReceivedError","onReceivedHttpError","onFormResubmission","doUpdateVisitedHistory","onReceivedSslError","onReceivedClientCertRequest","onReceivedHttpAuthRequest","shouldOverrideKeyEvent","onUnhandledKeyEvent","onScaleChanged","onReceivedLoginRequest","onRenderProcessGone","onSafeBrowsingHit","onProgressChanged","onReceivedTitle","onReceivedIcon","onReceivedTouchIconUrl","onShowCustomView","onHideCustomView","onCreateWindow","onRequestFocus","onCloseWindow","onJsAlert","onJsConfirm","onJsPrompt","onJsBeforeUnload","onExceededDatabaseQuota","onReachedMaxAppCacheSize","onGeolocationPermissionsShowPrompt","onGeolocationPermissionsHidePrompt","onPermissionRequest","onPermissionRequestCanceled","onJsTimeout","onConsoleMessage","getDefaultVideoPoster","getVideoLoadingProgressView","getVisitedHistory","onShowFileChooser","openFileChooser");
     CapabilityEngine(CapabilityIndex idx,ApkInventory apk,long deadline){this(idx,apk,deadline,new DexFlow(idx,deadline));}
-    CapabilityEngine(CapabilityIndex idx,ApkInventory apk,long deadline,DexFlow sharedFlow){this.idx=idx;sootCalls=idx.jimple==null?null:idx.jimple.interprocedural;this.apk=apk;this.deadline=deadline;flow=sharedFlow;staticReflectionReachable=idx.staticReflectionReachable;async=new AsyncRegistrations(idx);reflection=new ReflectionProtocols(idx,flow,()->currentHost==null?deadline:Math.min(deadline,currentHost.localDeadline));}
+    CapabilityEngine(CapabilityIndex idx,ApkInventory apk,long deadline,DexFlow sharedFlow){this.idx=idx;sootCalls=idx.jimple.interprocedural;this.apk=apk;this.deadline=deadline;flow=sharedFlow;staticReflectionReachable=idx.staticReflectionReachable;async=new AsyncRegistrations(idx);reflection=new ReflectionProtocols(idx,flow,()->currentHost==null?deadline:Math.min(deadline,currentHost.localDeadline));}
     record Job(Method method,List<V> args,List<String> path,boolean candidate){}
     record DeferredField(String field,V receiver){}
     record XmlConsumer(Job job,Set<V> observed){}
     final class Host {
         final String activity;
         final FieldHeap heap=new FieldHeap();
+        final ClientListeners listeners=new ClientListeners();
+        final Map<String,String> promptNamespaces=new HashMap<>();
         final Map<String,Set<EnumeratedMethodRegistrations.Bound>> enumeratedMethodMaps=new HashMap<>();
         final Map<String,List<V>> lookupSources=new HashMap<>();
         final Map<String,DeferredField> deferredFields=new HashMap<>();
@@ -230,10 +232,23 @@ final class CapabilityEngine {
                     applyWrite(h,w.field(),receiver,value);
                 }
                 EnumeratedMethodRegistrations.capture(this,h,job,summary);
+                Call previous=null;
                 for(Call call:summary.calls()){
+                    Call preceding=previous;
+                    previous=call;
                     invalidateConstantMapEscape(h,job,call);
                     Method target=call.isSuper()?resolveSuper(job.method,call.method()):idx.resolve(call.method());String owner=owner(call.method()),name=name(call.method());
                     String kind=kind(call.method());
+                    if(preceding!=null&&("callback".equals(kind)||"bridge".equals(kind)))
+                        bindInitializer(h,job,preceding,call);
+                    h.listeners.observe(this,h,job,call,target);
+                    if(call.method().endsWith("()Ljava/lang/String;"))
+                        EnumeratedMethodRegistrations.script(this,h,job,call,target);
+                    if(h.activeClientContext!=null&&call.isStatic()&&call.args().size()==3
+                        &&call.method().endsWith("(Ljava/lang/reflect/Method;Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;")
+                        &&EnumeratedMethodRegistrations.forwardsInvoke(this,target))
+                        EnumeratedMethodRegistrations.emit(this,h,job,call);
+                    if(h.applicationStartup&&target!=null)StartupRegistry.observe(this,h,job,call,target);
                     if(call.method().equals(StaticReflection.INVOKE)){
                         List<V> actual=call.args().stream().map(argument->eval(argument,job,h,0,new HashSet<>())).toList();
                         boolean knownStatic=!actual.isEmpty()&&alternatives(actual.get(0)).stream().anyMatch(value->value.kind().equals("reflect_static_method"));
@@ -261,8 +276,15 @@ final class CapabilityEngine {
                     }
                     List<AsyncRegistrations.Entry> registrations=async.entries(call.method());
                     boolean lifecycle=name.equals("<init>")&&(idx.component(owner)||idx.activity(owner)||idx.scheduled(owner)||idx.callbackEntries.containsKey(owner)||idx.bindingObjects.contains(owner)||idx.classValueCarriers.contains(owner)||h.applicationStartup&&idx.subtype(owner,"android.app.Application"));
+                    if(target!=null&&!call.isStatic()&&call.args().size()==2
+                        &&target.getReturnType().equals(target.getDefiningClass())
+                        &&target.getParameterTypes().size()==1&&target.getParameterTypes().getFirst().toString().startsWith("L"))
+                        bindFluentWrite(h,job,call,target);
                     boolean fieldSetter=target!=null&&objectFieldSetter(target);
-                    boolean registryWrite=target!=null&&(idx.calls.getOrDefault(idx.methodId(target),Set.of()).contains(EnumeratedMethodRegistrations.METHODS)||reflection.writer(target)||idx.keyedRegistryWrites.contains(idx.methodId(target))||target.getImplementation()==null&&idx.byShape.getOrDefault(CapabilityIndex.shape(target),List.of()).stream().anyMatch(m->idx.keyedRegistryWrites.contains(idx.methodId(m))));
+                    boolean registryWrite=target!=null&&(
+                        (call.method().endsWith("()V")&&owner.equals(CapabilityIndex.cls(job.method.getDefiningClass()))
+                            &&idx.calls.getOrDefault(idx.methodId(target),Set.of()).stream().anyMatch(inner->
+                                idx.calls.getOrDefault(inner,Set.of()).contains(EnumeratedMethodRegistrations.METHODS)))||idx.calls.getOrDefault(idx.methodId(target),Set.of()).contains(EnumeratedMethodRegistrations.METHODS)||reflection.writer(target)||idx.keyedRegistryWrites.contains(idx.methodId(target))||target.getImplementation()==null&&idx.byShape.getOrDefault(CapabilityIndex.shape(target),List.of()).stream().anyMatch(m->idx.keyedRegistryWrites.contains(idx.methodId(m))));
                     boolean relevant=target!=null&&(idx.relevant.contains(idx.methodId(target))||h.activeClientContext!=null&&(idx.clientDelegationReachable(target)||reflection.reachable(target))||target.getImplementation()==null&&idx.byShape.getOrDefault(CapabilityIndex.shape(target),List.of()).stream().anyMatch(m->idx.relevant.contains(idx.methodId(m)))||StaticReflection.reachable(target,this,h));
                     boolean receiverRelevant=false;
                     if(kind==null&&!lifecycle&&!relevant&&!registryWrite&&!fieldSetter&&target!=null&&!call.isStatic()&&!call.args().isEmpty()){
@@ -313,7 +335,7 @@ final class CapabilityEngine {
                                 if(receiver.kind().equals("literal")&&"0".equals(receiver.literal()))continue;
                                 Method concrete=receiver.type()==null?null:virtualTarget(receiver.type(),target);
                                 if(concrete==null||concrete.getImplementation()==null){h.gaps.add("unresolved_receiver_dispatch:"+call.method());continue;}
-                                if(!idx.relevant.contains(idx.methodId(concrete))&&!(h.activeClientContext!=null&&(idx.clientDelegationReachable(concrete)||reflection.reachable(concrete)))&&!reflection.writer(concrete)&&!idx.keyedRegistryWrites.contains(idx.methodId(concrete))&&!objectFieldSetter(concrete)&&!relevantOnReceiver(concrete,receiver,h)&&!argumentRelevant&&!carriesJoinPoint)continue;
+                                if(!(registryWrite&&concrete.equals(target))&&!idx.relevant.contains(idx.methodId(concrete))&&!(h.activeClientContext!=null&&(idx.clientDelegationReachable(concrete)||reflection.reachable(concrete)))&&!reflection.writer(concrete)&&!idx.keyedRegistryWrites.contains(idx.methodId(concrete))&&!objectFieldSetter(concrete)&&!relevantOnReceiver(concrete,receiver,h)&&!argumentRelevant&&!carriesJoinPoint)continue;
                                 if(dispatched++>=64){h.gaps.add("dispatch_budget:"+call.method());break;}
                                 enqueue(h,concrete,specializeReceiver(args,receiver),job.path,job.candidate||summary.branched()||args.get(0).kind().equals("union"));
                             }
@@ -865,6 +887,53 @@ final class CapabilityEngine {
         }
         return false;
     }
+    // A synchronous initializer can publish the object used by the very
+    // next registration. Keep its scheduled job for unrelated effects.
+    void bindInitializer(Host h,Job caller,Call init,Call registration){
+        if(init.isStatic()||init.offset()<0||init.offset()>=registration.offset()||init.args().size()!=1
+            ||!init.method().endsWith("()V")||name(init.method()).startsWith("<"))return;
+        V receiver=init.args().getFirst();
+        if(registration.args().stream().noneMatch(v->v.kind().equals("field")&&v.args().equals(List.of(receiver))))return;
+        Method declared=init.isSuper()?resolveSuper(caller.method(),init.method()):idx.resolve(init.method());
+        if(declared==null)return;
+        V actual=eval(receiver,caller,h,0,new HashSet<>());
+        if(!Set.of("host","object","view").contains(actual.kind())||actual.type()==null)return;
+        Method target=init.isSuper()||init.isDirect()?declared:virtualTarget(actual.type(),declared);
+        if(target==null||target.getImplementation()==null)return;
+        Summary summary=flow.summary(target);
+        if(summary.truncated()||summary.branched())return;
+        for(Write w:summary.writes()){
+            if(!w.receiver().kind().equals("param")||!w.receiver().id().equals("0")||!w.value().kind().equals("new")
+                ||summary.writes().stream().filter(other->other.field().equals(w.field())).count()!=1
+                ||registration.args().stream().noneMatch(v->v.kind().equals("field")&&v.id().equals(w.field())
+                    &&v.args().equals(List.of(receiver))))continue;
+            Job child=new Job(target,List.of(actual),extend(caller.path(),idx.methodId(target)),caller.candidate());
+            applyWrite(h,w.field(),actual,eval(w.value(),child,h,0,new HashSet<>()));
+        }
+    }
+    // Apply a single verified fluent assignment before the next call can
+    // read the product. Resolve the actual override, preserving builder identity.
+    void bindFluentWrite(Host h,Job job,Call call,Method target){
+        V receiver=eval(call.args().getFirst(),job,h,0,new HashSet<>());
+        if(!receiver.kind().equals("object")||receiver.type()==null)return;
+        Method actual=call.isDirect()||call.isSuper()?target:virtualTarget(receiver.type(),target);
+        if(actual==null||actual.getImplementation()==null)return;
+        int count=0;
+        for(var ignored:actual.getImplementation().getInstructions())if(++count>16)return;
+        Summary setter=flow.summary(actual);
+        if(setter.truncated()||setter.branched()||!setter.calls().isEmpty()||setter.writes().size()!=1
+            ||setter.returns().size()!=1||!setter.returns().getFirst().kind().equals("param")
+            ||!setter.returns().getFirst().id().equals("0"))return;
+        Write w=setter.writes().getFirst();
+        if(!w.value().kind().equals("param")||!w.value().id().equals("1")||w.field().startsWith("$"))return;
+        V base=w.receiver();
+        if(!base.kind().equals("field")||base.args().size()!=1
+            ||!base.args().getFirst().kind().equals("param")||!base.args().getFirst().id().equals("0"))return;
+        V product=h.heap.get(heapKey(base.id(),receiver));
+        if(product==null||!product.kind().equals("object"))return;
+        V arg=eval(call.args().get(1),job,h,0,new HashSet<>());
+        applyWrite(h,w.field(),product,arg);
+    }
     boolean objectFieldSetter(Method method){
         String id=idx.methodId(method);Boolean cached=objectFieldSetters.get(id);if(cached!=null)return cached;
         boolean found=false;
@@ -978,6 +1047,14 @@ final class CapabilityEngine {
         // before unrelated configuration work; the queue still reserves ordinary turns.
         if((job.method.getAccessFlags()&8)==0&&idx.relevant.contains(methodId)&&!job.args.isEmpty()&&
             alternatives(job.args.get(0)).stream().anyMatch(v->Set.of("object","new","view").contains(v.kind())&&idx.webview(v.type())))return true;
+        // Include covariant bridge methods forwarding creation to a concrete
+        // implementation. This changes only ordering of already reached jobs.
+        if(job.method.getName().equals("onCreateView")&&idx.relevant.contains(methodId)
+            &&!job.args.isEmpty()&&job.args.getFirst().kind().equals("object")
+            &&idx.subtype(CapabilityIndex.cls(job.method.getReturnType()),"android.view.View"))return true;
+        if(job.method.getReturnType().startsWith("L")&&idx.relevant.contains(methodId)
+            &&idx.webview(CapabilityIndex.cls(job.method.getReturnType()))
+            &&!job.args.isEmpty()&&job.args.getFirst().kind().equals("object"))return true;
         boolean seed=idx.seeds.contains(methodId);
         boolean writesView=idx.referencedFields.getOrDefault(methodId,Set.of()).stream().anyMatch(field->
             idx.fieldWriters.getOrDefault(field,Set.of()).contains(methodId)&&idx.webview(CapabilityIndex.cls(field.substring(field.indexOf(':')+1))));
@@ -1169,7 +1246,8 @@ final class CapabilityEngine {
     void invalidateConstantMapEscape(Host h,Job job,Call call){
         if(h.constantMapSnapshots.isEmpty())return;
         String id=call.method();boolean read=Set.of("java.util.Map","java.util.HashMap","java.util.LinkedHashMap").contains(owner(id))&&(id.endsWith("->get(Ljava/lang/Object;)Ljava/lang/Object;")||id.endsWith("->containsKey(Ljava/lang/Object;)Z")||id.endsWith("->size()I"));
-        if(read)return;
+        // Object.getClass is final and observes only the receiver's class.
+        if(read||id.equals("Ljava/lang/Object;->getClass()Ljava/lang/Class;"))return;
         List<String> types=parameters(id.substring(id.indexOf('(')+1,id.indexOf(')')));if(!call.isStatic()){types=new ArrayList<>(types);types.add(0,desc(owner(id)));}
         for(int i=0;i<call.args().size();i++)for(V actual:alternatives(priorityBinding(call.args().get(i),job,h,0))){
             // Primitive descriptors intentionally have no reference class. Such
@@ -1178,7 +1256,10 @@ final class CapabilityEngine {
             if(h.constantMapSnapshots.remove(actual.id()))h.gaps.add("static_map_constant_invalidated:escape:"+id);
             else if(referenceType!=null&&(actual.kind().equals("unknown")||actual.kind().equals("field_object")||actual.kind().startsWith("return"))&&
                 Set.of("java.lang.Object","java.util.Map","java.util.HashMap","java.util.LinkedHashMap","java.io.Serializable","java.lang.Cloneable").contains(referenceType)){
-                h.constantMapSnapshots.clear();h.gaps.add("static_map_constant_invalidated:unresolved_escape:"+id);
+                // An unrelated erased argument cannot be an alias of a final
+                // table whose only APK reads are closed receiver-only lookups.
+                if(h.constantMapSnapshots.removeIf(map->!idx.closedMapIds.contains(map)))
+                    h.gaps.add("static_map_constant_invalidated:unresolved_escape:"+id);
             }
         }
     }
@@ -1238,7 +1319,19 @@ final class CapabilityEngine {
             }
             return object;
         }
-        if(v.kind().equals("union")){V result=null;for(V x:v.args())result=mergeValues(result,eval(x,job,h,depth+1,new HashSet<>(visiting)));return result==null?UNKNOWN:result;}
+        if(v.kind().equals("class_registry"))return ClassRegistry.resolve(v,this,job,h,depth,visiting);
+        if(v.kind().equals("union")){
+            V result=null;
+            for(V x:v.args()){
+                V actual=eval(x,job,h,depth+1,new HashSet<>(visiting));
+                // A Class.forName lookup can fail on just one arm. Preserve
+                // other literal class tokens and retain explicit uncertainty.
+                if(actual.equals(UNKNOWN)&&ReflectiveFactories.FOR_NAME.equals(x.id()))
+                    actual=V.of("unknown","java.lang.Class","unresolved_class_lookup");
+                result=mergeValues(result,actual);
+            }
+            return result==null?UNKNOWN:result;
+        }
         if(v.kind().equals("int_binary")){
             V left=eval(v.args().get(0),job,h,depth+1,new HashSet<>(visiting)),right=eval(v.args().get(1),job,h,depth+1,new HashSet<>(visiting)),result=null;
             for(V a:alternatives(left))for(V b:alternatives(right)){
@@ -1369,17 +1462,7 @@ final class CapabilityEngine {
                 }
                 if(targets.isEmpty())targets.add(method);
             }
-            if(sootCalls!=null)return sootCalls.returnFlow(this,h,job,v,args,targets,depth,visiting);
-            for(Method actual:targets)if(visiting.add(idx.methodId(actual))){
-                Job nested=new Job(actual,args,job.path,true);Summary summary=flow.summary(actual,v0->guardValue(v0,nested,h,0));
-                prepareLayouts(summary,nested,h,depth+1,visiting);
-                if(idx.collection(CapabilityIndex.cls(actual.getReturnType()))||idx.map(CapabilityIndex.cls(actual.getReturnType())))for(Write w:summary.writes()){
-                    V receiver=eval(w.receiver(),nested,h,depth+1,new HashSet<>(visiting));V value=eval(w.value(),nested,h,depth+1,new HashSet<>(visiting));applyWrite(h,w.field(),receiver,value);
-                }
-                ReturnedFieldWrites.capture(summary,nested,this,h,depth,visiting);
-                for(V ret:summary.returns())result=mergeValues(result,eval(ret,nested,h,depth+1,new HashSet<>(visiting)));
-            }
-            return result==null?new V("unknown",v.type(),v.id(),null,List.of()):result;
+            return sootCalls.returnFlow(this,h,job,v,args,targets,depth,visiting);
         }
         return v;
     }
@@ -1703,6 +1786,7 @@ final class CapabilityEngine {
             if(custom!=null){base.put("callback_field",custom.field());base.put("callback_contract",custom.contract());base.put("resolution","receiver_field_stored_listener");}
             for(V client:alternatives(args.get(clientArgument))){
                 if(custom!=null)applyWrite(h,custom.field(),recv,client);
+                if(custom==null)h.listeners.install(this,h,client,recv,site,job);
                 if(client.kind().equals("literal")&&"0".equals(client.literal())){Map<String,Object> reset=new LinkedHashMap<>(base);reset.put("kind","callback_removal");add(h,reset);continue;}
                 Map<String,Object>b=new LinkedHashMap<>(base);b.put("implementation",client.type()==null?"unknown":client.type());b.put("members",custom==null?callbackMembers(client.type(),installedContract):customCallbackMembers(client.type(),custom));add(h,b);
                 if(client.type()!=null)for(Method callback:idx.hierarchyMethods(client.type()))if((custom==null?idx.standardClientCallback(installedContract,callback):idx.contractMethods(custom.contract()).stream().anyMatch(m->CapabilityIndex.shape(m).equals(CapabilityIndex.shape(callback))))&&(idx.relevant.contains(idx.methodId(callback))||custom==null&&(idx.clientDelegationReachable(callback)||TransportProtocols.clientEntry(idx,callback)&&reflection.reachable(callback)))){

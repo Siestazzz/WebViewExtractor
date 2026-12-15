@@ -55,12 +55,18 @@ final class ConstructorCaptures {
    List<V> bound=new ArrayList<>();bound.add(object);for(V argument:parent.args().subList(1,parent.args().size()))bound.add(value(argument,args,object,caller,allocationOffset,engine,host,0));
    bind(target,bound,object,caller,allocationOffset,engine,host,depth+1,visiting,constructors);
   }
-  // Capture only this-object assignments. Calls, static writes and allocations in bodies
-  // are left to existing reached-constructor execution, never invented on field demand.
+  // Bind only this-object assignments. A terminal fresh child carries its
+  // allocation identity, never any presumed effects of the child's constructor.
   boolean bodyEffects=summary.calls().stream().anyMatch(call->!CapabilityEngine.name(call.method()).equals("<init>")||call.args().isEmpty()||!call.args().get(0).kind().equals("param")||!call.args().get(0).id().equals("0"));
   Set<String> terminalStores=summary.branched()?Set.of():terminalStores(constructor);
   Set<String> bodyFields=new HashSet<>();for(Write write:summary.writes())bodyFields.add(write.field());
   for(Write write:summary.writes())if(write.receiver().kind().equals("param")&&write.receiver().id().equals("0")){
+   if(terminalStores.contains(write.field())&&write.value().kind().equals("new")
+      &&engine.flow.constructors(constructor,write.value()).size()==1){
+    V child=V.of("object",write.value().type(),write.value().id()+"|"+CapabilityEngine.allocationContext(job));
+    engine.applyWrite(host,write.field(),object,child);
+    continue;
+   }
    boolean stableTail=terminalStores.contains(write.field())&&captureExpression(write.value());
    boolean uncertain=bodyEffects&&!stableTail||readsWrittenField(write.value(),bodyFields);
    V captured=uncertain?UNKNOWN:value(write.value(),args,object,caller,allocationOffset,engine,host,0);

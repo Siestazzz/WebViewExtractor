@@ -8,7 +8,7 @@ import static org.example.DexFlow.*;
 final class EnumeratedMethodRegistrations {
  static final String METHODS="Ljava/lang/Class;->getMethods()[Ljava/lang/reflect/Method;";
  static final String GET_CLASS="Ljava/lang/Object;->getClass()Ljava/lang/Class;";
- record Registration(int offset,V map,V key,V target,String annotation){}
+ record Registration(int offset,V map,V key,V target,V gate){}
  record Bound(V target,String annotation,String registrationMethod,int offset){}
  static final class Expired extends RuntimeException { Expired(){super(null,null,false,false);} }
  static void capture(CapabilityEngine engine,CapabilityEngine.Host host,CapabilityEngine.Job job,Summary summary){
@@ -19,15 +19,67 @@ final class EnumeratedMethodRegistrations {
    if(System.nanoTime()>=engine.deadline)throw new Expired();
   }));}catch(Expired expired){host.gaps.add("enumeration_registration_deadline");return;}
   for(Registration plan:plans){
+   V gate=engine.eval(plan.gate(),job,host,0,new HashSet<>());
+   if(!knownClass(gate))continue;
    V map=engine.eval(plan.map(),job,host,0,new HashSet<>()),target=engine.eval(plan.target(),job,host,0,new HashSet<>());
    for(V actualMap:alternatives(map)){
     if(!actualMap.kind().equals("object")||!engine.idx.map(actualMap.type()))continue;
     for(V actualTarget:alternatives(target)){
      if(!Set.of("object","view","host").contains(actualTarget.kind())||actualTarget.type()==null)continue;
-     host.enumeratedMethodMaps.computeIfAbsent(actualMap.id(),key->new LinkedHashSet<>()).add(new Bound(actualTarget,plan.annotation(),id,plan.offset()));
+     host.enumeratedMethodMaps.computeIfAbsent(actualMap.id(),key->new LinkedHashSet<>()).add(new Bound(actualTarget,gate.type(),id,plan.offset()));
     }
    }
   }
+ }
+ // Associate a prompt namespace only with the map enumerated by the
+ // same script producer, reached on this exact receiver.
+ private static final java.util.regex.Pattern NAMESPACE=java.util.regex.Pattern.compile(
+     "\\bvar\\s+([A-Za-z_$][A-Za-z0-9_$]*)\\s*=\\s*window\\.\\1\\s*=\\s*\\{");
+ static void script(CapabilityEngine e,CapabilityEngine.Host h,CapabilityEngine.Job job,Call builder,Method method){
+  if(method==null||builder.isStatic()||builder.args().size()!=1||!method.getReturnType().equals("Ljava/lang/String;")
+      ||!e.idx.calls.getOrDefault(e.idx.methodId(method),Set.of()).contains("Ljava/util/Map;->entrySet()Ljava/util/Set;"))return;
+  V self=e.eval(builder.args().getFirst(),job,h,0,new HashSet<>());
+  if(!self.kind().equals("object"))return;
+  Method actual=builder.isDirect()||builder.isSuper()?method:e.virtualTarget(self.type(),method);
+  if(actual==null)return;
+  var body=e.flow.summary(actual);
+  if(body.truncated())return;
+  V field=null,buffer=null;
+  String name=null;
+  boolean prompt=false;
+  for(Call c:body.calls()){
+   if(c.method().equals("Ljava/util/Map;->entrySet()Ljava/util/Set;")&&c.args().size()==1){
+    if(field!=null)return;
+    field=c.args().getFirst();
+   }
+   if(!c.method().equals("Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;")
+       ||c.args().size()!=2||c.args().get(1).literal()==null)continue;
+   String literal=c.args().get(1).literal();
+   var match=NAMESPACE.matcher(literal);
+   if(match.find()){
+    if(name!=null)return;
+    name=match.group(1);buffer=c.args().getFirst();
+   }
+   if(buffer!=null&&buffer.equals(c.args().getFirst())&&literal.contains("prompt("))prompt=true;
+  }
+  if(!prompt||field==null||!field.kind().equals("field")||field.args().size()!=1||
+      !field.args().getFirst().kind().equals("param")||!field.args().getFirst().id().equals("0"))return;
+  V map=h.heap.get(CapabilityEngine.heapKey(field.id(),self));
+  if(map!=null&&map.kind().equals("object"))h.promptNamespaces.merge(map.id(),name,(a,b)->a.equals(b)?a:"");
+ }
+ static boolean forwardsInvoke(CapabilityEngine e,Method method){
+  if(method==null||!e.idx.calls.getOrDefault(e.idx.methodId(method),Set.of()).contains(ReflectionProtocols.INVOKE))return false;
+  Summary body=e.flow.summary(method);
+  if(body.truncated())return false;
+  for(Call c:body.calls())if(c.method().equals(ReflectionProtocols.INVOKE)&&c.args().size()==3){
+   boolean same=true;
+   for(int i=0;i<3;i++){
+    int slot=i;
+    same&=alternatives(c.args().get(i)).stream().anyMatch(v->v.kind().equals("param")&&v.id().equals(Integer.toString(slot)));
+   }
+   if(same)return true;
+  }
+  return false;
  }
  static void emit(CapabilityEngine engine,CapabilityEngine.Host host,CapabilityEngine.Job job,Call invoke){
   if(host.activeClientContext==null||invoke.args().size()!=3)return;
@@ -54,6 +106,11 @@ final class EnumeratedMethodRegistrations {
       fact.put("webview",Map.of("id",view.id(),"type",view.type()));fact.put("binding_status","candidate");fact.put("conditional",true);
       fact.put("implementation",actual.type());fact.put("members",members);fact.put("registry_object_id",map.id());fact.put("reflective_target_object_id",actual.id());
       fact.put("annotation_gate",registration.annotation());fact.put("registration_method",registration.registrationMethod());fact.put("registration_offset",registration.offset());
+      String namespace=host.promptNamespaces.get(map.id());
+      if(namespace!=null&&!namespace.isEmpty()&&job.path().stream().anyMatch(step->step.contains("->onJsPrompt("))){
+       fact.put("registration_name",namespace);
+       fact.put("registration_kind","script_namespace");
+      }
       fact.put("resolution","installed_transport_same_map_enumerated_registration");fact.put("endpoint_status","registered_candidate");
       fact.put("argument_compatibility","not_proven");fact.put("registration_key_collisions","not_proven_absent");
       fact.put("evidence",CapabilityEngine.extend(job.path(),"enumerated_registration:"+registration.registrationMethod()+"@"+registration.offset()));
@@ -86,11 +143,11 @@ final class EnumeratedMethodRegistrations {
     check.run();
     if(!ReflectionProtocols.ANNOTATIONS.contains(annotation.method())||annotation.args().size()!=2)continue;
     V annotated=enumerationTarget(annotation.args().get(0));
-    if(!target.equals(annotated)||!TransportProtocols.unwrap(put.args().get(2)).equals(TransportProtocols.unwrap(annotation.args().get(0)))||!annotation.args().get(1).kind().equals("class"))continue;
+    if(!target.equals(annotated)||!TransportProtocols.unwrap(put.args().get(2)).equals(TransportProtocols.unwrap(annotation.args().get(0)))||!Set.of("class","param").contains(annotation.args().get(1).kind()))continue;
     // A loop may revisit the annotation in another iteration. Block the current
     // gate when checking its negative branch, rather than excluding every loop.
     if(!graph.gatesWithinIteration(annotation.offset(),put.offset()))continue;
-    result.add(new Registration(put.offset(),put.args().get(0),put.args().get(1),target,annotation.args().get(1).type()));
+    result.add(new Registration(put.offset(),put.args().get(0),put.args().get(1),target,annotation.args().get(1)));
    }
   }
   return List.copyOf(result);

@@ -7,11 +7,12 @@ import static org.example.DexFlow.*;
 /** Actual, resolved reflection construction; no global class or service enumeration. */
 final class ReflectiveFactories {
     static final String FOR_NAME="Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;";
+    static final String FOR_NAME_LOADER="Ljava/lang/Class;->forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;";
     static final String CLASS_NEW="Ljava/lang/Class;->newInstance()Ljava/lang/Object;";
     static final String CONSTRUCTORS="Ljava/lang/Class;->getDeclaredConstructors()[Ljava/lang/reflect/Constructor;";
     static final String PUBLIC_CONSTRUCTOR="Ljava/lang/Class;->getConstructor([Ljava/lang/Class;)Ljava/lang/reflect/Constructor;";
     static final String CONSTRUCTOR_NEW="Ljava/lang/reflect/Constructor;->newInstance([Ljava/lang/Object;)Ljava/lang/Object;";
-    static final Set<String> APIS=Set.of(FOR_NAME,CLASS_NEW,CONSTRUCTORS,PUBLIC_CONSTRUCTOR,CONSTRUCTOR_NEW);
+    static final Set<String> APIS=Set.of(FOR_NAME,FOR_NAME_LOADER,CLASS_NEW,CONSTRUCTORS,PUBLIC_CONSTRUCTOR,CONSTRUCTOR_NEW);
     static V resolve(V expression,List<V> args,CapabilityEngine engine,CapabilityEngine.Job job,CapabilityEngine.Host host,int depth,Set<String> visiting){
         if(!APIS.contains(expression.id()))return null;
         if(args.isEmpty())return UNKNOWN;
@@ -21,7 +22,7 @@ final class ReflectiveFactories {
             // real unknown alternatives, but do not erase another normal result.
             if(!expression.id().equals(FOR_NAME)&&receiver.kind().equals("literal")&&"0".equals(receiver.literal()))continue;
             V value=UNKNOWN;
-            if(expression.id().equals(FOR_NAME)&&args.size()==1){
+            if(expression.id().equals(FOR_NAME)&&args.size()==1||expression.id().equals(FOR_NAME_LOADER)&&args.size()==3){
                 if(receiver.literal()!=null&&engine.idx.classes.containsKey(receiver.literal()))value=V.of("class",receiver.literal(),CapabilityEngine.desc(receiver.literal()));
                 else host.gaps.add("reflective_class_name_unresolved:"+CapabilityIndex.key(job.method()));
             }else if(expression.id().equals(CLASS_NEW)&&args.size()==1&&receiver.kind().equals("class")){

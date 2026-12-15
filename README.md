@@ -10,8 +10,8 @@
 已验证环境为 JDK 21、Android SDK 和 Python 3（批处理/核验脚本）。APK 不需要预先反编译。
 
 ```sh
-./gradlew capabilitySelfTest compactReportTest shadowJar
 export ANDROID_HOME="/你的路径/Android/Sdk"
+./gradlew check shadowJar
 java -Xmx16g -XX:ActiveProcessorCount=8 \
   -jar build/libs/webview_extractor-1.0-SNAPSHOT-all.jar \
   --apkpath "/你的路径/app.apk" --out output/app \
@@ -26,25 +26,22 @@ java -Xmx16g -XX:ActiveProcessorCount=8 \
 
 ## 使用 Soot 和 Jimple
 
-在上面的 Java 命令前加 `WEBVIEW_FLOW=jimple`。每个 APK 使用独立 JVM，建索引时并行加载 Soot 类信息。Android SDK 路径沿用项目配置。使用 `./gradlew jimpleFlowTest` 可执行带真实 DEX 的回归测试，未配置 SDK 时 Gradle 会跳过该任务。
+分析器只使用 Jimple 求解方法摘要。原有 `WEBVIEW_FLOW` 环境变量已移除，直接运行上面的命令即可。每个 APK 使用独立 JVM，建索引时并行加载 Soot 类信息。使用 Gradle 测试时也需先设置 Android SDK 路径。
 
-| WEBVIEW_FLOW | 方法分析 |
-|---|---|
-| `dex`（默认） | 使用 DEX 分析，作为兼容基线 |
-| `jimple` | 按需构造 Jimple 方法体，直线方法可直接使用，复杂基础摘要与 DEX 对照 |
-| `jimple-verify` | 直线方法和上下文细化也执行 DEX 对照 |
-| `jimple-fast` | 转换前跳过需要双算的复杂方法，仍使用 Soot 解析跨方法调用 |
+DEX 提供声明、结构索引、原始调用位置和分派类型。Soot 4.6 按文件名索引 DEX，遇到不同目录的同名 DEX 时建立临时输入以保留全部条目。分析器不会生成第二份 DEX 摘要。未能解析或超出求解预算的方法标为截断，无法完成上下文细化时沿用同一方法的 Jimple 基础摘要。缺失原始位置的合成调用点使用负偏移。
 
-`JimpleSolver` 用 Soot 的前向数据流分析求解条件边、switch、循环和异常处理路径。异常边传递语句执行前的状态。摘要保留 DEX 调用点偏移和分派方式。基础摘要与分支探针均通过对照后，按 Soot 方法缓存控制流图和调用点映射。每个 APK 最多保留 150000 条 Jimple 语句，单个可复用方法最多 500 条。纯参数或常量条件允许直接细化。出现新条件、字段依赖或不支持的转换时使用 DEX 校验或回退。
+`JimpleSolver` 求解分支、循环和异常路径，异常边传递语句执行前的状态。`JimpleCalls` 处理虚调用、实参绑定、返回值和字段写入。索引发现和 Activity 分析共享方法摘要，宿主各自维护堆和容器。每个方法最多缓存 16 组条件值，控制流图缓存每个 APK 最多保留 150000 条 Jimple 语句。
 
-`JimpleCalls` 解析具体接收者的虚调用、形参与实参绑定、返回值和字段写入。符号值用 Soot 流集合合并，继续沿用原有的对象标识和 12 个候选值上限。方法模板由同一 APK 的各个 Activity 共享，每次求解独立维护局部变量。堆、数组、容器和组件状态按宿主隔离。DEX 仍负责索引、调用点映射、部分框架语义和兼容回退。
+`capabilities.json` 的 `metrics.jimple` 记录分析统计。
 
-`capabilities.json` 的 `metrics.jimple` 记录以下指标。
+运行 `./gradlew jimpleFlowTest` 可独立验证摘要缓存。测试使用合成 DEX，检查热缓存命中时求解计数保持不变，随后重建 Soot 场景并逆序计算，逐项比较基础摘要与上下文细化结果。测试也检查超时和声明缺失时的截断标记。
 
-- `accepted` 为采用的基础摘要数，`direct` 为其中免 DEX 对照的数量。`solved` 包含求解后未通过对照的复杂方法。
-- `plans` 为保留的模板数，`refined` 为采用的细化摘要数，`directContexts` 为其中直接实例化的数量。`contextFallback` 记录细化回退。
-- `virtualTargets` 和 `virtualFallback` 统计首次解析的虚调用目标和回退次数。`returnFlows` 统计跨方法返回传播次数。
-- `skipped`、`unresolved`、`unsupported`、`different` 和 `errors` 分别统计快速模式跳过、声明缺失、不支持或超预算、对照不一致和转换异常。
+测试类 `SelectiveJimpleBenchmark` 的 `summary_s` 和 `warm_s` 分别测量首次求解和缓存读取时间。它检查重复求解、遗漏和截断。缓存命中只说明复用了对象，真实应用的准确性和耗时仍需单独验收。
+
+- `accepted` 和 `solved` 分别为已生成的基础摘要数和其中使用控制流图的数量。
+- `plans`、`reusedPlans`、`refined` 和 `incompleteContexts` 记录模板数、复用次数、细化成功和未完成次数。
+- `virtualTargets` 和 `virtualFallback` 区分 Soot 层级解析和声明索引解析，后者只查找调用目标。`returnFlows` 统计跨方法返回传播。
+- `syntheticSites`、`unresolved`、`unsupported` 和 `errors` 分别统计合成位置、声明缺失、不支持或超出预算、转换异常。
 
 调度器保留每个宿主的上下文上限。深度分析默认每轮最多 100 个上下文或 50 毫秒，首阶段已产生事实或有优先任务时放宽到 150 个上下文或 75 毫秒。单个上下文执行期间不会被时间片打断。中间报告根据已观察到的导出耗时每隔约 10 到 30 秒保存一次，临近最终导出时跳过重复快照。
 

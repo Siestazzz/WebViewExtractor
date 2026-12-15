@@ -9,7 +9,7 @@ import static org.example.DexFlow.*;
 final class ReflectionProtocols {
  static final String INVOKE="Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;";
  static final Set<String> LOOKUPS=Set.of("Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;","Ljava/lang/Class;->getDeclaredMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;");
- static final Set<String> ANNOTATIONS=Set.of("Ljava/lang/reflect/Method;->getAnnotation(Ljava/lang/Class;)Ljava/lang/annotation/Annotation;","Ljava/lang/reflect/Method;->isAnnotationPresent(Ljava/lang/Class;)Z");
+ static final Set<String> ANNOTATIONS=Set.of("Ljava/lang/reflect/AccessibleObject;->isAnnotationPresent(Ljava/lang/Class;)Z","Ljava/lang/reflect/AccessibleObject;->getAnnotation(Ljava/lang/Class;)Ljava/lang/annotation/Annotation;","Ljava/lang/reflect/Method;->getAnnotation(Ljava/lang/Class;)Ljava/lang/annotation/Annotation;","Ljava/lang/reflect/Method;->isAnnotationPresent(Ljava/lang/Class;)Z");
  record Plan(int offset,V method,V lookupClass,V name,V parameterArray,V invokeReceiver,V invokeArray,V annotationClass,boolean declared,List<V> accessibleFlags){}
  final CapabilityIndex index;final DexFlow flow;final java.util.function.LongSupplier deadline;
  final Map<String,List<Plan>> cache=new HashMap<>();final Map<String,Boolean> reachability=new HashMap<>();

@@ -30,6 +30,27 @@ final class SwitchOwnershipFixture {
   var safe=method(helper,"safe",List.of(),9,1,List.of(end()),false);
   List<ImmutableMethod> helpers=new ArrayList<>(List.of(safe));
   for(String name:List.of("defaultBridge","caseBridge"))helpers.add(method(helper,name,List.of(W),9,3,List.of(make(0,bridge),str(1,name),invoke(Opcode.INVOKE_VIRTUAL,W,"addJavascriptInterface",List.of("Ljava/lang/Object;","Ljava/lang/String;"),"V",2,0,1),end()),false));
+   for(boolean sparse:List.of(false,true)){
+    String name=sparse?"sparseParameter":"packedParameter";
+    var parameterSwitch=method(helper,name,List.of("I",W),9,2,List.of(
+     new ImmutableInstruction31t(sparse?Opcode.SPARSE_SWITCH:Opcode.PACKED_SWITCH,0,16),
+     invoke(Opcode.INVOKE_STATIC,helper,"defaultBridge",List.of(W),"V",1),end(),
+     invoke(Opcode.INVOKE_STATIC,helper,"safe",List.of(),"V"),end(),
+     invoke(Opcode.INVOKE_STATIC,helper,"caseBridge",List.of(W),"V",1),end(),
+     new ImmutableInstruction10x(Opcode.NOP),
+     sparse?new ImmutableSparseSwitchPayload(List.of(new ImmutableSwitchElement(0,7),new ImmutableSwitchElement(7,11))):new ImmutablePackedSwitchPayload(List.of(new ImmutableSwitchElement(0,7),new ImmutableSwitchElement(1,11)))),false);
+    // Protect a potentially throwing invocation. A switch itself cannot
+    // throw, and Soot legitimately removes traps protecting only that unit.
+    var code=new ArrayList<org.jf.dexlib2.iface.instruction.Instruction>(parameterSwitch.getImplementation().getInstructions());
+    code.set(0,new ImmutableInstruction31t(sparse?Opcode.SPARSE_SWITCH:Opcode.PACKED_SWITCH,0,20));
+    code.remove(code.size()-2);
+    code.addAll(code.size()-1,List.of(new ImmutableInstruction11x(Opcode.MOVE_EXCEPTION,0),
+        invoke(Opcode.INVOKE_STATIC,helper,"defaultBridge",List.of(W),"V",1),end()));
+    var exceptional=new ImmutableMethod(helper,name+"WithCatch",parameterSwitch.getParameters(),"V",9,Set.of(),Set.of(),
+        new ImmutableMethodImplementation(2,code,List.of(new ImmutableTryBlock(7,3,List.of(new ImmutableExceptionHandler("Ljava/lang/Exception;",15)))),List.of()));
+    helpers.add(parameterSwitch);
+    helpers.add(exceptional);
+   }
   List<ImmutableClassDef> classes=new ArrayList<>();
   classes.add(new ImmutableClassDef(runner,1,"Ljava/lang/Object;",List.of("Ljava/lang/Runnable;"),null,Set.of(),List.of(target,tag),List.of(ctor,callback)));
   classes.add(clazz(helper,"Ljava/lang/Object;",helpers.toArray(ImmutableMethod[]::new)));
@@ -65,13 +86,8 @@ final class SwitchOwnershipFixture {
    check(engine.flow.summary(callback,v->engine.guardValue(v,job,host,0)).calls().size()==3,"Weakly joined final-field values unsafely pruned switch arms");
    for(boolean sparse:List.of(false,true)){
     String name=sparse?"sparseParameter":"packedParameter";
-    var parameterSwitch=method(helper,name,List.of("I",W),9,2,List.of(
-     new ImmutableInstruction31t(sparse?Opcode.SPARSE_SWITCH:Opcode.PACKED_SWITCH,0,16),
-     invoke(Opcode.INVOKE_STATIC,helper,"defaultBridge",List.of(W),"V",1),end(),
-     invoke(Opcode.INVOKE_STATIC,helper,"safe",List.of(),"V"),end(),
-     invoke(Opcode.INVOKE_STATIC,helper,"caseBridge",List.of(W),"V",1),end(),
-     new ImmutableInstruction10x(Opcode.NOP),
-     sparse?new ImmutableSparseSwitchPayload(List.of(new ImmutableSwitchElement(0,7),new ImmutableSwitchElement(7,11))):new ImmutablePackedSwitchPayload(List.of(new ImmutableSwitchElement(0,7),new ImmutableSwitchElement(1,11)))),false);
+    var parameterSwitch=helpers.stream().filter(m->m.getName().equals(name)).findFirst().orElseThrow();
+    var exceptional=helpers.stream().filter(m->m.getName().equals(name+"WithCatch")).findFirst().orElseThrow();
     var flow=new DexFlow(idx,deadline);
     check(flow.summary(parameterSwitch).calls().size()==3,"Unknown parameter switch lost an arm");
     for(int value:List.of(0,sparse?7:1,9)){
@@ -79,7 +95,6 @@ final class SwitchOwnershipFixture {
      String selected=value==0?"safe":value==9?"defaultBridge":"caseBridge";
      check(summary.calls().size()==1&&summary.calls().get(0).method().contains("->"+selected+"("),"Known "+name+" selector chose wrong/default extra arm");
     }
-    var exceptional=new ImmutableMethod(helper,name+"WithCatch",parameterSwitch.getParameters(),"V",9,Set.of(),Set.of(),new ImmutableMethodImplementation(2,parameterSwitch.getImplementation().getInstructions(),List.of(new ImmutableTryBlock(0,3,List.of(new ImmutableExceptionHandler("Ljava/lang/Exception;",3)))),List.of()));
     var withCatch=flow.summary(exceptional,v->v.kind().equals("param")&&v.id().equals("0")?DexFlow.V.literal("number","0"):v);
     check(withCatch.calls().size()==2&&withCatch.calls().stream().noneMatch(c->c.method().contains("->caseBridge(")),"Selector refinement lost exception edge or entered another case");
     var union=DexFlow.union(DexFlow.V.literal("number","0"),DexFlow.V.literal("number","1"));
